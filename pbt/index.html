@@ -1928,6 +1928,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
     </div>
     <div class="settings-divider"></div>
     <div class="settings-divider"></div>
+    <button class="settings-item" onclick="location.href='model.html'">🎾 Model Pickleball Tournament</button>
     <button class="settings-item fb" onclick="closeSettings();openFeedback();">🆘 Help / Feedback</button>
     <button class="settings-item" id="adminFeedbackBtn" style="display:none;" onclick="closeSettings();openFeedbackInbox();">📬 Feedback Inbox (Admin)</button>
     <button class="settings-item" id="adminImportBtn" style="display:none;" onclick="closeSettings();openImport();">📥 Import Tournament (Admin)</button>
@@ -11288,7 +11289,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-11-23.3';
+window.BUILD_TAG = 'v2026-11-28.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
