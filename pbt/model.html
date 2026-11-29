@@ -225,6 +225,9 @@
   @media (prefers-reduced-motion: reduce) { #fx * { animation-duration:0.01s !important; animation-iteration-count:1 !important; } }
   select.cpick { width:auto; padding:8px 10px; font-size:13px; font-weight:800; border-radius:11px; margin-right:8px; background:rgba(0,0,0,0.3); border:1px solid var(--lime); color:var(--lime); }
   .gact select.cpick { margin-left:auto; }
+  details.more { margin-top:16px; border:1px dashed var(--line); border-radius:14px; padding:0 14px; } details.more[open] { padding-bottom:14px; }
+  details.more summary { padding:14px 0; font-weight:800; font-size:14px; color:var(--cyan); cursor:pointer; list-style:none; } details.more summary::-webkit-details-marker { display:none; }
+  details.more summary::before { content:"+ "; } details.more[open] summary::before { content:"− "; }
   .confetti { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; } .confetti i { position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:cfall linear forwards; }
   @keyframes cfall { to { top:105%; transform:rotate(720deg) translateX(40px); } }
   /* once the tournament is running the header shrinks so your next game sits near the top */
@@ -397,7 +400,7 @@ const M = window.MPB;
 const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v12';
+const BUILD = 'model-v13';
 const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -440,7 +443,7 @@ function statusChip() {
 }
 function heroHtml() {
   const m = me(); let box = '';
-  if (!user) box = '<div class="me"><div><b>Playing Sunday?</b><small>Sign up so you can join your team and enter scores.</small></div><button class="btn sm" data-act="signup">Sign up</button></div>';
+  if (!user) box = '<div class="me"><div><b>Playing today?</b><small>Sign up in 30 seconds: phone number, name, team.</small></div><button class="btn sm" data-act="signup">Sign up</button></div>';
   else if (!m && isAdmin()) box = '<div class="me"><div><b>' + esc((profile && profile.name) || 'Organizer') + '</b><small>Organizer · not playing</small></div><button class="btn sm ghost" data-act="register">Join a team</button></div>';
   else if (!m) box = '<div class="me"><div><b>You\'re signed in</b><small>Pick your team to finish signing up.</small></div><button class="btn sm" data-act="register">Finish</button></div>';
   else if (!m.team || !teams()[m.team]) box = '<div class="me">' + avHtml(user.uid, m, 'lg') + '<div style="flex:1;min-width:0;"><b>' + esc(m.name) + '</b><small>You\'re signed up. Pick your team when you know it.</small></div><button class="btn sm" data-act="register">Pick team</button></div>';
@@ -588,7 +591,7 @@ function adminHtml() {
 function rulesHtml() {
   const step = (n, t, d) => '<div class="how"><b>' + n + '</b><div><div class="tname">' + t + '</div><p class="note" style="margin:4px 0 0;">' + d + '</p></div></div>';
   return '<h2>How it works</h2><div class="card">' +
-    step(1, 'Sign up and pick your team', 'Use your phone number. Add a photo and your Instagram so everyone can find you on the Teams page.') +
+    step(1, 'Sign up and pick your team', 'Phone number, name, team. A photo and your Instagram are optional extras.') +
     step(2, '9 teams, 2 groups', 'Groups are drawn at random right before the first serve: one group of 5 and one of 4.') +
     step(3, '3 games in your group', 'Every team plays 3 prelim games. One team in the group of 5 plays a 4th so the numbers work out. Your next game and court always show at the top of your screen.') +
     step(4, 'Top 2 from each group advance', '4 teams make the semifinals. Groups are ranked by win percentage, then head to head, then point difference per game.') +
@@ -699,7 +702,7 @@ function fxDemo(kind) {
 // ───────────────────────── sign in ─────────────────────────
 function loginSheet() {
   let last = ''; try { last = localStorage.getItem('pbt_lastPhone') || ''; } catch (e) {}
-  openSheet('login', '<h3>Sign up</h3><p class="note">Enter your phone number and we\'ll text you a code. That\'s your login for the tournament.</p>' +
+  openSheet('login', '<h3>Sign up</h3><p class="note">Enter your phone number and we\'ll text you a code. No password, no app to download.</p>' +
     '<div id="stepPhone"><label for="phoneIn">Phone number</label><input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" placeholder="(305) 555-0123" value="' + esc(last) + '">' +
     '<div class="err" id="loginErr"></div><button class="btn block" id="sendBtn" data-act="send">Text me a code</button>' +
     '<button class="btn block ghost" style="margin-top:10px;" data-act="google">Use Google instead</button></div>' +
@@ -739,31 +742,34 @@ function registerSheet(preTeam) {
   const p = profile || {}, m = me() || {}, t = teams();
   regGender = p.gender === 'M' || p.gender === 'F' ? p.gender : null;
   const hasName = !!(p.name && String(p.name).trim());
-  openSheet('register', '<h3>' + (me() ? 'Your sign-up' : 'Join your team') + '</h3><p class="note">Takes 20 seconds. You can pick or change your team later.</p>' +
-    '<div class="avpick"><label>' + '<span id="rAv" class="av xl"' + (p.avatar ? ' style="background-image:url(' + esc(p.avatar) + ')"' : '') + '>' + (p.avatar ? '' : '📷') + '</span><input id="rPhoto" type="file" accept="image/*" style="display:none;"><span class="link" id="rAvLbl">' + (p.avatar ? 'Change photo' : 'Add your photo') + '</span></label></div>' +
+  const extras = !!(me() && (p.avatar || p.instagram || p.email));
+  openSheet('register', '<h3>' + (me() ? 'Your sign-up' : 'You\'re almost in') + '</h3><p class="note">' + (me() ? 'Change your team or add to your profile.' : 'Just your name and your team. That\'s it.') + '</p>' +
     '<label for="rName">Full name</label>' + (hasName ? '<input id="rName" type="text" value="' + esc(p.name) + '" disabled>' : '<input id="rName" type="text" autocomplete="name" autocapitalize="words" placeholder="First and last name">') +
     '<label for="rTeam">Your team</label><select id="rTeam"><option value="">Not sure yet, I\'ll pick later</option>' + Object.keys(t).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(id => '<option value="' + id + '"' + ((preTeam || m.team) === id ? ' selected' : '') + '>' + esc(t[id].name) + '</option>').join('') + '</select>' +
+    '<details class="more"' + (extras ? ' open' : '') + '><summary>Add a photo, Instagram and more (optional)</summary>' +
+    '<div class="avpick"><label>' + '<span id="rAv" class="av xl"' + (p.avatar ? ' style="background-image:url(' + esc(p.avatar) + ')"' : '') + '>' + (p.avatar ? '' : '📷') + '</span><input id="rPhoto" type="file" accept="image/*" style="display:none;"><span class="link" id="rAvLbl">' + (p.avatar ? 'Change photo' : 'Add your photo') + '</span></label></div>' +
     '<label for="rIg">Instagram</label><input id="rIg" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" value="' + esc(p.instagram || m.ig || '') + '">' +
     '<label for="rEmail">Email</label><input id="rEmail" type="email" autocomplete="email" autocapitalize="none" placeholder="you@email.com" value="' + esc(p.email || (user && user.email) || '') + '">' +
     '<label>I am</label><div class="seg"><button type="button" data-act="gender" data-id="F" class="' + (regGender === 'F' ? 'on' : '') + '">Female</button><button type="button" data-act="gender" data-id="M" class="' + (regGender === 'M' ? 'on' : '') + '">Male</button></div>' +
     '<label for="rAge">Age</label><input id="rAge" type="number" inputmode="numeric" min="13" max="99" placeholder="Age" value="' + esc(p.age || '') + '">' +
-    '<label for="rDupr">DUPR rating (optional)</label><input id="rDupr" type="number" inputmode="decimal" step="0.01" min="2" max="8" placeholder="e.g. 3.5" value="' + esc(p.dupr || '') + '">' +
-    '<label for="rCity">City (optional)</label><input id="rCity" type="text" autocapitalize="words" placeholder="Miami" value="' + esc(p.city || '') + '">' +
+    '<label for="rDupr">DUPR rating</label><input id="rDupr" type="number" inputmode="decimal" step="0.01" min="2" max="8" placeholder="e.g. 3.5" value="' + esc(p.dupr || '') + '">' +
+    '<label for="rCity">City</label><input id="rCity" type="text" autocapitalize="words" placeholder="Miami" value="' + esc(p.city || '') + '">' +
+    '</details>' +
     '<div class="err" id="regErr"></div><button class="btn block" id="regBtn" data-act="saveReg">' + (me() ? 'Save' : 'I\'m in') + '</button>' +
     (me() ? '' : '<button class="btn block ghost" style="margin-top:10px;" data-act="close">Just watching</button>') +
-    '<div class="fine">Your name, photo, team and Instagram show on the team page. Phone, email and age stay with the organizers. This is your PB Tourney profile too: <a href="./" target="_blank" rel="noopener">open the full app</a> for stats, rating and more. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div>');
+    '<div class="fine">Your name and team show on the team page. Your phone number stays with the organizers. <a href="privacy.html" target="_blank" rel="noopener">Privacy</a></div>');
 }
 async function saveRegistration() {
   const err = $('regErr'); err.textContent = '';
   const p = profile || {}, hasName = !!(p.name && String(p.name).trim());
   const name = hasName ? String(p.name).trim() : $('rName').value.trim().replace(/\s+/g, ' ');
   const team = $('rTeam').value, ig = M.cleanIg($('rIg').value), email = $('rEmail').value.trim(), ageRaw = $('rAge').value.trim(), age = parseInt(ageRaw, 10);
-  if (!ig) { err.textContent = 'Add your Instagram handle.'; return; }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { err.textContent = 'Enter a valid email.'; return; }
-  if (!regGender) { err.textContent = 'Choose female or male.'; return; }
-  if (!(age >= 13 && age <= 99)) { err.textContent = 'Enter your age.'; return; }
+  const openMore = () => { const d = document.querySelector('#sheet details.more'); if (d) d.open = true; };
+  if (!name) { err.textContent = 'Enter your name.'; return; }
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { openMore(); err.textContent = 'That email doesn\'t look right. Fix it or leave it blank.'; return; }
+  if (ageRaw && !(age >= 13 && age <= 99)) { openMore(); err.textContent = 'Check your age, or leave it blank.'; return; }
   const duprRaw = $('rDupr').value.trim(), dupr = parseFloat(duprRaw), city = $('rCity').value.trim().replace(/\s+/g, ' ');
-  if (duprRaw && !(dupr >= 2 && dupr <= 8)) { err.textContent = 'DUPR is a number between 2 and 8. Leave it blank if you don\'t have one.'; return; }
+  if (duprRaw && !(dupr >= 2 && dupr <= 8)) { openMore(); err.textContent = 'DUPR is a number between 2 and 8. Leave it blank if you don\'t have one.'; return; }
   const btn = $('regBtn'); btn.disabled = true; btn.textContent = 'Saving…';
   try {
     const uid = user.uid, now = Date.now();
@@ -772,7 +778,8 @@ async function saveRegistration() {
       const np = M.nameProblem(name, dir, uid); if (np) { err.textContent = np; btn.disabled = false; btn.textContent = 'I\'m in'; return; }
     }
     const phone = M.normPhone(p.phone || user.phoneNumber || '');
-    const prof = { instagram: ig, email, gender: regGender, age, modelPickleball: now };
+    const prof = { modelPickleball: now };                    // only what she actually filled in; blanks never wipe what is already saved
+    if (ig) prof.instagram = ig; if (email) prof.email = email; if (regGender) prof.gender = regGender; if (ageRaw) prof.age = age;
     if (!hasName) { prof.name = name; prof.tosVersion = TOS_VERSION; prof.tosAcceptedAt = now; prof.source = 'modelpickleball';
       if (p.smsService === undefined && user.phoneNumber) { prof.smsService = true; prof.smsServiceAt = now; prof.smsNumber = user.phoneNumber; } }
     if (phone && p.phone !== phone) prof.phone = phone;
@@ -780,12 +787,12 @@ async function saveRegistration() {
     await update(ref(db, 'users/' + uid + '/profile'), prof);                 // update, never set: keeps everything the app already stored
     profile = Object.assign({}, p, prof);
     let ex = {}; try { ex = (await get(ref(db, 'directory/' + uid))).val() || {}; } catch (e) {}
-    const dirUpd = { name, instagram: ig, gender: regGender, lastActive: now };
+    const dirUpd = { name, lastActive: now }; if (ig) dirUpd.instagram = ig; if (regGender) dirUpd.gender = regGender;
     if (duprRaw) dirUpd.dupr = dupr; if (city) dirUpd.city = city; if (profile.avatar && !ex.avatar) dirUpd.avatar = profile.avatar;
     if (email && !ex.email) dirUpd.email = email; if (phone && ex.phone !== phone) dirUpd.phone = phone; if (!ex.joinedAt) dirUpd.joinedAt = now; if (ex.unclaimed) dirUpd.unclaimed = null;
     try { await update(ref(db, 'directory/' + uid), dirUpd); } catch (e) { console.log('directory', e); }
     const prev = me() || {};
-    await set(ref(db, ROOT + '/players/' + uid), { name, team: team || '', ig, avatar: profile.avatar || null, at: prev.at || now });
+    await set(ref(db, ROOT + '/players/' + uid), { name, team: team || '', ig: ig || prev.ig || null, avatar: profile.avatar || null, at: prev.at || now });
     closeSheet(); toast(team ? 'You\'re on ' + tName(team) + ' 🎾' : 'You\'re signed up 🎾'); tab = team ? 'teams' : 'schedule'; render();
   } catch (e) { console.log('register', e); err.textContent = 'Could not save. Check your connection and try again.'; btn.disabled = false; btn.textContent = me() ? 'Save' : 'I\'m in'; }
 }
