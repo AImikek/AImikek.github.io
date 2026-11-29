@@ -228,6 +228,12 @@
   details.more { margin-top:16px; border:1px dashed var(--line); border-radius:14px; padding:0 14px; } details.more[open] { padding-bottom:14px; }
   details.more summary { padding:14px 0; font-weight:800; font-size:14px; color:var(--cyan); cursor:pointer; list-style:none; } details.more summary::-webkit-details-marker { display:none; }
   details.more summary::before { content:"+ "; } details.more[open] summary::before { content:"− "; }
+  .divsw { display:flex; justify-content:center; gap:0; margin:16px auto 0; padding:4px; width:max-content; border-radius:999px; background:rgba(0,0,0,0.35); border:1px solid rgba(255,95,176,0.4); }
+  .divsw button { padding:9px 22px; border-radius:999px; font-weight:900; font-size:13px; letter-spacing:2px; text-transform:uppercase; color:var(--mute); }
+  .divsw button.on { background:linear-gradient(135deg,var(--pink),#B14CFF); color:#fff; box-shadow:0 4px 16px rgba(255,62,154,0.45); }
+  .hero.compact .divsw { margin-top:10px; }
+  .chiprow { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px; } .chiprow .chip { margin-top:0; }
+  .sharebtn { padding:6px 14px; border-radius:999px; background:var(--lime); color:#0B0A2A; font-weight:900; font-size:12px; letter-spacing:0.5px; }
   .confetti { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; } .confetti i { position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:cfall linear forwards; }
   @keyframes cfall { to { top:105%; transform:rotate(720deg) translateX(40px); } }
   /* once the tournament is running the header shrinks so your next game sits near the top */
@@ -397,11 +403,20 @@ const db = getDatabase(app), auth = getAuth(app);
 try { setPersistence(auth, browserLocalPersistence); } catch (e) {}
 
 const M = window.MPB;
-const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
+// Two tournaments share this app: WOMEN'S (the original) and MIXED. Same teams, separate rosters, schedule, scores and bracket.
+// The division comes from the link (?d=mixed / ?d=womens), else whatever this phone used last, else Women's.
+const BASE = 'shares/modelpb';
+const DIV = (() => { let d = ''; try { d = (new URLSearchParams(location.search).get('d') || '').toLowerCase(); } catch (e) {}
+  if (d) d = /^m/.test(d) ? 'm' : 'w'; else { try { d = localStorage.getItem('mpb_div') || 'w'; } catch (e) { d = 'w'; } }
+  d = d === 'm' ? 'm' : 'w'; try { localStorage.setItem('mpb_div', d); } catch (e) {} return d; })();
+const DIVNAME = DIV === 'm' ? 'Mixed' : 'Women\'s';
+const ROOT = DIV === 'm' ? BASE + '_mixed' : BASE;      // public read, any signed-in member can write (same rule as tournaments)
+const divUrl = d => 'https://mikek.ai/pbt/model.html?d=' + (d === 'm' ? 'mixed' : 'womens');
+let baseOrgs = {};                                       // organizers are shared by both tournaments
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v13';
-const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
+const BUILD = 'model-v14';
+const GRAND_TID = DIV === 'm' ? 'modelpb1129mx' : 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
@@ -425,7 +440,8 @@ const courtOv = () => meta().courts || {};                       // organizer co
 const sched = () => { if (!groups()) return []; const ov = courtOv(); return M.schedule(groups(), COURTS).map(g => ov[g.id] ? Object.assign({}, g, { court: +ov[g.id] }) : g).sort((a, b) => (a.round - b.round) || (a.court - b.court)); };
 const poCourt = id => +courtOv()[id] || (id === 'SF2' ? 2 : 1);
 const me = () => user ? players()[user.uid] || null : null;
-const isAdmin = () => !!user && (user.uid === OWNER || !!(meta().orgs && meta().orgs[user.uid]));
+const orgsAll = () => Object.assign({}, meta().orgs || {}, baseOrgs || {});
+const isAdmin = () => !!user && (user.uid === OWNER || !!orgsAll()[user.uid]);
 const curSeeds = () => { const f = M.arr(meta().seeds); if (f.length === 4) return f; const s = sched(); return (groups() && M.prelimsDone(s, scores())) ? M.seeds(groups(), scores(), names()) : []; };
 
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2600); }
@@ -450,7 +466,8 @@ function heroHtml() {
   else box = '<div class="me">' + avHtml(user.uid, m, 'lg') + '<div style="flex:1;min-width:0;"><b>' + esc(m.name) + '</b><small>Team ' + esc(tName(m.team)) + (m.avatar ? '' : ' · add your photo') + '</small></div><button class="btn sm ghost" data-act="register">Edit</button></div>';
   return '<div class="hero' + (groups() ? ' compact' : '') + '"><div class="hero-art"></div><div class="brand"><img class="logo" src="mp-logo.png" alt="Model Pickleball"><span class="sr">Model Pickleball</span>' +
     '<div class="script">Miami Art Week Edition</div><div class="datepill">Sunday <b>•</b> Nov 29 <b>•</b> 1 to 6 PM</div><div class="loc">Sip &amp; Pickle <b>•</b> Wynwood, Miami</div></div>' +
-    '<div style="text-align:center;">' + statusChip() + '</div>' + box + nextHtml() + installTip() + '</div>';
+    '<div class="divsw"><button data-act="div" data-id="w" class="' + (DIV === 'w' ? 'on' : '') + '">Women\'s</button><button data-act="div" data-id="m" class="' + (DIV === 'm' ? 'on' : '') + '">Mixed</button></div>' +
+    '<div class="chiprow">' + statusChip() + '<button class="sharebtn" data-act="share">📤 Share</button></div>' + box + nextHtml() + installTip() + '</div>';
 }
 // Every game in playing order (prelims, then semis, then the final)
 function allGames() {
@@ -584,8 +601,8 @@ function adminHtml() {
   const uids = Object.keys(pl).sort((a, b) => String(tl(pl[a].team) || 'zzz').localeCompare(String(tl(pl[b].team) || 'zzz')) || String(pl[a].name).localeCompare(String(pl[b].name)));
   h += '<h2>Sign-ups · ' + uids.length + '</h2><div class="card scroll"><table class="adm"><tr><th>Name</th><th>Team</th><th>Phone</th><th>Instagram</th><th>Email</th><th>M/F</th><th>Age</th><th>DUPR</th><th>City</th><th></th></tr>' +
     uids.map(u => { const p = pl[u], pr = admProfiles[u] || {};
-      return '<tr><td><span class="who">' + avHtml(u, p) + esc(p.name) + ((meta().orgs || {})[u] ? ' ⭐' : '') + '</span></td><td><select data-act="move" data-id="' + esc(u) + '" style="padding:6px;font-size:12px;min-width:120px;"><option value=""' + (t[p.team] ? '' : ' selected') + '>No team yet</option>' + Object.keys(t).map(id => '<option value="' + id + '"' + (id === p.team ? ' selected' : '') + '>' + esc(t[id].name) + '</option>').join('') + '</select></td><td>' + esc(pr.phone || '') + '</td><td>' + esc(p.ig ? '@' + p.ig : '') + '</td><td>' + esc(pr.email || '') + '</td><td>' + esc(pr.gender || '') + '</td><td>' + esc(pr.age || '') + '</td><td>' + esc(pr.dupr || '') + '</td><td>' + esc(pr.city || '') + '</td><td><button class="link" data-act="org" data-id="' + esc(u) + '">' + ((meta().orgs || {})[u] ? 'remove organizer' : 'make organizer') + '</button> · <button class="link" data-act="kick" data-id="' + esc(u) + '">remove</button></td></tr>'; }).join('') +
-    '</table>' + (uids.length ? '' : '<p class="note" style="margin:8px 0 0;">No sign-ups yet.</p>') + '</div><p class="note">Share link: mikek.ai/pbt/model.html · ' + BUILD + '</p>';
+      return '<tr><td><span class="who">' + avHtml(u, p) + esc(p.name) + (orgsAll()[u] ? ' ⭐' : '') + '</span></td><td><select data-act="move" data-id="' + esc(u) + '" style="padding:6px;font-size:12px;min-width:120px;"><option value=""' + (t[p.team] ? '' : ' selected') + '>No team yet</option>' + Object.keys(t).map(id => '<option value="' + id + '"' + (id === p.team ? ' selected' : '') + '>' + esc(t[id].name) + '</option>').join('') + '</select></td><td>' + esc(pr.phone || '') + '</td><td>' + esc(p.ig ? '@' + p.ig : '') + '</td><td>' + esc(pr.email || '') + '</td><td>' + esc(pr.gender || '') + '</td><td>' + esc(pr.age || '') + '</td><td>' + esc(pr.dupr || '') + '</td><td>' + esc(pr.city || '') + '</td><td><button class="link" data-act="org" data-id="' + esc(u) + '">' + (orgsAll()[u] ? 'remove organizer' : 'make organizer') + '</button> · <button class="link" data-act="kick" data-id="' + esc(u) + '">remove</button></td></tr>'; }).join('') +
+    '</table>' + (uids.length ? '' : '<p class="note" style="margin:8px 0 0;">No sign-ups yet.</p>') + '</div><p class="note">' + esc(DIVNAME) + ' link: ' + esc(divUrl(DIV).replace('https://', '')) + ' · ' + BUILD + '</p>';
   return h;
 }
 function rulesHtml() {
@@ -743,9 +760,9 @@ function registerSheet(preTeam) {
   regGender = p.gender === 'M' || p.gender === 'F' ? p.gender : null;
   const hasName = !!(p.name && String(p.name).trim());
   const extras = !!(me() && (p.avatar || p.instagram || p.email));
-  openSheet('register', '<h3>' + (me() ? 'Your sign-up' : 'You\'re almost in') + '</h3><p class="note">' + (me() ? 'Change your team or add to your profile.' : 'Just your name and your team. That\'s it.') + '</p>' +
+  openSheet('register', '<h3>' + (me() ? 'Your sign-up' : 'You\'re almost in') + '</h3><p class="note">' + (me() ? 'Change your ' + DIVNAME + ' team or add to your profile.' : (hasName ? 'Pick your team for the ' + DIVNAME + ' tournament.' : 'Just your name and your team. That\'s it.')) + '</p>' +
     '<label for="rName">Full name</label>' + (hasName ? '<input id="rName" type="text" value="' + esc(p.name) + '" disabled>' : '<input id="rName" type="text" autocomplete="name" autocapitalize="words" placeholder="First and last name">') +
-    '<label for="rTeam">Your team</label><select id="rTeam"><option value="">Not sure yet, I\'ll pick later</option>' + Object.keys(t).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(id => '<option value="' + id + '"' + ((preTeam || m.team) === id ? ' selected' : '') + '>' + esc(t[id].name) + '</option>').join('') + '</select>' +
+    '<label for="rTeam">Your ' + esc(DIVNAME) + ' team</label><select id="rTeam"><option value="">Not sure yet, I\'ll pick later</option>' + Object.keys(t).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(id => '<option value="' + id + '"' + ((preTeam || m.team) === id ? ' selected' : '') + '>' + esc(t[id].name) + '</option>').join('') + '</select>' +
     '<details class="more"' + (extras ? ' open' : '') + '><summary>Add a photo, Instagram and more (optional)</summary>' +
     '<div class="avpick"><label>' + '<span id="rAv" class="av xl"' + (p.avatar ? ' style="background-image:url(' + esc(p.avatar) + ')"' : '') + '>' + (p.avatar ? '' : '📷') + '</span><input id="rPhoto" type="file" accept="image/*" style="display:none;"><span class="link" id="rAvLbl">' + (p.avatar ? 'Change photo' : 'Add your photo') + '</span></label></div>' +
     '<label for="rIg">Instagram</label><input id="rIg" type="text" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@yourhandle" value="' + esc(p.instagram || m.ig || '') + '">' +
@@ -864,7 +881,7 @@ function grandGames(patch) {
   const sc = Object.assign({}, scores(), patch || {}), all = sched().slice();
   const po = M.playoffs(curSeeds(), sc);
   [po.sf1, po.sf2, po.f].forEach(g => { if (g.a && g.b) all.push({ id: g.id, a: g.a, b: g.b, round: g.id === 'F' ? 8 : 7, court: poCourt(g.id) }); });
-  return M.grandRecord(all, sc, players(), names());
+  const rec = M.grandRecord(all, sc, players(), names()); rec.cfg.name = 'Model Pickleball ' + (DIV === 'm' ? 'Mixed' : 'Women\'s'); rec.cfg.teamEvent = DIV === 'm' ? 'modelpb-mixed' : 'modelpb'; return rec;
 }
 async function syncGrand(patch) {
   if (!user) return false;
@@ -904,7 +921,7 @@ async function saveOrg() {
   const code = $('orgCode').value.replace(/\D/g, ''), err = $('orgErr'); let ok = false;
   try { ok = (await sha256(code)) === ORG_HASH; } catch (e) {}
   if (!ok) { err.textContent = 'That code isn\'t right.'; return; }
-  await set(ref(db, ROOT + '/meta/orgs/' + user.uid), true); closeSheet(); toast('Organizer access on 🛠'); tab = 'admin'; render();
+  await set(ref(db, BASE + '/meta/orgs/' + user.uid), true); closeSheet(); toast('Organizer access on 🛠'); tab = 'admin'; render();
 }
 
 // ───────────────────────── events ─────────────────────────
@@ -933,6 +950,10 @@ document.addEventListener('click', async ev => {
     else if (act === 'signout') { await signOut(auth); toast('Signed out'); }
     else if (act === 'goGame') { tab = 'schedule'; render(); const t = $('g-' + id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1600); } }
     else if (act === 'hideTip') { try { localStorage.setItem('mpb_tip', '1'); } catch (e) {} render(); }
+    else if (act === 'div') { if (id !== DIV) { try { localStorage.setItem('mpb_div', id); } catch (e) {} location.href = location.pathname + '?d=' + (id === 'm' ? 'mixed' : 'womens'); } }
+    else if (act === 'share') { const url = divUrl(DIV), text = 'Model Pickleball ' + DIVNAME + ' tournament. Sign up in 30 seconds and follow your games live:';
+      let done = false; if (navigator.share) { try { await navigator.share({ title: 'Model Pickleball ' + DIVNAME, text, url }); done = true; } catch (e) { if (e && e.name === 'AbortError') done = true; } }
+      if (!done) { try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Paste it in a text.'); } catch (e) { openSheet('share', '<h3>Share this link</h3><p class="note">Copy it and text it to your players.</p><input type="text" readonly value="' + esc(url) + '" onfocus="this.select()">'); } } }
     else if (act === 'fxDemo') fxDemo(id);
     else if (act === 'courtBtn') { await setCourt(el.dataset.game, id); el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); const t = document.querySelector('#sheet h3'); const gg = findGame(el.dataset.game); if (t && gg && !gg.playoff) t.textContent = 'Round ' + gg.round + ' · Court ' + id; }
     else if (act === 'orgAccess') orgSheet();
@@ -946,7 +967,7 @@ document.addEventListener('click', async ev => {
     else if (act === 'rename') renameSheet();
     else if (act === 'saveRename') { const nm = $('rnName').value.trim().replace(/\s+/g, ' ').toUpperCase(); if (!nm) { $('rnErr').textContent = 'Enter a name.'; return; } await set(ref(db, ROOT + '/meta/teams/' + $('rnTeam').value), { name: nm }); closeSheet(); toast('Team renamed'); }
     else if (act === 'resetScores') { if (isAdmin() && confirm('Clear ALL scores and playoff seeding?')) { await update(ref(db, ROOT), { scores: null }); await update(ref(db, ROOT + '/meta'), { seeds: null }); await set(ref(db, 'tournaments/' + GRAND_TID), null); toast('Scores cleared'); } }
-    else if (act === 'org') { if (isAdmin()) await set(ref(db, ROOT + '/meta/orgs/' + id), (meta().orgs || {})[id] ? null : true); }
+    else if (act === 'org') { if (isAdmin()) { const on = !!orgsAll()[id]; await set(ref(db, BASE + '/meta/orgs/' + id), on ? null : true); if (on && DIV === 'm') await set(ref(db, ROOT + '/meta/orgs/' + id), null); } }
     else if (act === 'kick') { if (isAdmin() && confirm('Remove ' + ((players()[id] || {}).name || 'this player') + ' from the tournament?')) await set(ref(db, ROOT + '/players/' + id), null); }
   } catch (e) { console.log(act, e); toast('Something went wrong. Try again.'); }
 });
@@ -967,6 +988,7 @@ function maybeAskTeam() {
 }
 onValue(ref(db, ROOT), snap => { const first = !loaded; E = snap.val() || {}; loaded = true; render(); celebrateChanges(); maybeAskTeam(); maybeOrgLink();
   if (first) { try { const d = new URLSearchParams(location.search).get('demo'); if (d) setTimeout(() => fxDemo(d), 700); } catch (e) {} } }, err => { console.log('event read', err); loaded = true; E = E || {}; render(); });
+onValue(ref(db, BASE + '/meta/orgs'), snap => { baseOrgs = snap.val() || {}; if (loaded) render(); }, () => {});
 onAuthStateChanged(auth, async u => {
   user = u || null; profile = null; autoAsked = false; admProfiles = {};
   if (user) {
