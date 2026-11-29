@@ -223,6 +223,8 @@
   @keyframes fxtrophy { from { transform:translateY(-140px) scale(0.3) rotate(-30deg); opacity:0; } } @keyframes fxfloat { 50% { transform:translateY(-8px) rotate(3deg); } }
   @keyframes fxring { from { transform:scale(0.6); opacity:1; } to { transform:scale(1.9); opacity:0; } } @keyframes fxletter { from { transform:translateY(22px) scale(0.3); opacity:0; } }
   @media (prefers-reduced-motion: reduce) { #fx * { animation-duration:0.01s !important; animation-iteration-count:1 !important; } }
+  select.cpick { width:auto; padding:8px 10px; font-size:13px; font-weight:800; border-radius:11px; margin-right:8px; background:rgba(0,0,0,0.3); border:1px solid var(--lime); color:var(--lime); }
+  .gact select.cpick { margin-left:auto; }
   .confetti { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; } .confetti i { position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:cfall linear forwards; }
   @keyframes cfall { to { top:105%; transform:rotate(720deg) translateX(40px); } }
   /* once the tournament is running the header shrinks so your next game sits near the top */
@@ -395,7 +397,7 @@ const M = window.MPB;
 const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v11';
+const BUILD = 'model-v12';
 const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -415,7 +417,10 @@ const avHtml = (u, p, cls, noTap) => '<span class="av ' + (cls || '') + '"' + (p
 const roster = id => Object.keys(players()).filter(u => players()[u] && players()[u].team === id).sort((a, b) => String(players()[a].name).localeCompare(String(players()[b].name)));
 const names = () => { const n = {}, t = teams(); Object.keys(t).forEach(k => n[k] = t[k].name); return n; };
 const groups = () => { const g = meta().groups; if (!g) return null; const o = {}; Object.keys(g).forEach(k => o[k] = M.arr(g[k])); return Object.keys(o).length ? o : null; };
-const sched = () => groups() ? M.schedule(groups(), 3) : [];
+const COURTS = 3;
+const courtOv = () => meta().courts || {};                       // organizer court changes: { gameId: court }
+const sched = () => { if (!groups()) return []; const ov = courtOv(); return M.schedule(groups(), COURTS).map(g => ov[g.id] ? Object.assign({}, g, { court: +ov[g.id] }) : g).sort((a, b) => (a.round - b.round) || (a.court - b.court)); };
+const poCourt = id => +courtOv()[id] || (id === 'SF2' ? 2 : 1);
 const me = () => user ? players()[user.uid] || null : null;
 const isAdmin = () => !!user && (user.uid === OWNER || !!(meta().orgs && meta().orgs[user.uid]));
 const curSeeds = () => { const f = M.arr(meta().seeds); if (f.length === 4) return f; const s = sched(); return (groups() && M.prelimsDone(s, scores())) ? M.seeds(groups(), scores(), names()) : []; };
@@ -447,7 +452,7 @@ function heroHtml() {
 // Every game in playing order (prelims, then semis, then the final)
 function allGames() {
   const s = sched().map(g => Object.assign({ playoff: false }, g)), po = M.playoffs(curSeeds(), scores());
-  [po.sf1, po.sf2, po.f].forEach(g => s.push(Object.assign({ playoff: true, round: g.id === 'F' ? 8 : 7, court: g.id === 'SF2' ? 2 : 1 }, g)));
+  [po.sf1, po.sf2, po.f].forEach(g => s.push(Object.assign({ playoff: true, round: g.id === 'F' ? 8 : 7, court: poCourt(g.id) }, g)));
   return s;
 }
 function myNext() {
@@ -480,6 +485,15 @@ function nextHtml() {
   else msg = ['Your games are done', 'Thanks for playing. Go cheer on the finals!'];
   return '<div class="nextg done"><span class="ng-tag">' + msg[0] + '</span><span class="ng-vs">' + msg[1] + '</span></div>';
 }
+const courtPick = g => '<select class="cpick" data-act="court" data-id="' + esc(g.id) + '" aria-label="Change court">' + [1, 2, 3].map(c => '<option value="' + c + '"' + (c === g.court ? ' selected' : '') + '>Court ' + c + '</option>').join('') + '</select>';
+// Move a game to another court. If a game in the same round is already there, the two swap.
+async function setCourt(id, c) {
+  if (!isAdmin()) return; c = +c;
+  const all = allGames(), g = all.find(x => x.id === id); if (!g || g.court === c || !(c >= 1 && c <= COURTS)) return;
+  const upd = { [id]: c }, other = all.find(x => x.id !== id && x.round === g.round && x.court === c); if (other) upd[other.id] = g.court;
+  await update(ref(db, ROOT + '/meta/courts'), upd);
+  toast(other ? 'Swapped courts ' + g.court + ' and ' + c : 'Moved to Court ' + c);
+}
 function gameCard(g, playoff) {
   const sc = scores()[g.id], w = M.winner(sc, g.a, g.b), has = M.ok(sc, g.a, g.b), mine = me() && (me().team === g.a || me().team === g.b);
   const ready = !!(g.a && g.b);
@@ -491,7 +505,7 @@ function gameCard(g, playoff) {
   if (ready) {
     if (!user) act = '<small>Sign up to enter scores</small><button class="btn sm ghost" data-act="signup">Sign up</button>';
     else if (!me() && !isAdmin()) act = '<small>Pick your team to enter scores</small><button class="btn sm ghost" data-act="register">Finish</button>';
-    else act = (has ? '<small>' + (sc.by ? 'Entered by ' + esc(sc.by) : '') + '</small>' : '<small></small>') + '<button class="btn sm ' + (has ? 'ghost' : 'cy') + '" data-act="score" data-id="' + esc(g.id) + '">' + (has ? 'Edit' : 'Enter score') + '</button>';
+    else act = (has ? '<small>' + (sc.by ? 'Entered by ' + esc(sc.by) : '') + '</small>' : '<small></small>') + (isAdmin() && !playoff ? courtPick(g) : '') + '<button class="btn sm ' + (has ? 'ghost' : 'cy') + '" data-act="score" data-id="' + esc(g.id) + '">' + (has ? 'Edit' : 'Enter score') + '</button>';
   }
   const nx = myNext(), isNext = !!(nx && nx.mine && nx.mine.id === g.id);
   if (isNext) top = top.replace(/<span>(To 11[^<]*)<\/span>$/, '<span class="nexttag">Your next game</span>');
@@ -821,6 +835,7 @@ function scoreSheet(id) {
   const box = (t, k) => '<div class="scorebox"><div style="min-width:0;flex:1;"><div class="tname">' + esc(tName(t)) + '</div>' + who(t) + '</div><div class="step"><button type="button" data-act="dec" data-id="' + k + '">−</button><input id="' + k + '" type="number" inputmode="numeric" min="0" max="99" value="' + (has ? esc(sc.s[t]) : '') + '" placeholder="0"><button type="button" data-act="inc" data-id="' + k + '">+</button></div></div>';
   openSheet('score', '<h3>' + (g.playoff ? esc(g.label) : 'Round ' + g.round + ' · Court ' + g.court) + '</h3><p class="note">' + (!g.playoff ? 'To 11, win by 1, 10 minute cap. If time runs out, whoever is ahead after the rally wins. Tied? One golden point.' : g.id === 'F' ? 'To 11, win by 2. No time cap.' : 'To 11, win by 1, 15 minute cap. Tied when time runs out? One golden point.') + '</p>' +
     box(g.a, 'sA') + box(g.b, 'sB') + (anyRoster ? '<p class="note" style="margin:8px 0 0;font-size:12px;">Tap the two players who played on each side. That\'s what puts the game on their PB Tourney stats.</p>' : '') + '<div class="err" id="scErr"></div><button class="btn block" id="scBtn" data-act="saveScore" data-id="' + esc(id) + '">Save score</button>' +
+    (isAdmin() ? '<label>Court (organizer)</label><div class="seg">' + [1, 2, 3].map(c => '<button type="button" data-act="courtBtn" data-id="' + c + '" data-game="' + esc(id) + '" class="' + (c === g.court ? 'on' : '') + '">Court ' + c + '</button>').join('') + '</div>' : '') +
     (has && isAdmin() ? '<button class="btn block ghost" style="margin-top:10px;" data-act="clearScore" data-id="' + esc(id) + '">Clear this score</button>' : ''));
 }
 async function saveScore(id) {
@@ -841,7 +856,7 @@ async function saveScore(id) {
 function grandGames(patch) {
   const sc = Object.assign({}, scores(), patch || {}), all = sched().slice();
   const po = M.playoffs(curSeeds(), sc);
-  [po.sf1, po.sf2, po.f].forEach(g => { if (g.a && g.b) all.push({ id: g.id, a: g.a, b: g.b, round: g.id === 'F' ? 8 : 7, court: g.id === 'SF2' ? 2 : 1 }); });
+  [po.sf1, po.sf2, po.f].forEach(g => { if (g.a && g.b) all.push({ id: g.id, a: g.a, b: g.b, round: g.id === 'F' ? 8 : 7, court: poCourt(g.id) }); });
   return M.grandRecord(all, sc, players(), names());
 }
 async function syncGrand(patch) {
@@ -861,7 +876,7 @@ async function drawGroups() {
   else if (groups() && !confirm('Redraw the groups?')) return;
   const g = M.draw(Object.keys(teams()).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))));
   await update(ref(db, ROOT), { scores: null });
-  await update(ref(db, ROOT + '/meta'), { groups: g, seeds: null, drawnAt: Date.now() });
+  await update(ref(db, ROOT + '/meta'), { groups: g, seeds: null, courts: null, drawnAt: Date.now() });
   try { await set(ref(db, 'tournaments/' + GRAND_TID), null); } catch (e) {}
   toast('Groups drawn 🎲'); tab = 'schedule'; render();
 }
@@ -889,7 +904,7 @@ async function saveOrg() {
 $('fx').addEventListener('click', () => { if ($('fx').className && $('fx').className.indexOf('fxw') !== 0) fxClose(); });
 document.addEventListener('click', async ev => {
   if (ev.target === $('sheet') && sheetKind !== 'register' && sheetKind !== 'login') { closeSheet(); return; }
-  const el = ev.target.closest('[data-act]'); if (!el || el.tagName === 'SELECT') return;
+  const el = ev.target.closest('[data-act]'); if (!el || el.tagName === 'SELECT' || el.tagName === 'OPTION') return;
   const act = el.dataset.act, id = el.dataset.id;
   if (el.tagName === 'A') ev.preventDefault();
   try {
@@ -912,6 +927,7 @@ document.addEventListener('click', async ev => {
     else if (act === 'goGame') { tab = 'schedule'; render(); const t = $('g-' + id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1600); } }
     else if (act === 'hideTip') { try { localStorage.setItem('mpb_tip', '1'); } catch (e) {} render(); }
     else if (act === 'fxDemo') fxDemo(id);
+    else if (act === 'courtBtn') { await setCourt(el.dataset.game, id); el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); const t = document.querySelector('#sheet h3'); const gg = findGame(el.dataset.game); if (t && gg && !gg.playoff) t.textContent = 'Round ' + gg.round + ' · Court ' + id; }
     else if (act === 'orgAccess') orgSheet();
     else if (act === 'syncGrand') { toast((await syncGrand()) ? 'Leaderboard synced' : 'Could not sync. Try again.'); }
     else if (act === 'lp') { const t = el.dataset.team, cur = lineup[t] || (lineup[t] = []), i = cur.indexOf(id); if (i >= 0) cur.splice(i, 1); else { cur.push(id); if (cur.length > 2) cur.shift(); }
@@ -929,6 +945,7 @@ document.addEventListener('click', async ev => {
 });
 document.addEventListener('change', async ev => {
   if (ev.target && ev.target.id === 'rPhoto') { await uploadPhoto(ev.target); return; }
+  if (ev.target && ev.target.dataset && ev.target.dataset.act === 'court') { try { await setCourt(ev.target.dataset.id, ev.target.value); } catch (e) { toast('Could not change the court. Try again.'); } return; }
   const el = ev.target; if (!el.dataset || el.dataset.act !== 'move' || !isAdmin()) return;
   try { await update(ref(db, ROOT + '/players/' + el.dataset.id), { team: el.value }); toast('Moved'); } catch (e) { toast('Could not move. Try again.'); }
 });
