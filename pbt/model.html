@@ -6,8 +6,8 @@
 <title>Model Pickleball Tournament</title>
 <meta name="description" content="Sign up for your team, follow the schedule, enter scores and watch the leaderboard live.">
 <meta property="og:title" content="Model Pickleball Tournament">
-<meta property="og:description" content="Sign up for your team, enter scores and follow the leaderboard live. Sunday Nov 29 · Wynwood Marketplace.">
-<meta property="og:image" content="https://pupsnchill.com/assets/events/model-pickleball-pups-n-chill-art-basel-nov29-v12.jpg">
+<meta property="og:description" content="Sign up for your team, enter scores and follow the leaderboard live. Sunday Nov 29 · 1 to 6 PM · Sip & Pickle, Wynwood.">
+<meta property="og:image" content="https://mikek.ai/pbt/model-flyer.jpg">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0A1030">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -89,6 +89,20 @@
   .scroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
   .rowbtns { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
   .flyer { width:100%; border-radius:18px; border:1px solid var(--line); margin-top:14px; display:block; }
+  .nextg { display:flex; flex-direction:column; align-items:flex-start; gap:3px; width:100%; text-align:left; margin-top:12px; padding:16px 18px; border-radius:20px; color:#fff;
+    background:linear-gradient(135deg,#FF3E9A,#B14CFF); box-shadow:0 12px 32px rgba(255,62,154,0.4); border:2px solid rgba(255,255,255,0.35); }
+  .nextg.now { background:linear-gradient(135deg,#C8F031,#52E0A4); color:#06102E; border-color:#fff; box-shadow:0 12px 36px rgba(200,240,49,0.45); animation:ngpulse 1.4s ease-in-out infinite; }
+  .nextg.done { background:rgba(255,255,255,0.07); border:1px solid var(--line); box-shadow:none; }
+  .ng-tag { font-size:12px; font-weight:900; letter-spacing:2px; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .ng-tag i { width:10px; height:10px; border-radius:50%; background:#FF3E9A; box-shadow:0 0 0 4px rgba(255,62,154,0.3); }
+  .ng-main { font-size:26px; font-weight:900; line-height:1.1; text-transform:uppercase; } .ng-vs { font-size:17px; font-weight:800; text-transform:uppercase; overflow-wrap:anywhere; }
+  .nextg.done .ng-vs { font-size:14px; font-weight:600; text-transform:none; color:var(--mute); }
+  .ng-go { font-size:12px; font-weight:800; opacity:0.85; margin-top:4px; }
+  @keyframes ngpulse { 0%,100% { transform:scale(1); } 50% { transform:scale(1.015); } }
+  .card.next { border-color:#C8F031; box-shadow:0 0 0 2px #C8F031, 0 10px 30px rgba(200,240,49,0.25); }
+  .bk-m.next { border-color:#C8F031; box-shadow:0 0 0 2px #C8F031; }
+  .nexttag { color:#06102E; background:#C8F031; padding:3px 8px; border-radius:999px; letter-spacing:1px; }
+  .card.flash, .bk-m.flash { animation:gflash 0.5s ease-in-out 3; } @keyframes gflash { 50% { transform:scale(1.03); } }
   .av { display:inline-flex; align-items:center; justify-content:center; flex:none; width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#2A3A8C,#6B3FA0) center/cover no-repeat; font-size:11px; font-weight:800; color:#fff; vertical-align:middle; }
   .av[data-act] { cursor:pointer; } .av.lg { width:44px; height:44px; font-size:15px; } .av.sm { width:20px; height:20px; font-size:8px; }
   .av.xl { width:92px; height:92px; font-size:30px; border:2px dashed rgba(255,255,255,0.35); }
@@ -118,7 +132,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div id="app"><div class="hero"><div class="kicker">Pups N Chill presents</div><h1>Model <span>Pickleball</span></h1><div class="sub">Loading the tournament…</div></div></div>
+  <div id="app"><div class="hero"><div class="kicker">Miami Art Week Edition</div><h1>Model <span>Pickleball</span></h1><div class="sub">Loading the tournament…</div></div></div>
 </div>
 <div id="tabs" class="tabs"></div>
 <div id="sheet" class="sheet hidden"></div>
@@ -271,7 +285,7 @@ const M = window.MPB;
 const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v3';
+const BUILD = 'model-v4';
 const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -316,8 +330,37 @@ function heroHtml() {
   else if (!m) box = '<div class="me"><div><b>You\'re signed in</b><small>Pick your team to finish signing up.</small></div><button class="btn sm" data-act="register">Finish</button></div>';
   else if (!m.team || !teams()[m.team]) box = '<div class="me">' + avHtml(user.uid, m, 'lg') + '<div style="flex:1;min-width:0;"><b>' + esc(m.name) + '</b><small>You\'re signed up. Pick your team when you know it.</small></div><button class="btn sm" data-act="register">Pick team</button></div>';
   else box = '<div class="me">' + avHtml(user.uid, m, 'lg') + '<div style="flex:1;min-width:0;"><b>' + esc(m.name) + '</b><small>Team ' + esc(tName(m.team)) + (m.avatar ? '' : ' · add your photo') + '</small></div><button class="btn sm ghost" data-act="register">Edit</button></div>';
-  return '<div class="hero"><div class="kicker">Pups N Chill × Fusion Fashion Events</div><h1>Model <span>Pickleball</span></h1>' +
-    '<div class="sub">Sunday, Nov 29 · Wynwood Marketplace</div>' + statusChip() + box + '</div>';
+  return '<div class="hero"><div class="kicker">Miami Art Week Edition</div><h1>Model <span>Pickleball</span></h1>' +
+    '<div class="sub">Sunday, Nov 29 · 1 to 6 PM · Sip &amp; Pickle, Wynwood</div>' + statusChip() + box + nextHtml() + '</div>';
+}
+// Every game in playing order (prelims, then semis, then the final)
+function allGames() {
+  const s = sched().map(g => Object.assign({ playoff: false }, g)), po = M.playoffs(curSeeds(), scores());
+  [po.sf1, po.sf2, po.f].forEach(g => s.push(Object.assign({ playoff: true, round: g.id === 'F' ? 8 : 7, court: g.id === 'SF2' ? 2 : 1 }, g)));
+  return s;
+}
+function myNext() {
+  const m = me(); if (!m || !teams()[m.team] || !groups()) return null;
+  const all = allGames(), sc = scores(), open = g => g.a && g.b && !M.winner(sc[g.id], g.a, g.b);
+  const cur = all.find(open), mine = all.find(g => open(g) && (g.a === m.team || g.b === m.team));
+  return { team: m.team, cur, mine, all };
+}
+function nextHtml() {
+  const n = myNext(); if (!n) return '';
+  const po = M.playoffs(curSeeds(), scores()), sd = curSeeds(), prelimsOver = M.prelimsDone(sched(), scores());
+  if (n.mine) {
+    const g = n.mine, opp = g.a === n.team ? g.b : g.a, away = n.cur ? g.round - n.cur.round : 0;
+    const when = g.playoff ? (g.id === 'F' ? 'Championship' : g.label) : 'Round ' + g.round;
+    const tag = away <= 0 ? 'You\'re up now' : away === 1 ? 'You\'re up next' : 'Your next game · in ' + away + ' rounds';
+    return '<button class="nextg' + (away <= 0 ? ' now' : '') + '" data-act="goGame" data-id="' + esc(g.id) + '"><span class="ng-tag">' + (away <= 0 ? '<i></i>' : '') + tag + '</span>' +
+      '<span class="ng-main">' + esc(when) + ' · Court ' + g.court + '</span><span class="ng-vs">vs ' + esc(tName(opp)) + '</span><span class="ng-go">Tap to see it ›</span></button>';
+  }
+  let msg;
+  if (po.champion === n.team) msg = ['🏆 Champions!', 'Your team won Model Pickleball.'];
+  else if (!prelimsOver) msg = ['Your group games are done', 'Hang tight while the other games finish. Top 2 in each group make the semifinals.'];
+  else if (sd.indexOf(n.team) >= 0 && !po.champion && (po.f.a === n.team || po.f.b === n.team || !po.f.a || !po.f.b)) msg = ['You\'re in the playoffs', 'Waiting on the other semifinal.'];
+  else msg = ['Your games are done', 'Thanks for playing. Go cheer on the finals!'];
+  return '<div class="nextg done"><span class="ng-tag">' + msg[0] + '</span><span class="ng-vs">' + msg[1] + '</span></div>';
 }
 function gameCard(g, playoff) {
   const sc = scores()[g.id], w = M.winner(sc, g.a, g.b), has = M.ok(sc, g.a, g.b), mine = me() && (me().team === g.a || me().team === g.b);
@@ -332,7 +375,9 @@ function gameCard(g, playoff) {
     else if (!me() && !isAdmin()) act = '<small>Pick your team to enter scores</small><button class="btn sm ghost" data-act="register">Finish</button>';
     else act = (has ? '<small>' + (sc.by ? 'Entered by ' + esc(sc.by) : '') + '</small>' : '<small></small>') + '<button class="btn sm ' + (has ? 'ghost' : 'cy') + '" data-act="score" data-id="' + esc(g.id) + '">' + (has ? 'Edit' : 'Enter score') + '</button>';
   }
-  return '<div class="card' + (mine ? ' mine' : '') + '"><div class="gtop">' + top + '</div>' +
+  const nx = myNext(), isNext = !!(nx && nx.mine && nx.mine.id === g.id);
+  if (isNext) top = top.replace(/<span>(To 11[^<]*)<\/span>$/, '<span class="nexttag">Your next game</span>');
+  return '<div id="g-' + esc(g.id) + '" class="card' + (mine ? ' mine' : '') + (isNext ? ' next' : '') + '"><div class="gtop">' + top + '</div>' +
     (playoff && !ready ? line(g.a, g.a ? g.sa : g.ha) + line(g.b, g.b ? g.sb : g.hb) : line(g.a, playoff ? g.sa : 0) + line(g.b, playoff ? g.sb : 0)) +
     (act ? '<div class="gact">' + act + '</div>' : '') + '</div>';
 }
@@ -346,17 +391,18 @@ function bracketHtml() {
   const hint = { SF1: ['Seed 1', 'Seed 4'], SF2: ['Seed 2', 'Seed 3'], F: ['Winner SF1', 'Winner SF2'] };
   const box = g => { const sc = scores()[g.id], w = M.winner(sc, g.a, g.b), has = M.ok(sc, g.a, g.b), tap = g.a && g.b && canScore();
     const ln = (t, seed, hi) => '<div class="bk-t' + (t && w === t ? ' win' : '') + (t ? '' : ' tbd') + '"><span>' + (t ? (seed ? '<em>' + seed + '</em>' : '') + esc(tName(t)) : esc(hi)) + '</span>' + (has && t ? '<b>' + esc(sc.s[t]) + '</b>' : '') + '</div>';
-    return '<div class="bk-m' + (tap ? ' tap' : '') + '"' + (tap ? ' data-act="score" data-id="' + g.id + '"' : '') + '><div class="bk-l">' + esc(g.label) + (tap && !has ? ' · tap to score' : '') + '</div>' + ln(g.a, g.sa, hint[g.id][0]) + ln(g.b, g.sb, hint[g.id][1]) + '</div>'; };
+    const nx = myNext(), isNext = !!(nx && nx.mine && nx.mine.id === g.id);
+    return '<div id="g-' + g.id + '" class="bk-m' + (tap ? ' tap' : '') + (isNext ? ' next' : '') + '"' + (tap ? ' data-act="score" data-id="' + g.id + '"' : '') + '><div class="bk-l">' + esc(g.label) + (tap && !has ? ' · tap to score' : '') + '</div>' + ln(g.a, g.sa, hint[g.id][0]) + ln(g.b, g.sb, hint[g.id][1]) + '</div>'; };
   return '<div class="bk"><div class="bk-semis"><div>' + box(po.sf1) + '</div><div>' + box(po.sf2) + '</div></div><div class="bk-lines"></div><div class="bk-final">' + box(po.f) +
     '<div class="bk-champ' + (po.champion ? ' on' : '') + '">🏆<span>' + (po.champion ? esc(tName(po.champion)) : 'Champion') + '</span></div></div></div>';
 }
 function scheduleHtml() {
   const g = groups();
   if (!g) return '<h2>Schedule</h2><div class="card"><div class="tname">Groups get drawn before the first serve</div><p class="note" style="margin:8px 0 0;">9 teams split into two groups. Everyone plays everyone in their group, the top 2 from each group make the semifinals, then the championship. Prelim games go to 11 with a time limit. Playoffs go to 11, win by 2.</p></div>' +
-    '<img class="flyer" alt="Model Pickleball flyer" src="https://pupsnchill.com/assets/events/model-pickleball-pups-n-chill-art-basel-nov29-v12.jpg" onerror="this.style.display=\'none\'">';
+    '<img class="flyer" alt="Model Pickleball flyer" src="model-flyer.jpg" onerror="this.style.display=\'none\'">';
   const s = sched(); let h = '', r = 0;
   s.forEach(x => { if (x.round !== r) { r = x.round; h += '<h2>Round ' + r + '</h2>'; } h += gameCard(x, false); });
-  h += '<h2>Playoffs</h2>' + (M.prelimsDone(s, scores()) ? '' : '<p class="note" style="margin:0 0 10px;">Top 2 from each group advance, seeded by prelim record.</p>') + playoffCards();
+  h += '<h2>Playoffs</h2>' + (M.prelimsDone(s, scores()) ? '' : '<p class="note" style="margin:0 0 10px;">Top 2 from each group advance, seeded by prelim record.</p>') + bracketHtml();
   return h;
 }
 function standingsHtml() {
@@ -648,6 +694,7 @@ document.addEventListener('click', async ev => {
     else if (act === 'saveScore') await saveScore(id);
     else if (act === 'clearScore') { if (isAdmin() && confirm('Clear this score?')) { await set(ref(db, ROOT + '/scores/' + id), null); closeSheet(); toast('Score cleared'); syncGrand({ [id]: null }); } }
     else if (act === 'signout') { await signOut(auth); toast('Signed out'); }
+    else if (act === 'goGame') { tab = 'schedule'; render(); const t = $('g-' + id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1600); } }
     else if (act === 'orgAccess') orgSheet();
     else if (act === 'syncGrand') { toast((await syncGrand()) ? 'Leaderboard synced' : 'Could not sync. Try again.'); }
     else if (act === 'lp') { const t = el.dataset.team, cur = lineup[t] || (lineup[t] = []), i = cur.indexOf(id); if (i >= 0) cur.splice(i, 1); else { cur.push(id); if (cur.length > 2) cur.shift(); }
