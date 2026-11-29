@@ -9,9 +9,15 @@
 <meta property="og:description" content="Sign up for your team, enter scores and follow the leaderboard live. Sunday Nov 29 · 1 to 6 PM · Sip & Pickle, Wynwood.">
 <meta property="og:image" content="https://mikek.ai/pbt/model-flyer.jpg?v=6">
 <meta property="og:type" content="website">
-<meta name="theme-color" content="#0A1030">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0B0A2A">
+<link rel="manifest" href="model.webmanifest">
+<link rel="apple-touch-icon" href="mp-icon-180.png">
+<link rel="icon" href="mp-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<!-- opaque status bar: iOS 26 blurs anything drawn under a translucent one -->
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Model Pickleball">
 <style>
   @font-face { font-family:"MP Display"; src:url(mp-anton.woff2) format("woff2"); font-display:swap; }
   @font-face { font-family:"MP Script"; src:url(mp-script.woff2) format("woff2"); font-display:swap; }
@@ -160,6 +166,8 @@
   .sponsors { display:flex; align-items:center; justify-content:center; gap:12px; margin-top:30px; font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--mute); } .sponsors img { width:30px; height:auto; }
   .panel { background:linear-gradient(180deg,#1A1450,#110F3A); border-color:rgba(255,95,176,0.35); } .panel h3 { font-family:"MP Display",Impact,sans-serif; font-weight:400; font-size:30px; letter-spacing:0.5px; }
   .ng-main { font-family:"MP Display",Impact,sans-serif; font-weight:400; font-size:34px; letter-spacing:0.5px; }
+  .tip { display:flex; align-items:center; gap:10px; margin-top:12px; padding:11px 12px; border-radius:14px; background:rgba(200,240,49,0.1); border:1px solid rgba(200,240,49,0.4); font-size:13px; font-weight:600; color:#E9ECFF; line-height:1.35; text-align:left; }
+  .tip b { color:var(--lime); display:block; } .tip span { flex:1; } .tip button { width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,0.08); font-weight:800; flex:none; }
   .confetti { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; } .confetti i { position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:cfall linear forwards; }
   @keyframes cfall { to { top:105%; transform:rotate(720deg) translateX(40px); } }
   /* once the tournament is running the header shrinks so your next game sits near the top */
@@ -323,7 +331,7 @@ const M = window.MPB;
 const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v6';
+const BUILD = 'model-v7';
 const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -370,7 +378,7 @@ function heroHtml() {
   else box = '<div class="me">' + avHtml(user.uid, m, 'lg') + '<div style="flex:1;min-width:0;"><b>' + esc(m.name) + '</b><small>Team ' + esc(tName(m.team)) + (m.avatar ? '' : ' · add your photo') + '</small></div><button class="btn sm ghost" data-act="register">Edit</button></div>';
   return '<div class="hero' + (groups() ? ' compact' : '') + '"><div class="hero-art"></div><div class="brand"><div class="wm"><span>M<i class="ball">O</i>DEL</span><span>PICKLEBALL</span></div>' +
     '<div class="script">Miami Art Week Edition</div><div class="datepill">Sunday <b>•</b> Nov 29 <b>•</b> 1 to 6 PM</div><div class="loc">Sip &amp; Pickle <b>•</b> Wynwood, Miami</div></div>' +
-    '<div style="text-align:center;">' + statusChip() + '</div>' + box + nextHtml() + '</div>';
+    '<div style="text-align:center;">' + statusChip() + '</div>' + box + nextHtml() + installTip() + '</div>';
 }
 // Every game in playing order (prelims, then semis, then the final)
 function allGames() {
@@ -383,6 +391,13 @@ function myNext() {
   const all = allGames(), sc = scores(), open = g => g.a && g.b && !M.winner(sc[g.id], g.a, g.b);
   const cur = all.find(open), mine = all.find(g => open(g) && (g.a === m.team || g.b === m.team));
   return { team: m.team, cur, mine, all };
+}
+function standalone() { try { return !!(navigator.standalone || matchMedia('(display-mode: standalone)').matches); } catch (e) { return false; } }
+function installTip() {
+  let hid = false; try { hid = localStorage.getItem('mpb_tip') === '1'; } catch (e) {}
+  if (standalone() || hid || !/iPhone|iPad|Android/i.test(navigator.userAgent)) return '';
+  const ios = /iPhone|iPad/i.test(navigator.userAgent);
+  return '<div class="tip">📲 <span><b>Save it to your home screen</b> ' + (ios ? 'Tap Share, then Add to Home Screen. Sign in once inside the app.' : 'Tap ⋮, then Add to Home screen.') + '</span><button data-act="hideTip" aria-label="Dismiss">✕</button></div>';
 }
 function nextHtml() {
   const n = myNext(); if (!n) return '';
@@ -745,6 +760,7 @@ document.addEventListener('click', async ev => {
     else if (act === 'clearScore') { if (isAdmin() && confirm('Clear this score?')) { await set(ref(db, ROOT + '/scores/' + id), null); closeSheet(); toast('Score cleared'); syncGrand({ [id]: null }); } }
     else if (act === 'signout') { await signOut(auth); toast('Signed out'); }
     else if (act === 'goGame') { tab = 'schedule'; render(); const t = $('g-' + id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1600); } }
+    else if (act === 'hideTip') { try { localStorage.setItem('mpb_tip', '1'); } catch (e) {} render(); }
     else if (act === 'orgAccess') orgSheet();
     else if (act === 'syncGrand') { toast((await syncGrand()) ? 'Leaderboard synced' : 'Could not sync. Try again.'); }
     else if (act === 'lp') { const t = el.dataset.team, cur = lineup[t] || (lineup[t] = []), i = cur.indexOf(id); if (i >= 0) cur.splice(i, 1); else { cur.push(id); if (cur.length > 2) cur.shift(); }
@@ -781,6 +797,7 @@ onAuthStateChanged(auth, async u => {
   }
   render(); maybeAskTeam();
 });
+try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}   // same network-first worker as the main app
 window.__mpb = { state: () => ({ user, profile, E, tab }), render };
 </script>
 </body>
