@@ -266,10 +266,17 @@
     }
     return rounds;
   }
-  function schedule(groups, courts) {
-    courts = courts || 3;
+  // Nobody plays more prelim games than the cap when it can be helped. With 5 teams, 3 games each is not possible for
+  // all five (5 x 3 is odd), so the last round is dropped: four teams play 3 and the team that had the bye plays 4.
+  function capGames(rounds, cap) {
+    var deg = {}; rounds.forEach(function (rd) { rd.forEach(function (p) { deg[p[0]] = (deg[p[0]] || 0) + 1; deg[p[1]] = (deg[p[1]] || 0) + 1; }); });
+    for (var r = rounds.length - 1; r >= 0; r--) rounds[r] = rounds[r].filter(function (p) { if (deg[p[0]] > cap && deg[p[1]] > cap) { deg[p[0]]--; deg[p[1]]--; return false; } return true; });
+    return rounds.filter(function (rd) { return rd.length; });
+  }
+  function schedule(groups, courts, cap) {
+    courts = courts || 3; cap = cap || 3;
     var keys = Object.keys(groups || {}).sort();
-    var per = keys.map(function (k) { return rr(arr(groups[k])).map(function (rd) { return rd.map(function (p) { return { id: gid(k, p[0], p[1]), group: k, a: p[0], b: p[1] }; }); }); });
+    var per = keys.map(function (k) { return capGames(rr(arr(groups[k])), cap).map(function (rd) { return rd.map(function (p) { return { id: gid(k, p[0], p[1]), group: k, a: p[0], b: p[1] }; }); }); });
     var queue = [], maxR = 0; per.forEach(function (p) { maxR = Math.max(maxR, p.length); });
     for (var r = 0; r < maxR; r++) per.forEach(function (p) { if (p[r]) queue = queue.concat(p[r]); });
     var out = [], round = 0;
@@ -299,15 +306,16 @@
       rows[a].p++; rows[b].p++; rows[a].pf += x; rows[a].pa += y; rows[b].pf += y; rows[b].pa += x;
       if (x > y) { rows[a].w++; rows[b].l++; played.push([a, b]); } else if (y > x) { rows[b].w++; rows[a].l++; played.push([b, a]); }
     }
-    var list = ids.map(function (id) { var r = rows[id]; r.pd = r.pf - r.pa; return r; });
-    list.sort(function (x, y) { return (y.w - x.w) || (x.l - y.l); });
-    // ties on record: head to head among the tied teams, then point difference, then points scored
-    var out = [], k = 0;
+    var list = ids.map(function (id) { var r = rows[id]; r.pd = r.pf - r.pa; r.pct = r.p ? r.w / r.p : 0; r.apd = r.p ? r.pd / r.p : 0; r.apf = r.p ? r.pf / r.p : 0; return r; });
+    // win percentage first (teams in a group may not all play the same number of games), then fewer losses
+    list.sort(function (x, y) { return (y.pct - x.pct) || (x.l - y.l) || (y.w - x.w); });
+    // ties on record: head to head among the tied teams, then point difference per game, then points per game
+    var out = [], k = 0, same = function (a, b) { return Math.abs(a.pct - b.pct) < 1e-9 && a.l === b.l; };
     while (k < list.length) {
-      var m = k; while (m < list.length && list[m].w === list[k].w && list[m].l === list[k].l) m++;
+      var m = k; while (m < list.length && same(list[m], list[k])) m++;
       var tied = list.slice(k, m), set = {}; tied.forEach(function (r) { set[r.id] = 1; r.h2h = 0; });
       if (tied.length > 1) played.forEach(function (g) { if (set[g[0]] && set[g[1]]) rows[g[0]].h2h++; });
-      tied.sort(function (x, y) { return (y.h2h - x.h2h) || (y.pd - x.pd) || (y.pf - x.pf) || String(names[x.id] || x.id).localeCompare(String(names[y.id] || y.id)); });
+      tied.sort(function (x, y) { return (y.h2h - x.h2h) || (y.apd - x.apd) || (y.apf - x.apf) || String(names[x.id] || x.id).localeCompare(String(names[y.id] || y.id)); });
       out = out.concat(tied); k = m;
     }
     return out;
@@ -387,7 +395,7 @@ const M = window.MPB;
 const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v10';
+const BUILD = 'model-v11';
 const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -508,7 +516,7 @@ function bracketHtml() {
 }
 function scheduleHtml() {
   const g = groups();
-  if (!g) return '<h2>Schedule</h2><div class="card"><div class="tname">Groups get drawn before the first serve</div><p class="note" style="margin:8px 0 0;">9 teams split into two groups. Everyone plays everyone in their group, the top 2 from each group make the semifinals, then the championship. Prelims are to 11 with a 10 minute cap.</p><div class="gact"><small></small><button class="btn sm cy" data-act="tab" data-id="rules">Rules and how it works</button></div></div>' +
+  if (!g) return '<h2>Schedule</h2><div class="card"><div class="tname">Groups get drawn before the first serve</div><p class="note" style="margin:8px 0 0;">9 teams split into two groups. Every team plays 3 group games, the top 2 from each group make the semifinals, then the championship. Prelims are to 11 with a 10 minute cap.</p><div class="gact"><small></small><button class="btn sm cy" data-act="tab" data-id="rules">Rules and how it works</button></div></div>' +
     '<img class="flyer" alt="Model Pickleball flyer" src="model-flyer.jpg?v=6" onerror="this.style.display=\'none\'">';
   const s = sched(); let h = '', r = 0;
   s.forEach(x => { if (x.round !== r) { r = x.round; h += '<h2>Round ' + r + '</h2>'; } h += gameCard(x, false); });
@@ -526,7 +534,7 @@ function standingsHtml() {
       rows.map((r, i) => '<tr class="' + (i < 2 && r.p ? 'adv ' : '') + (r.id === myTeam ? 'mine' : '') + '"><td>' + (i + 1) + '</td><td>' + esc(tName(r.id)) + '</td><td>' + r.w + '</td><td>' + r.l + '</td><td class="' + (r.pd > 0 ? 'pos' : r.pd < 0 ? 'neg' : '') + '">' + (r.pd > 0 ? '+' : '') + r.pd + '</td><td>' + r.pf + '</td></tr>').join('') +
       '</table></div>';
   });
-  h += '<p class="note">Top 2 in each group advance. Ties go to head to head, then point difference.</p><h2>Playoff bracket</h2>' + bracketHtml();
+  h += '<p class="note">Top 2 in each group advance, ranked by win percentage. Ties go to head to head, then point difference per game.</p><h2>Playoff bracket</h2>' + bracketHtml();
   return h;
 }
 function teamsHtml() {
@@ -543,6 +551,7 @@ function teamsHtml() {
   if (none.length) h += '<div class="card"><div class="gtop"><span>No team yet</span><span>' + none.length + '</span></div><div class="plist">' + none.map(u => '<div class="pl"><span class="who">' + avHtml(u, pl[u]) + esc(pl[u].name) + (user && u === user.uid ? ' (you)' : '') + '</span>' + (pl[u].ig ? '<a href="https://instagram.com/' + encodeURIComponent(pl[u].ig) + '" target="_blank" rel="noopener">@' + esc(pl[u].ig) + '</a>' : '') + '</div>').join('') + '</div></div>';
   return h;
 }
+function extraNote() { const c = {}; sched().forEach(x => { c[x.a] = (c[x.a] || 0) + 1; c[x.b] = (c[x.b] || 0) + 1; }); const four = Object.keys(c).filter(t => c[t] > 3); return four.length ? '<br>' + four.map(tName).map(esc).join(', ') + ' plays 4 prelim games; every other team plays 3.' : ''; }
 function adminHtml() {
   const pl = players(), t = teams(), any = Object.keys(scores()).length > 0, g = groups();
   let h = '<h2>Organizer</h2><div class="card"><div class="rowbtns">' +
@@ -550,7 +559,7 @@ function adminHtml() {
     '<button class="btn sm ghost" data-act="csv">Copy sign-ups</button>' +
     '<button class="btn sm ghost" data-act="rename">Rename a team</button>' +
     (any ? '<button class="btn sm ghost" data-act="resetScores">Clear all scores</button>' : '') + '</div>' +
-    '<p class="note" style="margin:0;">' + (g ? 'Group A: ' + g.A.map(tName).map(esc).join(', ') + '<br>Group B: ' + (g.B || []).map(tName).map(esc).join(', ') : 'Groups are not drawn yet. Draw them when you\'re ready to start; the schedule builds itself.') + '</p></div>';
+    '<p class="note" style="margin:0;">' + (g ? 'Group A: ' + g.A.map(tName).map(esc).join(', ') + '<br>Group B: ' + (g.B || []).map(tName).map(esc).join(', ') : 'Groups are not drawn yet. You can draw them now, before players are on teams, to see every matchup. Redraw as many times as you like until the first score is in.') + (g ? extraNote() : '') + '</p></div>';
   const tl = id => t[id] ? t[id].name : '';
   const scored = Object.keys(scores()).length, counted = M.arr((grandGames().cfg || {}).schedule).length;
   h += '<h2>Celebrations</h2><div class="card"><p class="note" style="margin:0 0 10px;">These play on every phone the moment a score is saved. Preview them here (only you see the preview).</p><div class="rowbtns" style="margin:0;"><button class="btn sm ghost" data-act="fxDemo" data-id="win">Game win</button><button class="btn sm ghost" data-act="fxDemo" data-id="semi">Semifinal</button><button class="btn sm" data-act="fxDemo" data-id="final">Championship</button></div></div>';
@@ -567,8 +576,8 @@ function rulesHtml() {
   return '<h2>How it works</h2><div class="card">' +
     step(1, 'Sign up and pick your team', 'Use your phone number. Add a photo and your Instagram so everyone can find you on the Teams page.') +
     step(2, '9 teams, 2 groups', 'Groups are drawn at random right before the first serve: one group of 5 and one of 4.') +
-    step(3, 'Play everyone in your group', 'Every team is guaranteed 3 or 4 games. Your next game and court always show at the top of your screen.') +
-    step(4, 'Top 2 from each group advance', '4 teams make the semifinals. Groups are ranked by wins, then head to head, then point difference.') +
+    step(3, '3 games in your group', 'Every team plays 3 prelim games. One team in the group of 5 plays a 4th so the numbers work out. Your next game and court always show at the top of your screen.') +
+    step(4, 'Top 2 from each group advance', '4 teams make the semifinals. Groups are ranked by win percentage, then head to head, then point difference per game.') +
     step(5, 'Semifinals, then the championship', 'The 4 teams are seeded by their prelim record: 1 plays 4, 2 plays 3. Winners play for the title.') + '</div>' +
     '<h2>Scoring</h2><div class="card"><table class="rules"><tr><th></th><th>To</th><th>Win by</th><th>Time cap</th></tr>' +
     '<tr><td>Preliminaries</td><td>11</td><td>1</td><td>10 min</td></tr><tr><td>Semifinals</td><td>11</td><td>1</td><td>15 min</td></tr><tr><td>Championship</td><td>11</td><td>2</td><td>None</td></tr></table>' +
