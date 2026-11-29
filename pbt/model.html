@@ -234,6 +234,8 @@
   .hero.compact .divsw { margin-top:10px; }
   .chiprow { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px; } .chiprow .chip { margin-top:0; }
   .sharebtn { padding:6px 14px; border-radius:999px; background:var(--lime); color:#0B0A2A; font-weight:900; font-size:12px; letter-spacing:0.5px; }
+  .intl { margin:10px 0 0; padding:10px 12px; border-radius:12px; background:rgba(200,240,49,0.10); border:1px solid rgba(200,240,49,0.45); font-size:13.5px; line-height:1.45; color:#fff; } .intl b { color:var(--lime); }
+  .orline { display:flex; align-items:center; gap:10px; margin:16px 0 10px; color:var(--mute); font-size:12px; font-weight:700; letter-spacing:0.5px; } .orline::before, .orline::after { content:""; flex:1; height:1px; background:var(--line); }
   .bigcta { margin:16px 0 4px; padding:20px 16px 18px; border-radius:24px; text-align:center; background:linear-gradient(160deg,rgba(255,62,154,0.28),rgba(177,76,255,0.22)); border:2px solid var(--lime); box-shadow:0 0 0 6px rgba(200,240,49,0.10), 0 18px 50px rgba(255,62,154,0.35); }
   .bigcta .bc-k { font-family:"MP Display","Anton",Impact,sans-serif; font-size:30px; letter-spacing:2px; text-transform:uppercase; color:#fff; line-height:1; }
   .bigcta .bc-btn { display:block; width:100%; margin:14px 0 12px; padding:24px 12px; border-radius:20px; background:var(--lime); color:#0B0A2A; font-family:"MP Display","Anton",Impact,sans-serif; font-size:46px; letter-spacing:3px; text-transform:uppercase; line-height:1; box-shadow:0 12px 36px rgba(200,240,49,0.5); animation:bcpulse 1.6s ease-in-out infinite; }
@@ -395,9 +397,18 @@
     return { cfg: { name: 'Model Pickleball', mode: 'log', playType: 'doubles', players: list, schedule: schedule, rankRule: 'wins', teamEvent: 'modelpb' }, scores: sc };
   }
   function cleanIg(v) { return String(v || '').trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@+/, '').replace(/[/?#].*$/, '').replace(/[^a-zA-Z0-9._]/g, '').slice(0, 30); }
+  // What we dial for the text code. US numbers can be typed any way; anything else needs + (or 00) and the country code.
+  function dialNumber(raw) {
+    var s = String(raw || '').trim(), intl = /^(\+|00)/.test(s), d = s.replace(/\D/g, '');
+    if (/^00/.test(s)) d = d.replace(/^00/, '');
+    if (intl) return d.length >= 8 && d.length <= 15 ? '+' + d : '';
+    if (d.length === 10) return '+1' + d;
+    if (d.length === 11 && d.charAt(0) === '1') return '+' + d;
+    return '';
+  }
   function normPhone(p) { var d = String(p || '').replace(/[^\d+]/g, ''); if (!d) return ''; if (d.charAt(0) === '+') return d; if (d.length === 10) return '+1' + d; if (d.length === 11 && d.charAt(0) === '1') return '+' + d; return '+' + d; }
   window.MPB = { DEFAULT_TEAMS: DEFAULT_TEAMS, arr: arr, teamsOf: teamsOf, gid: gid, rr: rr, schedule: schedule, ok: ok, winner: winner, table: table,
-    prelimsDone: prelimsDone, seeds: seeds, playoffs: playoffs, validate: validate, draw: draw, nameProblem: nameProblem, cleanIg: cleanIg, normPhone: normPhone, grandRecord: grandRecord };
+    prelimsDone: prelimsDone, seeds: seeds, playoffs: playoffs, validate: validate, draw: draw, nameProblem: nameProblem, cleanIg: cleanIg, normPhone: normPhone, dialNumber: dialNumber, grandRecord: grandRecord };
 })();
 </script>
 
@@ -432,7 +443,7 @@ const pool = () => Object.assign({}, oPlayers(), players());
 const rootOf = d => d === 'm' ? BASE + '_mixed' : BASE, playersOf = d => d === DIV ? players() : oPlayers(), teamsFor = d => d === DIV ? teams() : oTeams();
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v16';
+const BUILD = 'model-v17';
 const GRAND_TID = DIV === 'm' ? 'modelpb1129mx' : 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -623,9 +634,9 @@ function adminHtml() {
   const uids = Object.keys(al).sort((a, b) => (((tmOf('w', a) || tmOf('m', a)) ? 1 : 0) - ((tmOf('w', b) || tmOf('m', b)) ? 1 : 0)) || String(al[a].name).localeCompare(String(al[b].name)));
   const waiting = uids.filter(u => !tmOf('w', u) && !tmOf('m', u)).length;
   const pick = (d, u) => { const tm = teamsFor(d), cur = tmOf(d, u); return '<select class="tpick' + (cur ? ' set' : '') + '" data-act="move" data-div="' + d + '" data-id="' + esc(u) + '"><option value=""' + (cur ? '' : ' selected') + '>Not playing</option>' + Object.keys(tm).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(id => '<option value="' + id + '"' + (id === cur ? ' selected' : '') + '>' + esc(tm[id].name) + '</option>').join('') + '</select>'; };
-  h += '<h2>Sign-ups · ' + uids.length + '</h2><p class="note" style="margin:0 0 8px;">Everyone who signed up is here, for both tournaments. Pick her Women\'s team, her Mixed team, or both.' + (waiting ? ' <b style="color:var(--lime);">' + waiting + ' still waiting for a team</b> (listed first).' : '') + '</p><input type="search" id="admQ" class="admq" placeholder="🔍 Search name, team or phone" autocomplete="off" autocapitalize="off" value="' + esc(admQ) + '"><p class="note" id="admQn" style="margin:0 0 8px;display:none;"></p><div class="card scroll"><table class="adm"><tr><th>Name</th><th>Women\'s team</th><th>Mixed team</th><th>Phone</th><th>Instagram</th><th>Email</th><th>M/F</th><th>Age</th><th>DUPR</th><th>City</th><th></th></tr>' +
+  h += '<h2>Sign-ups · ' + uids.length + '</h2><p class="note" style="margin:0 0 8px;">Everyone who signed up is here, for both tournaments. Pick her Women\'s team, her Mixed team, or both.' + (waiting ? ' <b style="color:var(--lime);">' + waiting + ' still waiting for a team</b> (listed first).' : '') + '</p><button class="btn block cy" style="margin:0 0 10px;" data-act="addPlayer">＋ Add a player by name</button><input type="search" id="admQ" class="admq" placeholder="🔍 Search name, team or phone" autocomplete="off" autocapitalize="off" value="' + esc(admQ) + '"><p class="note" id="admQn" style="margin:0 0 8px;display:none;"></p><div class="card scroll"><table class="adm"><tr><th>Name</th><th>Women\'s team</th><th>Mixed team</th><th>Phone</th><th>Instagram</th><th>Email</th><th>M/F</th><th>Age</th><th>DUPR</th><th>City</th><th></th></tr>' +
     uids.map(u => { const p = al[u], pr = admProfiles[u] || {};
-      return '<tr data-q="' + esc([p.name, tmName('w', u), tmName('m', u), (tmOf('w', u) || tmOf('m', u)) ? '' : 'no team waiting', pr.phone || '', p.ig || '', pr.email || ''].join(' ').toLowerCase()) + '"><td><span class="who">' + avHtml(u, p) + esc(p.name) + (orgsAll()[u] ? ' ⭐' : '') + '</span></td><td>' + pick('w', u) + '</td><td>' + pick('m', u) + '</td><td>' + esc(pr.phone || '') + '</td><td>' + esc(p.ig ? '@' + p.ig : '') + '</td><td>' + esc(pr.email || '') + '</td><td>' + esc(pr.gender || '') + '</td><td>' + esc(pr.age || '') + '</td><td>' + esc(pr.dupr || '') + '</td><td>' + esc(pr.city || '') + '</td><td><button class="link" data-act="org" data-id="' + esc(u) + '">' + (orgsAll()[u] ? 'remove organizer' : 'make organizer') + '</button> · <button class="link" data-act="kick" data-id="' + esc(u) + '">remove</button></td></tr>'; }).join('') +
+      return '<tr data-q="' + esc([p.name, tmName('w', u), tmName('m', u), (tmOf('w', u) || tmOf('m', u)) ? '' : 'no team waiting', pr.phone || '', p.ig || '', pr.email || ''].join(' ').toLowerCase()) + '"><td><span class="who">' + avHtml(u, p) + esc(p.name) + (orgsAll()[u] ? ' ⭐' : '') + '</span></td><td>' + pick('w', u) + '</td><td>' + pick('m', u) + '</td><td>' + esc(pr.phone || (p.guest ? 'added by organizer' : '')) + '</td><td>' + esc(p.ig ? '@' + p.ig : '') + '</td><td>' + esc(pr.email || '') + '</td><td>' + esc(pr.gender || '') + '</td><td>' + esc(pr.age || '') + '</td><td>' + esc(pr.dupr || '') + '</td><td>' + esc(pr.city || '') + '</td><td><button class="link" data-act="org" data-id="' + esc(u) + '">' + (orgsAll()[u] ? 'remove organizer' : 'make organizer') + '</button> · <button class="link" data-act="kick" data-id="' + esc(u) + '">remove</button></td></tr>'; }).join('') +
     '</table>' + (uids.length ? '' : '<p class="note" style="margin:8px 0 0;">No sign-ups yet.</p>') + '</div>';
   h += '<h2>Celebrations</h2><div class="card"><p class="note" style="margin:0 0 10px;">These play on every phone the moment a score is saved. Preview them here (only you see the preview).</p><div class="rowbtns" style="margin:0;"><button class="btn sm ghost" data-act="fxDemo" data-id="win">Game win</button><button class="btn sm ghost" data-act="fxDemo" data-id="semi">Semifinal</button><button class="btn sm" data-act="fxDemo" data-id="final">Championship</button></div></div>';
   h += '<h2>PB Tourney leaderboard</h2><div class="card"><p class="note" style="margin:0 0 10px;">' + counted + ' of ' + scored + ' scored games name who played, so they count toward each player\'s PB Tourney stats and rating. Games without names still count for the team standings here.</p><button class="btn sm ghost" data-act="syncGrand">Sync now</button></div>';
@@ -755,16 +766,19 @@ function loginSheet() {
   let last = ''; try { last = localStorage.getItem('pbt_lastPhone') || ''; } catch (e) {}
   openSheet('login', '<h3>Sign up</h3><p class="note">Enter your phone number and we\'ll text you a code. No password, no app to download.</p>' +
     '<div id="stepPhone"><label for="phoneIn">Phone number</label><input id="phoneIn" type="tel" inputmode="tel" autocomplete="tel" placeholder="(305) 555-0123" value="' + esc(last) + '">' +
+    '<div class="intl">🌍 <b>Number from another country?</b> Type <b>+</b> and your country code first, like <b>+44 7700 900123</b> or <b>+55 11 91234 5678</b>.</div>' +
     '<div class="err" id="loginErr"></div><button class="btn block" id="sendBtn" data-act="send">Text me a code</button>' +
-    '<button class="btn block ghost" style="margin-top:10px;" data-act="google">Use Google instead</button></div>' +
+    '<div class="orline"><span>or, with no phone number at all</span></div>' +
+    '<button class="btn block ghost" data-act="google">Continue with Google (Gmail)</button>' +
+    '<p class="note" style="text-align:center;margin:12px 0 0;">Neither works? Tell an organizer your name and they\'ll add you in seconds.</p></div>' +
     '<div id="stepCode" style="display:none;"><label for="codeIn">6-digit code</label><input id="codeIn" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="123456">' +
     '<div class="err" id="codeErr"></div><button class="btn block" id="verifyBtn" data-act="verify">Verify</button><button class="btn block ghost" style="margin-top:10px;" data-act="editPhone">Use a different number</button></div>' +
     '<div class="fine">By continuing you agree to the <a href="terms.html" target="_blank" rel="noopener">Terms</a> &amp; <a href="privacy.html" target="_blank" rel="noopener">Privacy Policy</a>, and to texts about games you join (reply STOP anytime). Msg &amp; data rates may apply.</div>');
 }
 async function sendCode() {
-  const raw = $('phoneIn').value.trim(), digits = raw.replace(/\D/g, ''), err = $('loginErr'); err.textContent = '';
-  if (digits.length < 10) { err.textContent = 'Enter a valid 10-digit number.'; return; }
-  const phone = raw.startsWith('+') ? '+' + digits : '+1' + digits.slice(-10);
+  const raw = $('phoneIn').value.trim(), err = $('loginErr'); err.textContent = '';
+  const phone = M.dialNumber(raw);
+  if (!phone) { err.textContent = /^\s*(\+|00)/.test(raw) ? 'That number looks too short. Include your country code, like +44 7700 900123.' : 'Enter your 10-digit number. From another country? Start with + and your country code.'; return; }
   const btn = $('sendBtn'); btn.disabled = true; btn.textContent = 'Sending…';
   try {
     if (window._recap) { try { window._recap.clear(); } catch (e) {} window._recap = null; }
@@ -776,7 +790,7 @@ async function sendCode() {
     $('stepPhone').style.display = 'none'; $('stepCode').style.display = 'block'; $('codeIn').focus();
   } catch (e) {
     console.log('SMS ERROR', e); btn.disabled = false; btn.textContent = 'Text me a code';
-    err.textContent = (e && e.code === 'auth/too-many-requests') ? 'Too many attempts. Wait a bit, or use Google.' : (e && e.code === 'auth/invalid-phone-number') ? 'That number doesn\'t look right.' : 'Could not send the code. Try again or use Google.';
+    err.textContent = (e && e.code === 'auth/too-many-requests') ? 'Too many attempts. Wait a bit, or use Google.' : (e && e.code === 'auth/invalid-phone-number') ? 'That number doesn\'t look right.' : 'Could not send the code. Check the number, use Google, or ask an organizer to add you.';
     if (window._recap) { try { window._recap.clear(); } catch (x) {} window._recap = null; }
   }
 }
@@ -928,6 +942,29 @@ async function syncGrand(patch) {
 }
 
 // ───────────────────────── organizer ─────────────────────────
+// For anyone who can't sign in (no US number, no Google, dead phone): an organizer types her name and she is in.
+function addPlayerSheet() {
+  const opts = d => '<option value="">Not playing</option>' + Object.keys(teamsFor(d)).sort((a, b) => parseInt(a.slice(1)) - parseInt(b.slice(1))).map(id => '<option value="' + id + '">' + esc(teamsFor(d)[id].name) + '</option>').join('');
+  openSheet('addPlayer', '<h3>Add a player</h3><p class="note">For anyone who can\'t sign up on her own phone. She shows on her team right away and her games count like everyone else\'s.</p>' +
+    '<label for="apName">Full name</label><input id="apName" type="text" autocapitalize="words" autocomplete="off" placeholder="First and last name">' +
+    '<label for="apW">Women\'s team</label><select id="apW">' + opts('w') + '</select><label for="apM">Mixed team</label><select id="apM">' + opts('m') + '</select>' +
+    '<div class="err" id="apErr"></div><button class="btn block" id="apBtn" data-act="saveAddPlayer">Add player</button>');
+  setTimeout(() => { try { $('apName').focus(); } catch (e) {} }, 50);
+}
+async function saveAddPlayer() {
+  if (!isAdmin()) return; const err = $('apErr'); err.textContent = '';
+  const name = $('apName').value.trim().replace(/\s+/g, ' '), tw = $('apW').value, tm = $('apM').value;
+  if (name.length < 2) { err.textContent = 'Enter her name.'; return; }
+  const al = pool(), dup = Object.keys(al).find(u => String(al[u].name || '').trim().toLowerCase() === name.toLowerCase());
+  if (dup) { err.textContent = name + ' is already on the list. Search for her and set her team there.'; return; }
+  const btn = $('apBtn'); btn.disabled = true; btn.textContent = 'Adding…';
+  try {
+    const id = 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), rec = t => ({ name, team: t || '', guest: true, at: Date.now() });
+    if (tw || !tm) await set(ref(db, rootOf('w') + '/players/' + id), rec(tw));
+    if (tm) await set(ref(db, rootOf('m') + '/players/' + id), rec(tm));
+    closeSheet(); toast(name + ' added' + (tw || tm ? '' : '. Set her team in the list.'));
+  } catch (e) { console.log('add player', e); err.textContent = 'Could not add her. Check your connection and try again.'; btn.disabled = false; btn.textContent = 'Add player'; }
+}
 async function drawGroups() {
   if (!isAdmin()) return;
   if (Object.keys(scores()).length) { if (!confirm('Scores are already in. Redrawing groups clears every score. Continue?')) return; }
@@ -990,6 +1027,8 @@ document.addEventListener('click', async ev => {
       '<p class="note" style="text-align:center;margin:16px 0 8px;">Or have her scan this with her camera</p><img class="qrimg" alt="Model Pickleball sign-up QR code" src="mp-qr.png?v=1"><p class="note" style="text-align:center;margin:10px 0 0;">Press and hold the QR picture to save it to your photos.</p>');
     else if (act === 'shareSend') { try { await navigator.share({ title: 'Model Pickleball', text: SHARE_TEXT, url: APP_URL }); } catch (e) { if (!(e && e.name === 'AbortError')) { try { await navigator.clipboard.writeText(SHARE_TEXT + ' ' + APP_URL); toast('Link copied. Paste it in a text.'); } catch (e2) {} } } }
     else if (act === 'shareCopy') { try { await navigator.clipboard.writeText(SHARE_TEXT + ' ' + APP_URL); toast('Link copied. Paste it in a text.'); } catch (e) { toast(APP_URL.replace('https://', '')); } }
+    else if (act === 'addPlayer') { if (isAdmin()) addPlayerSheet(); }
+    else if (act === 'saveAddPlayer') await saveAddPlayer();
     else if (act === 'fxDemo') fxDemo(id);
     else if (act === 'courtBtn') { await setCourt(el.dataset.game, id); el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); const t = document.querySelector('#sheet h3'); const gg = findGame(el.dataset.game); if (t && gg && !gg.playoff) t.textContent = 'Round ' + gg.round + ' · Court ' + id; }
     else if (act === 'orgAccess') orgSheet();
@@ -1017,7 +1056,7 @@ document.addEventListener('change', async ev => {
     else if (el.value) await set(ref(db, rootOf(d) + '/players/' + u), { name: src.name || 'Player', team: el.value, ig: src.ig || null, avatar: src.avatar || null, at: src.at || Date.now() });
     toast(el.value ? (src.name || 'Player') + ' is on ' + nm + ' (' + (d === 'm' ? 'Mixed' : 'Women\'s') + ')' : 'Taken off the ' + (d === 'm' ? 'Mixed' : 'Women\'s') + ' team'); } catch (e) { console.log('move', e); toast('Could not move. Try again.'); }
 });
-document.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return; if (sheetKind === 'org') { ev.preventDefault(); saveOrg(); } else if (sheetKind === 'login') { ev.preventDefault(); ($('stepCode').style.display === 'none' ? sendCode : verifyCode)(); } });
+document.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return; if (sheetKind === 'org') { ev.preventDefault(); saveOrg(); } else if (sheetKind === 'addPlayer') { ev.preventDefault(); saveAddPlayer(); } else if (sheetKind === 'login') { ev.preventDefault(); ($('stepCode').style.display === 'none' ? sendCode : verifyCode)(); } });
 
 // During a live event fixes ship often. Check every minute for a newer build and reload when nobody is in the middle of typing.
 const buildNo = s => { const m = /model-v(\d+)/.exec(s || ''); return m ? +m[1] : 0; };
