@@ -172,6 +172,12 @@
   .hero.compact .logo { width:min(60%,250px); } .brand { margin-top:-64px; } .hero.compact .brand { margin-top:-50px; }
   .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
   @media (min-width:700px) { .logo { width:420px; } }
+  .how { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line); } .how:first-child { border-top:none; padding-top:2px; }
+  .how > b { flex:none; width:30px; height:30px; border-radius:50%; background:var(--lime); color:#0B0A2A; display:flex; align-items:center; justify-content:center; font-weight:900; }
+  .how .tname { font-size:15px; }
+  table.rules th { text-align:center; } table.rules th:first-child, table.rules td:first-child { text-align:left; width:auto; color:#fff; font-weight:800; text-transform:uppercase; font-size:13px; }
+  table.rules td { text-align:center; font-size:16px; } table.rules td:nth-child(2) { text-align:center; text-transform:none; }
+  .tab { font-size:10.5px; }
   .confetti { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; } .confetti i { position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:cfall linear forwards; }
   @keyframes cfall { to { top:105%; transform:rotate(720deg) translateX(40px); } }
   /* once the tournament is running the header shrinks so your next game sits near the top */
@@ -276,11 +282,11 @@
     var f = { id: 'F', label: 'Championship', a: winner(scores.SF1, sf1.a, sf1.b), b: winner(scores.SF2, sf2.a, sf2.b) };
     return { sf1: sf1, sf2: sf2, f: f, champion: winner(scores.F, f.a, f.b) };
   }
-  function validate(a, b, playoff) {
+  function validate(a, b, kind) {
     a = num(a); b = num(b);
     if (!isFinite(a) || !isFinite(b) || a < 0 || b < 0 || a > 99 || b > 99 || a % 1 || b % 1) return 'Enter both scores.';
-    if (a === b) return playoff ? 'Playoff games need a winner.' : 'It can\'t end in a tie. Play one more point.';
-    if (playoff) { if (Math.max(a, b) < 11) return 'Playoff games go to 11.'; if (Math.abs(a - b) < 2) return 'Playoff games are win by 2.'; }
+    if (a === b) return kind === 'final' ? 'The championship needs a winner.' : 'It can\'t end tied. If time ran out level, play one golden point.';
+    if (kind === 'final') { if (Math.max(a, b) < 11) return 'The championship goes to 11.'; if (Math.abs(a - b) < 2) return 'The championship is win by 2.'; }
     return null;
   }
   function draw(ids, rnd) {
@@ -335,7 +341,7 @@ const M = window.MPB;
 const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v8';
+const BUILD = 'model-v9';
 const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -426,7 +432,7 @@ function gameCard(g, playoff) {
   const line = (t, seed) => '<div class="row"><div class="tname' + (!t ? ' tbd' : (w === t ? ' win' : '')) + '">' + (t ? (seed ? '<span style="color:var(--mute);font-weight:700;">#' + seed + '</span> ' : '') + esc(tName(t)) : esc(seed || 'To be decided')) + '</div>' +
     (has ? '<div class="pts' + (w === t ? ' win' : '') + '">' + esc(sc.s[t]) + '</div>' : '') + '</div>';
   let top = playoff ? '<span class="grp">' + esc(g.label) + '</span>' : '<span>Court ' + g.court + ' · <span class="grp">Group ' + esc(g.group) + '</span></span>';
-  top += has ? '<span class="done">✓ Final</span>' : '<span>' + (playoff ? 'To 11 · win by 2' : 'To 11') + '</span>';
+  top += has ? '<span class="done">✓ Final</span>' : '<span>' + (playoff ? (g.id === 'F' ? 'To 11 · win by 2' : 'To 11 · 15 min') : 'To 11 · 10 min') + '</span>';
   let act = '';
   if (ready) {
     if (!user) act = '<small>Sign up to enter scores</small><button class="btn sm ghost" data-act="signup">Sign up</button>';
@@ -456,7 +462,7 @@ function bracketHtml() {
 }
 function scheduleHtml() {
   const g = groups();
-  if (!g) return '<h2>Schedule</h2><div class="card"><div class="tname">Groups get drawn before the first serve</div><p class="note" style="margin:8px 0 0;">9 teams split into two groups. Everyone plays everyone in their group, the top 2 from each group make the semifinals, then the championship. Prelim games go to 11 with a time limit. Playoffs go to 11, win by 2.</p></div>' +
+  if (!g) return '<h2>Schedule</h2><div class="card"><div class="tname">Groups get drawn before the first serve</div><p class="note" style="margin:8px 0 0;">9 teams split into two groups. Everyone plays everyone in their group, the top 2 from each group make the semifinals, then the championship. Prelims are to 11 with a 10 minute cap.</p><div class="gact"><small></small><button class="btn sm cy" data-act="tab" data-id="rules">Rules and how it works</button></div></div>' +
     '<img class="flyer" alt="Model Pickleball flyer" src="model-flyer.jpg?v=6" onerror="this.style.display=\'none\'">';
   const s = sched(); let h = '', r = 0;
   s.forEach(x => { if (x.round !== r) { r = x.round; h += '<h2>Round ' + r + '</h2>'; } h += gameCard(x, false); });
@@ -509,13 +515,28 @@ function adminHtml() {
     '</table>' + (uids.length ? '' : '<p class="note" style="margin:8px 0 0;">No sign-ups yet.</p>') + '</div><p class="note">Share link: mikek.ai/pbt/model.html · ' + BUILD + '</p>';
   return h;
 }
+function rulesHtml() {
+  const step = (n, t, d) => '<div class="how"><b>' + n + '</b><div><div class="tname">' + t + '</div><p class="note" style="margin:4px 0 0;">' + d + '</p></div></div>';
+  return '<h2>How it works</h2><div class="card">' +
+    step(1, 'Sign up and pick your team', 'Use your phone number. Add a photo and your Instagram so everyone can find you on the Teams page.') +
+    step(2, '9 teams, 2 groups', 'Groups are drawn at random right before the first serve: one group of 5 and one of 4.') +
+    step(3, 'Play everyone in your group', 'Every team is guaranteed 3 or 4 games. Your next game and court always show at the top of your screen.') +
+    step(4, 'Top 2 from each group advance', '4 teams make the semifinals. Groups are ranked by wins, then head to head, then point difference.') +
+    step(5, 'Semifinals, then the championship', 'The 4 teams are seeded by their prelim record: 1 plays 4, 2 plays 3. Winners play for the title.') + '</div>' +
+    '<h2>Scoring</h2><div class="card"><table class="rules"><tr><th></th><th>To</th><th>Win by</th><th>Time cap</th></tr>' +
+    '<tr><td>Preliminaries</td><td>11</td><td>1</td><td>10 min</td></tr><tr><td>Semifinals</td><td>11</td><td>1</td><td>15 min</td></tr><tr><td>Championship</td><td>11</td><td>2</td><td>None</td></tr></table>' +
+    '<p class="note" style="margin:10px 0 0;">Traditional scoring the whole way. If a timed game runs out, the team ahead after the current rally wins. If it\'s tied, one golden point decides it.</p></div>' +
+    '<h2>Entering scores</h2><div class="card"><p class="note" style="margin:0;">Report your score right after the game. Any signed up player from either team can do it: open Schedule, tap Enter score on your game, put in both scores and tap the two players who played on each side. Made a mistake? Tap Edit. Once the playoffs start, only organizers can change a prelim score.</p></div>' +
+    '<h2>Official rules</h2><a href="mp-rules.jpg" target="_blank" rel="noopener"><img class="flyer" style="margin-top:0;" alt="2026 Miami Model Pickleball Tournament scoring and rules: preliminaries to 11, win by 1, 10 minute cap; semifinals to 11, win by 1, 15 minute cap; championships to 11, win by 2, no time cap; traditional scoring" src="mp-rules.jpg"></a>' +
+    '<p class="note" style="margin-top:8px;">Tap the rules to open them full size. Stay near the courts and be ready when your game is called.</p>';
+}
 function render() {
   if (!loaded) return;
   if (tab === 'admin' && !isAdmin()) tab = 'schedule';
-  const body = tab === 'standings' ? standingsHtml() : tab === 'teams' ? teamsHtml() : tab === 'admin' ? adminHtml() : scheduleHtml();
+  const body = tab === 'standings' ? standingsHtml() : tab === 'teams' ? teamsHtml() : tab === 'rules' ? rulesHtml() : tab === 'admin' ? adminHtml() : scheduleHtml();
   $('app').innerHTML = heroHtml() + body +
-    '<p class="fine" style="margin-top:26px;">Powered by <a href="./">PB Tourney</a>' + (user && !isAdmin() ? ' · <a href="#" data-act="orgAccess">Organizer access</a>' : '') + (user ? ' · <a href="#" data-act="signout">Sign out</a>' : '') + '</p>';
-  const tabsDef = [['schedule', '📅', 'Schedule'], ['standings', '🏆', 'Leaderboard'], ['teams', '👯', 'Teams']]; if (isAdmin()) tabsDef.push(['admin', '🛠', 'Organizer']);
+    '<p class="fine" style="margin-top:26px;">Powered by <a href="./">PB Tourney</a>' + (user ? ' · <a href="#" data-act="signout">Sign out</a>' : '') + '</p>';
+  const tabsDef = [['schedule', '📅', 'Schedule'], ['standings', '🏆', 'Leaderboard'], ['teams', '👯', 'Teams'], ['rules', '📋', 'Rules']]; if (isAdmin()) tabsDef.push(['admin', '🛠', 'Organizer']);
   $('tabs').innerHTML = tabsDef.map(d => '<button class="tab' + (tab === d[0] ? ' on' : '') + '" data-act="tab" data-id="' + d[0] + '"><i>' + d[1] + '</i>' + d[2] + '</button>').join('');
   const champNow = M.playoffs(curSeeds(), scores()).champion || null;
   if (champNow && lastChamp !== undefined && lastChamp !== champNow) confetti();
@@ -674,13 +695,13 @@ function scoreSheet(id) {
   const who = t => { const r = roster(t); return r.length ? '<div class="lp">' + r.map(u => '<button type="button" class="lpb' + (lineup[t].indexOf(u) >= 0 ? ' on' : '') + '" data-act="lp" data-team="' + esc(t) + '" data-id="' + esc(u) + '">' + avHtml(u, players()[u], 'sm', true) + esc(String(players()[u].name).split(' ')[0]) + '</button>').join('') + '</div>' : ''; };
   const anyRoster = roster(g.a).length + roster(g.b).length > 0;
   const box = (t, k) => '<div class="scorebox"><div style="min-width:0;flex:1;"><div class="tname">' + esc(tName(t)) + '</div>' + who(t) + '</div><div class="step"><button type="button" data-act="dec" data-id="' + k + '">−</button><input id="' + k + '" type="number" inputmode="numeric" min="0" max="99" value="' + (has ? esc(sc.s[t]) : '') + '" placeholder="0"><button type="button" data-act="inc" data-id="' + k + '">+</button></div></div>';
-  openSheet('score', '<h3>' + (g.playoff ? esc(g.label) : 'Round ' + g.round + ' · Court ' + g.court) + '</h3><p class="note">' + (g.playoff ? 'To 11, win by 2. No time limit.' : 'To 11. If time runs out, whoever is ahead wins.') + '</p>' +
+  openSheet('score', '<h3>' + (g.playoff ? esc(g.label) : 'Round ' + g.round + ' · Court ' + g.court) + '</h3><p class="note">' + (!g.playoff ? 'To 11, win by 1, 10 minute cap. If time runs out, whoever is ahead after the rally wins. Tied? One golden point.' : g.id === 'F' ? 'To 11, win by 2. No time cap.' : 'To 11, win by 1, 15 minute cap. Tied when time runs out? One golden point.') + '</p>' +
     box(g.a, 'sA') + box(g.b, 'sB') + (anyRoster ? '<p class="note" style="margin:8px 0 0;font-size:12px;">Tap the two players who played on each side. That\'s what puts the game on their PB Tourney stats.</p>' : '') + '<div class="err" id="scErr"></div><button class="btn block" id="scBtn" data-act="saveScore" data-id="' + esc(id) + '">Save score</button>' +
     (has && isAdmin() ? '<button class="btn block ghost" style="margin-top:10px;" data-act="clearScore" data-id="' + esc(id) + '">Clear this score</button>' : ''));
 }
 async function saveScore(id) {
   const g = findGame(id), err = $('scErr'); if (!g) { closeSheet(); return; }
-  const a = $('sA').value.trim(), b = $('sB').value.trim(), v = M.validate(a, b, g.playoff); if (v) { err.textContent = v; return; }
+  const a = $('sA').value.trim(), b = $('sB').value.trim(), v = M.validate(a, b, !g.playoff ? 'prelim' : g.id === 'F' ? 'final' : 'semi'); if (v) { err.textContent = v; return; }
   const btn = $('scBtn'); btn.disabled = true; btn.textContent = 'Saving…';
   try {
     const s = {}; s[g.a] = parseInt(a, 10); s[g.b] = parseInt(b, 10);
@@ -787,12 +808,14 @@ document.addEventListener('change', async ev => {
 });
 document.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return; if (sheetKind === 'org') { ev.preventDefault(); saveOrg(); } else if (sheetKind === 'login') { ev.preventDefault(); ($('stepCode').style.display === 'none' ? sendCode : verifyCode)(); } });
 
+let orgAsked = false;
+function maybeOrgLink() { try { if (orgAsked || !user || isAdmin() || !/[?&]org\b/.test(location.search) || sheetKind) return; orgAsked = true; orgSheet(); } catch (e) {} }
 function maybeAskTeam() {
   if (!user || !loaded || autoAsked || me() || user.uid === OWNER) return;
   if (sheetKind && sheetKind !== 'login') return;
   autoAsked = true; registerSheet(window._wantTeam || null);
 }
-onValue(ref(db, ROOT), snap => { E = snap.val() || {}; loaded = true; render(); maybeAskTeam(); }, err => { console.log('event read', err); loaded = true; E = E || {}; render(); });
+onValue(ref(db, ROOT), snap => { E = snap.val() || {}; loaded = true; render(); maybeAskTeam(); maybeOrgLink(); }, err => { console.log('event read', err); loaded = true; E = E || {}; render(); });
 onAuthStateChanged(auth, async u => {
   user = u || null; profile = null; autoAsked = false; admProfiles = {};
   if (user) {
@@ -802,6 +825,7 @@ onAuthStateChanged(auth, async u => {
   render(); maybeAskTeam();
 });
 try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}   // same network-first worker as the main app
+window.__mpbOrg = () => { if (user && !isAdmin()) orgSheet(); };
 window.__mpb = { state: () => ({ user, profile, E, tab }), render };
 </script>
 </body>
