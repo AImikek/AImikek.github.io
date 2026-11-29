@@ -234,7 +234,12 @@
   .hero.compact .divsw { margin-top:10px; }
   .chiprow { display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:12px; } .chiprow .chip { margin-top:0; }
   .sharebtn { padding:6px 14px; border-radius:999px; background:var(--lime); color:#0B0A2A; font-weight:900; font-size:12px; letter-spacing:0.5px; }
-  .sharebtn.qr { background:transparent; color:var(--lime); border:1px solid var(--lime); }
+  .bigcta { margin:16px 0 4px; padding:20px 16px 18px; border-radius:24px; text-align:center; background:linear-gradient(160deg,rgba(255,62,154,0.28),rgba(177,76,255,0.22)); border:2px solid var(--lime); box-shadow:0 0 0 6px rgba(200,240,49,0.10), 0 18px 50px rgba(255,62,154,0.35); }
+  .bigcta .bc-k { font-family:"MP Display","Anton",Impact,sans-serif; font-size:30px; letter-spacing:2px; text-transform:uppercase; color:#fff; line-height:1; }
+  .bigcta .bc-btn { display:block; width:100%; margin:14px 0 12px; padding:24px 12px; border-radius:20px; background:var(--lime); color:#0B0A2A; font-family:"MP Display","Anton",Impact,sans-serif; font-size:46px; letter-spacing:3px; text-transform:uppercase; line-height:1; box-shadow:0 12px 36px rgba(200,240,49,0.5); animation:bcpulse 1.6s ease-in-out infinite; }
+  .bigcta .bc-s { font-size:15px; font-weight:700; color:#fff; opacity:0.92; }
+  @keyframes bcpulse { 0%,100% { transform:scale(1); box-shadow:0 12px 36px rgba(200,240,49,0.45); } 50% { transform:scale(1.03); box-shadow:0 14px 52px rgba(200,240,49,0.8); } }
+  @media (prefers-reduced-motion: reduce) { .bigcta .bc-btn { animation:none; } }
   .qrimg { display:block; width:100%; max-width:340px; margin:0 auto; border-radius:18px; }
   input.admq { display:block; width:100%; margin:0 0 8px; padding:13px 14px; font-size:16px; border-radius:14px; background:rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.22); color:#fff; -webkit-appearance:none; appearance:none; outline:none; } input.admq:focus { border-color:var(--lime); } input.admq::placeholder { color:var(--mute); }
   table.adm select.tpick { padding:7px 6px; font-size:12px; width:116px; min-width:0; border-radius:10px; opacity:0.8; } table.adm select.tpick.set { opacity:1; border-color:var(--lime); color:var(--lime); font-weight:800; }
@@ -420,13 +425,14 @@ const divUrl = d => 'https://mikek.ai/pbt/model.html?d=' + (d === 'm' ? 'mixed' 
 let baseOrgs = {};                                       // organizers are shared by both tournaments
 // One sign-up covers both tournaments: anyone who signed up in either is in the pool, and organizers place her on a Women's team, a Mixed team, or both.
 const OTHER = DIV === 'm' ? BASE : BASE + '_mixed', APP_URL = 'https://mikek.ai/pbt/model.html';
-let O = {}, otherLoaded = false;
+let O = {}, otherLoaded = false, authKnown = false;
+const SHARE_TEXT = 'Model Pickleball. Sign up in 30 seconds and follow your games live:';
 const oPlayers = () => (O && O.players) || {}, oTeams = () => M.teamsOf((O && O.meta) || {});
 const pool = () => Object.assign({}, oPlayers(), players());
 const rootOf = d => d === 'm' ? BASE + '_mixed' : BASE, playersOf = d => d === DIV ? players() : oPlayers(), teamsFor = d => d === DIV ? teams() : oTeams();
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v15';
+const BUILD = 'model-v16';
 const GRAND_TID = DIV === 'm' ? 'modelpb1129mx' : 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -469,8 +475,11 @@ function statusChip() {
   return '<span class="chip live">Prelims · ' + done + ' of ' + s.length + ' games in</span>';
 }
 function heroHtml() {
-  const m = me(); let box = '';
-  if (!user) box = '<div class="me"><div><b>Playing today?</b><small>Sign up in 30 seconds: phone number and name.</small></div><button class="btn sm" data-act="signup">Sign up</button></div>';
+  const m = me(); let box = '', big = '';
+  if (authKnown && !user) big = '<div class="bigcta"><div class="bc-k">Playing today?</div><button class="bc-btn" data-act="signup">Sign up</button><div class="bc-s">Takes 30 seconds. Just your phone number and your name.</div></div>';
+  else if (authKnown && user && otherLoaded && !m && !oPlayers()[user.uid] && !isAdmin()) big = '<div class="bigcta"><div class="bc-k">One more step</div><button class="bc-btn" data-act="register">Finish sign-up</button><div class="bc-s">Add your name and you\'re in.</div></div>';
+  if (big) box = '';
+  else if (!user) box = '<div class="me"><div><b>Playing today?</b><small>Sign up in 30 seconds: phone number and name.</small></div><button class="btn sm" data-act="signup">Sign up</button></div>';
   else if (!m && isAdmin()) box = '<div class="me"><div><b>' + esc((profile && profile.name) || 'Organizer') + '</b><small>Organizer · not playing</small></div><button class="btn sm ghost" data-act="register">Join a team</button></div>';
   else if (!m && oPlayers()[user.uid]) box = '<div class="me">' + avHtml(user.uid, oPlayers()[user.uid], 'lg') + '<div style="flex:1;min-width:0;"><b>' + esc(oPlayers()[user.uid].name) + '</b><small>You\'re signed up. Playing ' + esc(DIVNAME) + ' too? An organizer can add you, or pick your team.</small></div><button class="btn sm ghost" data-act="register">Pick team</button></div>';
   else if (!m) box = '<div class="me"><div><b>You\'re signed in</b><small>Add your name to finish signing up.</small></div><button class="btn sm" data-act="register">Finish</button></div>';
@@ -478,8 +487,8 @@ function heroHtml() {
   else box = '<div class="me">' + avHtml(user.uid, m, 'lg') + '<div style="flex:1;min-width:0;"><b>' + esc(m.name) + '</b><small>Team ' + esc(tName(m.team)) + (m.avatar ? '' : ' · add your photo') + '</small></div><button class="btn sm ghost" data-act="register">Edit</button></div>';
   return '<div class="hero' + (groups() ? ' compact' : '') + '"><div class="hero-art"></div><div class="brand"><img class="logo" src="mp-logo.png" alt="Model Pickleball"><span class="sr">Model Pickleball</span>' +
     '<div class="script">Miami Art Week Edition</div><div class="datepill">Sunday <b>•</b> Nov 29 <b>•</b> 1 to 6 PM</div><div class="loc">Sip &amp; Pickle <b>•</b> Wynwood, Miami</div></div>' +
-    '<div class="divsw"><button data-act="div" data-id="w" class="' + (DIV === 'w' ? 'on' : '') + '">Women\'s</button><button data-act="div" data-id="m" class="' + (DIV === 'm' ? 'on' : '') + '">Mixed</button></div>' +
-    '<div class="chiprow">' + statusChip() + '<button class="sharebtn" data-act="share">📤 Share</button><button class="sharebtn qr" data-act="qr">▦ QR code</button></div>' + box + nextHtml() + installTip() + '</div>';
+    big + '<div class="divsw"><button data-act="div" data-id="w" class="' + (DIV === 'w' ? 'on' : '') + '">Women\'s</button><button data-act="div" data-id="m" class="' + (DIV === 'm' ? 'on' : '') + '">Mixed</button></div>' +
+    '<div class="chiprow">' + statusChip() + '<button class="sharebtn" data-act="share">📤 Share</button></div>' + box + nextHtml() + installTip() + '</div>';
 }
 // Every game in playing order (prelims, then semis, then the final)
 function allGames() {
@@ -518,13 +527,13 @@ function nextHtml() {
   return '<div class="nextg done"><span class="ng-tag">' + msg[0] + '</span><span class="ng-vs">' + msg[1] + '</span></div>';
 }
 const courtPick = g => '<select class="cpick" data-act="court" data-id="' + esc(g.id) + '" aria-label="Change court">' + [1, 2, 3].map(c => '<option value="' + c + '"' + (c === g.court ? ' selected' : '') + '>Court ' + c + '</option>').join('') + '</select>';
-// Move a game to another court. If a game in the same round is already there, the two swap.
+// Change the court of one game. Nothing else changes: no other game is touched and nothing moves on the screen.
+// Two games in a round may share a court on purpose (one finished early and the next one goes on the free court).
 async function setCourt(id, c) {
   if (!isAdmin()) return; c = +c;
-  const all = allGames(), g = all.find(x => x.id === id); if (!g || g.court === c || !(c >= 1 && c <= COURTS)) return;
-  const upd = { [id]: c }, other = all.find(x => x.id !== id && x.round === g.round && x.court === c); if (other) upd[other.id] = g.court;
-  await update(ref(db, ROOT + '/meta/courts'), upd);
-  toast(other ? tName(g.a) + ' vs ' + tName(g.b) + ' is now on Court ' + c + '. ' + tName(other.a) + ' vs ' + tName(other.b) + ' took Court ' + g.court + '.' : 'Now on Court ' + c);
+  const g = allGames().find(x => x.id === id); if (!g || g.court === c || !(c >= 1 && c <= COURTS)) return;
+  await update(ref(db, ROOT + '/meta/courts'), { [id]: c });
+  toast(tName(g.a) + ' vs ' + tName(g.b) + ' is now on Court ' + c);
 }
 function gameCard(g, playoff) {
   const sc = scores()[g.id], w = M.winner(sc, g.a, g.b), has = M.ok(sc, g.a, g.b), mine = me() && (me().team === g.a || me().team === g.b);
@@ -976,10 +985,11 @@ document.addEventListener('click', async ev => {
     else if (act === 'goGame') { tab = 'schedule'; render(); const t = $('g-' + id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1600); } }
     else if (act === 'hideTip') { try { localStorage.setItem('mpb_tip', '1'); } catch (e) {} render(); }
     else if (act === 'div') { if (id !== DIV) { try { localStorage.setItem('mpb_div', id); } catch (e) {} location.href = location.pathname + '?d=' + (id === 'm' ? 'mixed' : 'womens'); } }
-    else if (act === 'share') { const url = APP_URL, text = 'Model Pickleball. Sign up in 30 seconds and follow your games live:';
-      let done = false; if (navigator.share) { try { await navigator.share({ title: 'Model Pickleball', text, url }); done = true; } catch (e) { if (e && e.name === 'AbortError') done = true; } }
-      if (!done) { try { await navigator.clipboard.writeText(text + ' ' + url); toast('Link copied. Paste it in a text.'); } catch (e) { openSheet('share', '<h3>Share this link</h3><p class="note">Copy it and text it to your players.</p><input type="text" readonly value="' + esc(url) + '" onfocus="this.select()">'); } } }
-    else if (act === 'qr') openSheet('qr', '<h3 style="text-align:center;">Sign-up QR code</h3><p class="note" style="text-align:center;margin:0 0 10px;">Have her point her camera at this. She enters her phone number and name, then you put her on a team in the Organizer tab.</p><img class="qrimg" alt="Model Pickleball sign-up QR code" src="mp-qr.png?v=1"><p class="note" style="text-align:center;margin:10px 0 0;">Press and hold the picture to save it to your photos.</p>');
+    else if (act === 'share') openSheet('share', '<h3 style="text-align:center;">Share Model Pickleball</h3><p class="note" style="text-align:center;margin:0 0 12px;">One link for everyone. She signs up with her phone number and name.</p>' +
+      (navigator.share ? '<button class="btn block" data-act="shareSend">📤 Send the link</button>' : '') + '<button class="btn block ghost" style="margin-top:10px;" data-act="shareCopy">Copy the link</button>' +
+      '<p class="note" style="text-align:center;margin:16px 0 8px;">Or have her scan this with her camera</p><img class="qrimg" alt="Model Pickleball sign-up QR code" src="mp-qr.png?v=1"><p class="note" style="text-align:center;margin:10px 0 0;">Press and hold the QR picture to save it to your photos.</p>');
+    else if (act === 'shareSend') { try { await navigator.share({ title: 'Model Pickleball', text: SHARE_TEXT, url: APP_URL }); } catch (e) { if (!(e && e.name === 'AbortError')) { try { await navigator.clipboard.writeText(SHARE_TEXT + ' ' + APP_URL); toast('Link copied. Paste it in a text.'); } catch (e2) {} } } }
+    else if (act === 'shareCopy') { try { await navigator.clipboard.writeText(SHARE_TEXT + ' ' + APP_URL); toast('Link copied. Paste it in a text.'); } catch (e) { toast(APP_URL.replace('https://', '')); } }
     else if (act === 'fxDemo') fxDemo(id);
     else if (act === 'courtBtn') { await setCourt(el.dataset.game, id); el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); const t = document.querySelector('#sheet h3'); const gg = findGame(el.dataset.game); if (t && gg && !gg.playoff) t.textContent = 'Round ' + gg.round + ' · Court ' + id; }
     else if (act === 'orgAccess') orgSheet();
@@ -1009,6 +1019,16 @@ document.addEventListener('change', async ev => {
 });
 document.addEventListener('keydown', ev => { if (ev.key !== 'Enter') return; if (sheetKind === 'org') { ev.preventDefault(); saveOrg(); } else if (sheetKind === 'login') { ev.preventDefault(); ($('stepCode').style.display === 'none' ? sendCode : verifyCode)(); } });
 
+// During a live event fixes ship often. Check every minute for a newer build and reload when nobody is in the middle of typing.
+const buildNo = s => { const m = /model-v(\d+)/.exec(s || ''); return m ? +m[1] : 0; };
+async function checkForUpdate() {
+  try { if (document.hidden || sheetKind || (document.activeElement && /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName))) return;
+    const r = await fetch('model.html?u=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+    const m = /const BUILD = '(model-v\d+)'/.exec(await r.text()), n = m ? buildNo(m[1]) : 0;
+    if (n > buildNo(BUILD)) { const q = new URLSearchParams(location.search); q.set('v', String(n)); location.replace(location.pathname + '?' + q.toString()); }
+  } catch (e) {}
+}
+setInterval(checkForUpdate, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) checkForUpdate(); });
 let orgAsked = false;
 function maybeOrgLink() { try { if (orgAsked || !user || isAdmin() || !/[?&]org\b/.test(location.search) || sheetKind) return; orgAsked = true; orgSheet(); } catch (e) {} }
 function maybeAskTeam() {
@@ -1021,7 +1041,7 @@ onValue(ref(db, ROOT), snap => { const first = !loaded; E = snap.val() || {}; lo
 onValue(ref(db, OTHER), snap => { O = snap.val() || {}; otherLoaded = true; if (loaded) { render(); maybeAskTeam(); } }, () => { otherLoaded = true; if (loaded) maybeAskTeam(); });
 onValue(ref(db, BASE + '/meta/orgs'), snap => { baseOrgs = snap.val() || {}; if (loaded) render(); }, () => {});
 onAuthStateChanged(auth, async u => {
-  user = u || null; profile = null; autoAsked = false; admProfiles = {};
+  user = u || null; authKnown = true; profile = null; autoAsked = false; admProfiles = {};
   if (user) {
     if (sheetKind === 'login') closeSheet();
     try { profile = (await get(ref(db, 'users/' + user.uid + '/profile'))).val() || {}; } catch (e) { profile = {}; }
