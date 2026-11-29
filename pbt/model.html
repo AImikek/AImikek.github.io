@@ -178,6 +178,51 @@
   table.rules th { text-align:center; } table.rules th:first-child, table.rules td:first-child { text-align:left; width:auto; color:#fff; font-weight:800; text-transform:uppercase; font-size:13px; }
   table.rules td { text-align:center; font-size:16px; } table.rules td:nth-child(2) { text-align:center; text-transform:none; }
   .tab { font-size:10.5px; }
+  /* ── celebrations ── */
+  #fx { position:fixed; inset:0; z-index:95; pointer-events:none; display:none; }
+  #fx.fxw { display:block; } #fx.fxs, #fx.fxf { display:block; pointer-events:auto; overflow:hidden; }
+  .fx-win { position:absolute; left:12px; right:12px; top:calc(12px + env(safe-area-inset-top)); max-width:520px; margin:0 auto; display:flex; align-items:center; gap:12px; padding:12px 16px; border-radius:20px;
+    background:linear-gradient(135deg,#1F1560,#3A1466); border:2px solid var(--pink); box-shadow:0 14px 40px rgba(255,62,154,0.45); animation:fxdrop 2.7s cubic-bezier(.2,1.3,.4,1) forwards; }
+  #fx.mine .fx-win { background:linear-gradient(135deg,#C8F031,#52E0A4); border-color:#fff; color:#0B0A2A; box-shadow:0 14px 44px rgba(200,240,49,0.5); animation-duration:3.4s; }
+  .fx-win small { display:block; font-size:10px; letter-spacing:2px; text-transform:uppercase; font-weight:900; color:var(--lime); } #fx.mine .fx-win small { color:#0B0A2A; }
+  .fx-ball { flex:none; }
+  .fx-win b { display:block; font-family:"MP Display",Impact,sans-serif; font-weight:400; font-size:26px; line-height:1.05; text-transform:uppercase; letter-spacing:0.5px; }
+  .fx-win span { font-size:13px; font-weight:700; opacity:0.9; text-transform:uppercase; } .fx-win em { font-style:normal; font-weight:900; margin-left:4px; }
+  .fx-ball { font-size:34px; animation:fxbounce 0.55s ease-in-out 4; opacity:1 !important; }
+  @keyframes fxdrop { 0% { transform:translateY(-160%) scale(0.9); opacity:0; } 12% { transform:translateY(0) scale(1); opacity:1; } 86% { transform:translateY(0) scale(1); opacity:1; } 100% { transform:translateY(-160%); opacity:0; } }
+  @keyframes fxbounce { 50% { transform:translateY(-9px) rotate(18deg); } }
+  .fx-bg { position:absolute; inset:0; background:radial-gradient(520px 420px at 50% 34%,rgba(255,62,154,0.5),transparent 70%), linear-gradient(180deg,rgba(11,10,42,0.9),rgba(11,10,42,0.97)), url(mp-hero.jpg?v=8) center top/cover; animation:fxfade 0.4s ease-out both; }
+  #fx.fxf .fx-bg { background:radial-gradient(560px 460px at 50% 36%,rgba(255,62,154,0.55),transparent 70%), radial-gradient(500px 400px at 50% 100%,rgba(200,240,49,0.22),transparent 70%), linear-gradient(180deg,rgba(6,5,26,0.93),rgba(11,10,42,0.98)), url(mp-hero.jpg?v=8) center top/cover; }
+  .fx-in { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:calc(20px + env(safe-area-inset-top)) 22px calc(24px + env(safe-area-inset-bottom)); }
+  .fx-logo { width:min(56%,250px); filter:drop-shadow(0 0 16px rgba(255,62,154,0.8)); animation:fxlogo 0.7s cubic-bezier(.2,1.4,.4,1) both; }
+  .fx-pill { margin-top:18px; padding:7px 18px; border-radius:999px; background:var(--lime); color:#0B0A2A; font-weight:900; font-size:13px; letter-spacing:2.5px; text-transform:uppercase; animation:fxpop 0.5s cubic-bezier(.2,1.5,.4,1) 0.35s both; }
+  .fx-team { margin-top:14px; font-family:"MP Display",Impact,sans-serif; font-size:clamp(46px,15vw,84px); line-height:0.95; text-transform:uppercase; color:#fff; letter-spacing:1px; overflow-wrap:anywhere;
+    text-shadow:0 4px 0 rgba(0,0,0,0.35),0 0 30px rgba(255,62,154,0.85); animation:fxteam 0.8s cubic-bezier(.15,1.5,.35,1) 0.6s both, fxglow 1.6s ease-in-out 1.4s infinite; }
+  .fx-team.big { font-size:clamp(52px,17vw,96px); background:linear-gradient(100deg,#fff 20%,#FFD25E 40%,#C8F031 55%,#fff 75%); background-size:250% 100%; -webkit-background-clip:text; background-clip:text; color:transparent; text-shadow:none;
+    filter:drop-shadow(0 4px 0 rgba(0,0,0,0.35)) drop-shadow(0 0 26px rgba(255,210,94,0.6)); animation:fxteam 0.9s cubic-bezier(.15,1.5,.35,1) 1.9s both, fxshine 2.4s linear 2.6s infinite; }
+  .fx-script { font-family:"MP Script","Snell Roundhand",cursive; font-size:30px; line-height:1.1; color:#FF5FB0; margin-top:8px; transform:rotate(-3deg); text-shadow:0 0 8px rgba(255,62,154,0.9),0 0 22px rgba(255,62,154,0.7); animation:fxpop 0.6s ease-out 1s both; }
+  .fx-script.sm { font-size:22px; margin-top:12px; animation-delay:0.3s; }
+  .fx-score { margin-top:14px; font-weight:800; font-size:14px; letter-spacing:1.5px; text-transform:uppercase; color:#E9ECFF; animation:fxpop 0.5s ease-out 1.5s both; } #fx.fxf .fx-score { animation-delay:3.4s; }
+  .fx-tap { position:absolute; bottom:calc(22px + env(safe-area-inset-bottom)); left:0; right:0; font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:800; color:var(--mute); animation:fxpop 0.5s ease-out 2.4s both; } #fx.fxf .fx-tap { animation-delay:4.5s; }
+  .fx-faces { display:flex; justify-content:center; gap:14px; margin-top:16px; } .fx-faces > span { display:flex; flex-direction:column; align-items:center; gap:5px; animation:fxpop 0.5s cubic-bezier(.2,1.6,.4,1) both; }
+  .fx-faces .av { width:62px; height:62px; font-size:20px; border:3px solid var(--lime); box-shadow:0 0 18px rgba(200,240,49,0.5); } .fx-faces em { font-style:normal; font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:1px; }
+  #fx.fxf .fx-faces .av { width:70px; height:70px; border-color:#FFD25E; box-shadow:0 0 22px rgba(255,210,94,0.6); }
+  .fx-sweep { position:absolute; inset:-20%; background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,0.16) 50%,transparent 58%); animation:fxsweep 1.8s ease-in-out 0.3s 2 both; }
+  .fx-beam { position:absolute; left:50%; top:-10%; width:160vmax; height:160vmax; margin-left:-80vmax; transform-origin:50% 0; background:conic-gradient(from 168deg at 50% 0,transparent 0deg,rgba(255,95,176,0.3) 8deg,transparent 16deg); animation:fxbeam 5s ease-in-out infinite alternate; }
+  .fx-beam.b2 { background:conic-gradient(from 176deg at 50% 0,transparent 0deg,rgba(200,240,49,0.24) 7deg,transparent 14deg); animation-duration:6.5s; animation-direction:alternate-reverse; }
+  .fx-fw { position:absolute; inset:0; width:100%; height:100%; }
+  .fx-trophy { position:relative; font-size:92px; line-height:1; margin-top:10px; animation:fxtrophy 1s cubic-bezier(.2,1.6,.35,1) 0.5s both, fxfloat 2.4s ease-in-out 1.6s infinite; }
+  .fx-trophy i { position:absolute; left:50%; top:50%; width:150px; height:150px; margin:-75px 0 0 -75px; border-radius:50%; background:radial-gradient(circle,rgba(255,210,94,0.55),transparent 65%); animation:fxring 1.8s ease-out 0.9s infinite; z-index:-1; }
+  .fx-champs { margin-top:6px; font-weight:900; font-size:clamp(20px,6.4vw,30px); letter-spacing:clamp(6px,2.4vw,12px); color:var(--lime); text-shadow:0 0 14px rgba(200,240,49,0.7); padding-left:8px; }
+  .fx-champs span { display:inline-block; animation:fxletter 0.45s cubic-bezier(.2,1.7,.4,1) both; }
+  @keyframes fxfade { from { opacity:0; } } @keyframes fxlogo { from { transform:translateY(-60px) scale(0.7); opacity:0; } }
+  @keyframes fxpop { from { transform:scale(0.5); opacity:0; } } @keyframes fxteam { from { transform:scale(2.4); opacity:0; filter:blur(10px); } }
+  @keyframes fxglow { 50% { text-shadow:0 4px 0 rgba(0,0,0,0.35),0 0 52px rgba(255,62,154,1),0 0 90px rgba(255,62,154,0.5); } }
+  @keyframes fxshine { to { background-position:-250% 0; } } @keyframes fxsweep { from { transform:translateX(-70%); } to { transform:translateX(70%); } }
+  @keyframes fxbeam { from { transform:rotate(-24deg); } to { transform:rotate(24deg); } }
+  @keyframes fxtrophy { from { transform:translateY(-140px) scale(0.3) rotate(-30deg); opacity:0; } } @keyframes fxfloat { 50% { transform:translateY(-8px) rotate(3deg); } }
+  @keyframes fxring { from { transform:scale(0.6); opacity:1; } to { transform:scale(1.9); opacity:0; } } @keyframes fxletter { from { transform:translateY(22px) scale(0.3); opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { #fx * { animation-duration:0.01s !important; animation-iteration-count:1 !important; } }
   .confetti { position:fixed; inset:0; pointer-events:none; z-index:90; overflow:hidden; } .confetti i { position:absolute; top:-20px; width:9px; height:15px; border-radius:2px; animation:cfall linear forwards; }
   @keyframes cfall { to { top:105%; transform:rotate(720deg) translateX(40px); } }
   /* once the tournament is running the header shrinks so your next game sits near the top */
@@ -193,6 +238,7 @@
 <div id="tabs" class="tabs"></div>
 <div id="sheet" class="sheet hidden"></div>
 <div id="toast"></div>
+<div id="fx"></div>
 <div id="recap"></div>
 
 <script>
@@ -341,7 +387,7 @@ const M = window.MPB;
 const ROOT = 'shares/modelpb';                       // public read, any signed-in member can write (same rule as tournaments)
 const OWNER = '4VIYfWzAOsWwp6e2j7f0U2vUurh2';
 const TOS_VERSION = 2;
-const BUILD = 'model-v9';
+const BUILD = 'model-v10';
 const GRAND_TID = 'modelpb1129';                       // this event's games inside the regular PB Tourney tournaments list
 const ORG_HASH = '1b8c1cdfa73f704a7a626432ac5dee094ee2329c58ae43a002abd850e13ce03c';   // organizer code, stored as a SHA-256 hash only
 const $ = id => document.getElementById(id);
@@ -507,6 +553,7 @@ function adminHtml() {
     '<p class="note" style="margin:0;">' + (g ? 'Group A: ' + g.A.map(tName).map(esc).join(', ') + '<br>Group B: ' + (g.B || []).map(tName).map(esc).join(', ') : 'Groups are not drawn yet. Draw them when you\'re ready to start; the schedule builds itself.') + '</p></div>';
   const tl = id => t[id] ? t[id].name : '';
   const scored = Object.keys(scores()).length, counted = M.arr((grandGames().cfg || {}).schedule).length;
+  h += '<h2>Celebrations</h2><div class="card"><p class="note" style="margin:0 0 10px;">These play on every phone the moment a score is saved. Preview them here (only you see the preview).</p><div class="rowbtns" style="margin:0;"><button class="btn sm ghost" data-act="fxDemo" data-id="win">Game win</button><button class="btn sm ghost" data-act="fxDemo" data-id="semi">Semifinal</button><button class="btn sm" data-act="fxDemo" data-id="final">Championship</button></div></div>';
   h += '<h2>PB Tourney leaderboard</h2><div class="card"><p class="note" style="margin:0 0 10px;">' + counted + ' of ' + scored + ' scored games name who played, so they count toward each player\'s PB Tourney stats and rating. Games without names still count for the team standings here.</p><button class="btn sm ghost" data-act="syncGrand">Sync now</button></div>';
   const uids = Object.keys(pl).sort((a, b) => String(tl(pl[a].team) || 'zzz').localeCompare(String(tl(pl[b].team) || 'zzz')) || String(pl[a].name).localeCompare(String(pl[b].name)));
   h += '<h2>Sign-ups · ' + uids.length + '</h2><div class="card scroll"><table class="adm"><tr><th>Name</th><th>Team</th><th>Phone</th><th>Instagram</th><th>Email</th><th>M/F</th><th>Age</th><th>DUPR</th><th>City</th><th></th></tr>' +
@@ -539,7 +586,6 @@ function render() {
   const tabsDef = [['schedule', '📅', 'Schedule'], ['standings', '🏆', 'Leaderboard'], ['teams', '👯', 'Teams'], ['rules', '📋', 'Rules']]; if (isAdmin()) tabsDef.push(['admin', '🛠', 'Organizer']);
   $('tabs').innerHTML = tabsDef.map(d => '<button class="tab' + (tab === d[0] ? ' on' : '') + '" data-act="tab" data-id="' + d[0] + '"><i>' + d[1] + '</i>' + d[2] + '</button>').join('');
   const champNow = M.playoffs(curSeeds(), scores()).champion || null;
-  if (champNow && lastChamp !== undefined && lastChamp !== champNow) confetti();
   lastChamp = champNow;
   const w = document.querySelector('.wrap'); if (w) w.style.maxWidth = tab === 'admin' ? '1180px' : '';
   if (tab === 'admin') loadAdminProfiles();
@@ -550,12 +596,81 @@ async function loadAdminProfiles() {
   if (tab === 'admin') render();
 }
 
-function confetti() {
+// ───────────────────────── celebrations ─────────────────────────
+// A small banner when any game is decided, a full-screen moment for a semifinal, and the big one for the championship.
+// They play on every phone that has the page open, the moment the score lands.
+const FXC = ['#FF3E9A', '#C8F031', '#5BC8F5', '#FFFFFF', '#FFD25E', '#B14CFF'];
+const calm = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+function confetti(n, ms, parent) {
   try {
-    const box = document.createElement('div'); box.className = 'confetti'; const cols = ['#FF3E9A', '#C8F031', '#5BC8F5', '#FFFFFF', '#FFD25E', '#B14CFF'];
-    for (let i = 0; i < 90; i++) { const s = document.createElement('i'); s.style.left = (Math.random() * 100) + '%'; s.style.background = cols[i % cols.length]; s.style.animationDuration = (2.2 + Math.random() * 2.2) + 's'; s.style.animationDelay = (Math.random() * 0.8) + 's'; s.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)'; box.appendChild(s); }
-    document.body.appendChild(box); setTimeout(() => box.remove(), 5600);
+    const box = document.createElement('div'); box.className = 'confetti';
+    for (let i = 0; i < (n || 90); i++) { const s = document.createElement('i'); s.style.left = (Math.random() * 100) + '%'; s.style.background = FXC[i % FXC.length]; s.style.animationDuration = (2.2 + Math.random() * 2.2) + 's'; s.style.animationDelay = (Math.random() * ((ms || 5600) / 1000 - 3.2 > 0 ? (ms || 5600) / 1000 - 3.2 : 0.8)) + 's'; s.style.transform = 'rotate(' + (Math.random() * 360) + 'deg)'; if (i % 3 === 0) s.style.borderRadius = '50%'; box.appendChild(s); }
+    (parent || document.body).appendChild(box); setTimeout(() => box.remove(), ms || 5600);
   } catch (e) {}
+}
+function fireworks(canvas, ms) {
+  try {
+    const ctx = canvas.getContext('2d'), dpr = Math.min(2, window.devicePixelRatio || 1); let W, H, parts = [], t0 = performance.now(), last = 0, raf;
+    const size = () => { W = canvas.clientWidth; H = canvas.clientHeight; canvas.width = W * dpr; canvas.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }; size();
+    const burst = () => { const x = W * (0.15 + Math.random() * 0.7), y = H * (0.12 + Math.random() * 0.38), c = FXC[Math.floor(Math.random() * FXC.length)], n = 46 + Math.floor(Math.random() * 30), sp = 2.4 + Math.random() * 2.6;
+      for (let i = 0; i < n; i++) { const a = (Math.PI * 2 * i) / n + Math.random() * 0.2, v = sp * (0.55 + Math.random() * 0.6); parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, c, r: 1.4 + Math.random() * 1.8 }); } };
+    const tick = now => { const el = now - t0; if (el > ms) { ctx.clearRect(0, 0, W, H); return; }
+      if (now - last > (el < 1500 ? 260 : 520)) { burst(); last = now; }
+      ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'lighter';
+      parts = parts.filter(p => p.life > 0.02);
+      for (const p of parts) { p.x += p.vx; p.y += p.vy; p.vy += 0.035; p.vx *= 0.985; p.vy *= 0.985; p.life *= 0.972; ctx.globalAlpha = p.life; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.3); ctx.fill(); }
+      ctx.globalAlpha = 1; raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf);
+  } catch (e) { return () => {}; }
+}
+let fxQueue = [], fxBusy = false, fxTimer = null, fxStop = null;
+function fxClose() { clearTimeout(fxTimer); if (fxStop) { try { fxStop(); } catch (e) {} fxStop = null; } const f = $('fx'); f.className = ''; f.innerHTML = ''; fxBusy = false; setTimeout(fxNext, 150); }
+function fxNext() { if (fxBusy || !fxQueue.length) return; const j = fxQueue.shift(); fxBusy = true; (j.kind === 'final' ? fxFinal : j.kind === 'semi' ? fxSemi : fxWin)(j); }
+function fxPlay(j) { if (window.__noFx) return; if (j.kind === 'final') fxQueue = fxQueue.filter(q => q.kind !== 'win'); fxQueue.push(j); fxNext(); }
+const fxFaces = j => (j.faces && j.faces.length ? '<div class="fx-faces">' + j.faces.map((p, i) => '<span style="animation-delay:' + (j.kind === 'final' ? 2.6 + i * 0.28 : 1.1 + i * 0.18) + 's"><span class="av"' + (p.avatar ? ' style="background-image:url(' + esc(p.avatar) + ')"' : '') + '>' + (p.avatar ? '' : esc(initials(p.name))) + '</span><em>' + esc(String(p.name).split(' ')[0]) + '</em></span>').join('') + '</div>' : '');
+function fxWin(j) {
+  const f = $('fx'); f.className = 'fxw' + (j.mine ? ' mine' : '');
+  f.innerHTML = '<div class="fx-win"><span class="fx-ball">' + (j.mine ? '🎉' : '🏓') + '</span><div><small>' + (j.mine ? 'Your team wins!' : 'Final · ' + esc(j.where || '')) + '</small><b>' + esc(j.win) + '</b><span>def. ' + esc(j.lose) + ' <em>' + esc(j.sw) + ' to ' + esc(j.sl) + '</em></span></div></div>';
+  if (j.mine && !calm()) confetti(46, 3000);
+  fxTimer = setTimeout(fxClose, j.mine ? 3400 : 2700);
+}
+function fxSemi(j) {
+  const f = $('fx'); f.className = 'fxs';
+  f.innerHTML = '<div class="fx-bg"></div><div class="fx-sweep"></div><div class="fx-in"><img class="fx-logo" src="mp-logo.png" alt=""><div class="fx-pill">' + esc(j.label || 'Semifinal') + '</div>' +
+    '<div class="fx-team">' + esc(j.win) + '</div><div class="fx-script">is going to the Championship</div>' + fxFaces(j) +
+    '<div class="fx-score">' + esc(j.sw) + ' to ' + esc(j.sl) + ' over ' + esc(j.lose) + '</div><div class="fx-tap">Tap to continue</div></div>';
+  if (!calm()) confetti(70, 5200, f);
+  fxTimer = setTimeout(fxClose, 6200);
+}
+function fxFinal(j) {
+  const f = $('fx'); f.className = 'fxf';
+  f.innerHTML = '<div class="fx-bg"></div><div class="fx-beam b1"></div><div class="fx-beam b2"></div><canvas class="fx-fw"></canvas><div class="fx-in"><img class="fx-logo" src="mp-logo.png" alt=""><div class="fx-script sm">Miami Art Week Edition</div>' +
+    '<div class="fx-trophy"><i></i>🏆</div><div class="fx-champs">' + 'CHAMPIONS'.split('').map((c, i) => '<span style="animation-delay:' + (1.2 + i * 0.07) + 's">' + c + '</span>').join('') + '</div>' +
+    '<div class="fx-team big">' + esc(j.win) + '</div>' + fxFaces(j) + '<div class="fx-score">' + esc(j.sw) + ' to ' + esc(j.sl) + ' over ' + esc(j.lose) + ' in the final</div><div class="fx-tap">Tap to close</div></div>';
+  if (!calm()) { fxStop = fireworks(f.querySelector('.fx-fw'), 13000); confetti(150, 13500, f); }
+  fxTimer = setTimeout(fxClose, 14500);
+}
+// what changed since the last snapshot → which celebration to play
+let prevWins = null;
+function winsNow() { const m = {}, sc = scores(); allGames().forEach(g => { const w = g.a && g.b ? M.winner(sc[g.id], g.a, g.b) : null; if (w) m[g.id] = { w, g }; }); return m; }
+function celebrateChanges() {
+  let cur; try { cur = winsNow(); } catch (e) { return; }
+  if (prevWins) Object.keys(cur).forEach(id => {
+    if (prevWins[id] && prevWins[id] === cur[id].w) return;
+    const g = cur[id].g, w = cur[id].w, l = w === g.a ? g.b : g.a, s = scores()[id].s, my = me() && me().team;
+    const faces = (() => { const p = scores()[id].p && M.arr(scores()[id].p[w]).filter(u => players()[u]); return (p && p.length ? p : roster(w)).slice(0, 4).map(u => players()[u]); })();
+    fxPlay({ kind: id === 'F' ? 'final' : (id === 'SF1' || id === 'SF2') ? 'semi' : 'win', win: tName(w), lose: tName(l), sw: s[w], sl: s[l], label: g.label, where: g.playoff ? g.label : 'Court ' + g.court, mine: my === w, faces });
+  });
+  prevWins = {}; Object.keys(cur).forEach(id => prevWins[id] = cur[id].w);
+}
+function fxDemo(kind) {
+  const t = teams(), ids = Object.keys(t), a = ids[2] || 't3', b = ids[8] || 't9', r = roster(a);
+  const faces = r.length ? r.slice(0, 3).map(u => players()[u]) : [{ name: 'Aria Bennett' }, { name: 'Noah Castillo' }, { name: 'Zoe Martins' }];
+  const base = { win: tName(a), lose: tName(b), faces };
+  if (kind === 'win') fxPlay(Object.assign({ kind: 'win', sw: 11, sl: 7, where: 'Court 2', mine: true }, base));
+  else if (kind === 'semi') fxPlay(Object.assign({ kind: 'semi', sw: 11, sl: 9, label: 'Semifinal 1' }, base));
+  else if (kind === 'final') fxPlay(Object.assign({ kind: 'final', sw: 13, sl: 11 }, base));
+  else if (kind === 'all') { fxDemo('win'); fxDemo('semi'); fxDemo('final'); }
 }
 
 // ───────────────────────── sign in ─────────────────────────
@@ -762,6 +877,7 @@ async function saveOrg() {
 }
 
 // ───────────────────────── events ─────────────────────────
+$('fx').addEventListener('click', () => { if ($('fx').className && $('fx').className.indexOf('fxw') !== 0) fxClose(); });
 document.addEventListener('click', async ev => {
   if (ev.target === $('sheet') && sheetKind !== 'register' && sheetKind !== 'login') { closeSheet(); return; }
   const el = ev.target.closest('[data-act]'); if (!el || el.tagName === 'SELECT') return;
@@ -786,6 +902,7 @@ document.addEventListener('click', async ev => {
     else if (act === 'signout') { await signOut(auth); toast('Signed out'); }
     else if (act === 'goGame') { tab = 'schedule'; render(); const t = $('g-' + id); if (t) { t.scrollIntoView({ block: 'center', behavior: 'smooth' }); t.classList.add('flash'); setTimeout(() => t.classList.remove('flash'), 1600); } }
     else if (act === 'hideTip') { try { localStorage.setItem('mpb_tip', '1'); } catch (e) {} render(); }
+    else if (act === 'fxDemo') fxDemo(id);
     else if (act === 'orgAccess') orgSheet();
     else if (act === 'syncGrand') { toast((await syncGrand()) ? 'Leaderboard synced' : 'Could not sync. Try again.'); }
     else if (act === 'lp') { const t = el.dataset.team, cur = lineup[t] || (lineup[t] = []), i = cur.indexOf(id); if (i >= 0) cur.splice(i, 1); else { cur.push(id); if (cur.length > 2) cur.shift(); }
@@ -815,7 +932,8 @@ function maybeAskTeam() {
   if (sheetKind && sheetKind !== 'login') return;
   autoAsked = true; registerSheet(window._wantTeam || null);
 }
-onValue(ref(db, ROOT), snap => { E = snap.val() || {}; loaded = true; render(); maybeAskTeam(); maybeOrgLink(); }, err => { console.log('event read', err); loaded = true; E = E || {}; render(); });
+onValue(ref(db, ROOT), snap => { const first = !loaded; E = snap.val() || {}; loaded = true; render(); celebrateChanges(); maybeAskTeam(); maybeOrgLink();
+  if (first) { try { const d = new URLSearchParams(location.search).get('demo'); if (d) setTimeout(() => fxDemo(d), 700); } catch (e) {} } }, err => { console.log('event read', err); loaded = true; E = E || {}; render(); });
 onAuthStateChanged(auth, async u => {
   user = u || null; profile = null; autoAsked = false; admProfiles = {};
   if (user) {
@@ -826,6 +944,7 @@ onAuthStateChanged(auth, async u => {
 });
 try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}   // same network-first worker as the main app
 window.__mpbOrg = () => { if (user && !isAdmin()) orgSheet(); };
+window.__mpbFx = fxDemo;
 window.__mpb = { state: () => ({ user, profile, E, tab }), render };
 </script>
 </body>
