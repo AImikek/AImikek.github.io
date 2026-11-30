@@ -1553,6 +1553,7 @@
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
       <button onclick="goBack()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">← Back</button>
       <div style="font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">📅 Games to Join</div>
+      <button id="gamesShareBtn" onclick="shareGamesPage()" aria-label="Share the Games to Join page" style="margin-left:auto;flex:none;background:var(--aqua);border:none;color:#04060F;border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;">📤 Share</button>
     </div>
     <div style="color:var(--muted);font-size:13px;font-weight:600;margin-bottom:16px;">Claim a spot in an upcoming session — or create your own.</div>
     <button onclick="openSessionCreate()" style="display:block;width:100%;padding:15px;margin-bottom:18px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:14px;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 20px rgba(255,45,120,0.3);">➕ Create a Session</button>
@@ -11260,6 +11261,18 @@ function availRowDel(p,i)    { if(window.availRowDel && window.availRowDel !== a
 function adSavePlayer()      { if(window.adSavePlayer && window.adSavePlayer !== adSavePlayer) { window.adSavePlayer(); return; } __pbtWait(adSavePlayer, arguments); }
 function histRenameLocal(t)  { if(window.histRenameLocal && window.histRenameLocal !== histRenameLocal) { window.histRenameLocal(t); return; } __pbtWait(histRenameLocal, arguments); }
 function adEditPlayerByName(n){ if(window.adEditPlayerByName && window.adEditPlayerByName !== adEditPlayerByName) { window.adEditPlayerByName(n); return; } __pbtWait(adEditPlayerByName, arguments); }
+// Share the Games to Join page itself: just the link, so it drops cleanly into a text. Opens the phone's share sheet; copies the link where there isn't one.
+var GAMES_LINK = 'https://mikek.ai/pbt/?p=games';
+function shareGamesPage() {
+  var url = GAMES_LINK, done = function (msg) { try { if (window.copiedToast) window.copiedToast(msg); } catch (e) {} };
+  var copy = function () {
+    var ok = function () { done('\u2713 Link copied: mikek.ai/pbt/?p=games'); };
+    try { if (window.copyTextRobust) { Promise.resolve(window.copyTextRobust(url)).then(function (r) { if (r === false) prompt('Copy this link:', url); else ok(); }, function () { prompt('Copy this link:', url); }); return; } } catch (e) {}
+    try { navigator.clipboard.writeText(url).then(ok, function () { prompt('Copy this link:', url); }); } catch (e) { prompt('Copy this link:', url); }
+  };
+  if (navigator.share) { try { navigator.share({ title: 'PB Tourney \u00b7 Games to Join', url: url }).catch(function (e) { if (!(e && e.name === 'AbortError')) copy(); }); return; } catch (e) {} }
+  copy();
+}
 function openSessions()      { if(window.openSessions && window.openSessions !== openSessions) { window.openSessions(); return; } __pbtWait(openSessions, arguments); }
 function openSessionCreate() { if(window.openSessionCreate && window.openSessionCreate !== openSessionCreate) { window.openSessionCreate(); return; } __pbtWait(openSessionCreate, arguments); }
 function createSession()     { if(window.createSession && window.createSession !== createSession) { window.createSession(); return; } __pbtWait(createSession, arguments); }
@@ -11289,7 +11302,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-11-28.1';
+window.BUILD_TAG = 'v2026-11-30.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
