@@ -1806,7 +1806,7 @@
         <select class="finput" id="tqMin" style="flex:1;margin-bottom:0;padding:10px;font-size:13px;color-scheme:dark;"><option value="5.0">5.0+ players</option><option value="4.5">4.5+ players</option><option value="4.3" selected>4.3+ players</option><option value="4.0">4.0+ players</option><option value="3.5">3.5+ players</option><option value="0">Everyone with a number</option></select>
       </div>
       <div id="tqGames" style="margin-bottom:6px;"></div>
-      <textarea class="finput" id="tqTpl" rows="6" style="margin-bottom:6px;resize:vertical;min-height:120px;">Hey {first}, it's Mike K! We need 1 more for pickleball tomorrow morning, 7:30 at Woodside. I'm also putting together morning games Thursday and Saturday, and Brickell Pickle Sunday night.
+      <textarea class="finput" id="tqTpl" rows="6" style="margin-bottom:6px;resize:vertical;min-height:120px;">Hey {first}! We need 1 more for pickleball tomorrow morning, 7:30 at Woodside. I'm also putting together morning games Thursday and Saturday, and Brickell Pickle Sunday night.
 
 Would love to link, reserve a spot here!
 {app}?p=games</textarea>
@@ -5146,7 +5146,8 @@ window.adBroadcast = async function() {
 window._tq = null;
 const _tqKey = 'pbt_textQueue';
 function _tqSave() { try { localStorage.setItem(_tqKey, JSON.stringify(window._tq)); } catch (e) {} }
-function _tqLoad() { try { const v = JSON.parse(localStorage.getItem(_tqKey) || 'null'); if (v && Array.isArray(v.rows)) return v; } catch (e) {} return null; }
+const _tqNoIntro = s => String(s || '').replace(/^(Hey [^,!\n]{1,40}), it's Mike K! /, '$1! ');   // they know it's him
+function _tqLoad() { try { const v = JSON.parse(localStorage.getItem(_tqKey) || 'null'); if (v && Array.isArray(v.rows)) { v.rows.forEach(r => { if (r.status === 'todo' && r.msg) r.msg = _tqNoIntro(r.msg); }); return v; } } catch (e) {} return null; }
 window.tqGamesText = function(sids, pool) {
   const app = location.origin + location.pathname.replace(/[^\/]*$/, '');
   const picked = (pool || []).filter(s => (sids || []).includes(s.sid));
@@ -5156,7 +5157,7 @@ window.tqGamesText = function(sids, pool) {
 };
 window.tqRemember = function() {
   if (window._tqRemInit) return; const t = document.getElementById('tqTpl'), m = document.getElementById('tqMin'); if (!t || !m) return; window._tqRemInit = true;
-  try { const sv = localStorage.getItem('pbt_tqTpl2'); if (sv) t.value = sv; const mv = localStorage.getItem('pbt_tqMin'); if (mv && [...m.options].some(o => o.value === mv)) m.value = mv; } catch (e) {}
+  try { const sv = localStorage.getItem('pbt_tqTpl2'); if (sv) t.value = _tqNoIntro(sv); const mv = localStorage.getItem('pbt_tqMin'); if (mv && [...m.options].some(o => o.value === mv)) m.value = mv; } catch (e) {}
   t.addEventListener('input', () => { try { localStorage.setItem('pbt_tqTpl2', t.value); } catch (e) {} });
   m.addEventListener('change', () => { try { localStorage.setItem('pbt_tqMin', m.value); } catch (e) {} });
 };
@@ -11339,7 +11340,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-11-30.2';
+window.BUILD_TAG = 'v2026-11-30.3';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
