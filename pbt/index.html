@@ -3513,7 +3513,7 @@ function computePbtRatings(games, seeds) {
   const PASSES = [1.0, 0.6, 0.36, 0.22, 0.13, 0.08];
   const kfor = n => n < 10 ? 0.40 : (n < 25 ? 0.24 : 0.14);
   const gs = (games || []).filter(g => g && g.s1 != null && g.s2 != null && (g.s1 + g.s2) > 0 && g.t1 && g.t2 && g.t1.length && g.t2.length)
-    .map(g => ({ when: g.when || 0, t1: g.t1.map(p => String(p).trim()), t2: g.t2.map(p => String(p).trim()), s1: g.s1, s2: g.s2 }))
+    .map(g => ({ when: g.when || 0, t1: g.t1.map(p => String(p).trim()), t2: g.t2.map(p => String(p).trim()), s1: g.s1, s2: g.s2, adj: +g.adj || 0 }))
     .sort((a, b) => a.when - b.when);
   const R = {}, G = {}, DISP = {}, HIST = {};
   const key = p => p.toLowerCase();
@@ -3521,7 +3521,8 @@ function computePbtRatings(games, seeds) {
   PASSES.forEach((mult, pi) => {
     gs.forEach(g => {
       const k1 = g.t1.map(key), k2 = g.t2.map(key);
-      g.t1.concat(g.t2).forEach(p => { const k = key(p); if (!(k in R)) { const sd = seeds[k]; R[k] = (sd && sd >= 2 && sd <= 7) ? SEED + (sd - BOOST - SEED) / SQUEEZE : SEED; G[k] = 0; DISP[k] = p; HIST[k] = []; } });
+      // first sighting sets the start: DUPR on file if there is one, else 4.25. Someone whose first game is in an amateur event (adj -1) starts a full point lower.
+      g.t1.concat(g.t2).forEach(p => { const k = key(p); if (!(k in R)) { const sd = seeds[k]; R[k] = (sd && sd >= 2 && sd <= 7) ? SEED + (sd - BOOST - SEED) / SQUEEZE : Math.max(LO, SEED + (g.adj || 0) / SQUEEZE); G[k] = 0; DISP[k] = p; HIST[k] = []; } });
       const ra = k1.reduce((s, k) => s + R[k], 0) / k1.length;
       const rb = k2.reduce((s, k) => s + R[k], 0) / k2.length;
       const E = 1 / (1 + Math.pow(10, -(ra - rb) / SCALE));
@@ -3566,15 +3567,35 @@ window.avgDpr = function(names) {
 window.pbtRatingsFor = function(type) {
   if (!lbData) return {};
   lbData._pbt = lbData._pbt || {};
-  if (!lbData._pbt[type]) lbData._pbt[type] = computePbtRatings(lbData.games.filter(g => (g.gtype || 'doubles') === type), lbData.duprByName || {});
+  if (!lbData._pbt[type]) {
+    const m = computePbtRatings(lbData.games.filter(g => (g.gtype || 'doubles') === type), lbData.duprByName || {});
+    // The organizer's own corrections sit on top of the math: when he sees a number that is off, he nudges it and it sticks.
+    const adj = (lbData.dprAdj && lbData.dprAdj[type]) || {};
+    Object.keys(m).forEach(k => { const a = +adj[window.dprAdjKey(k)] || 0; if (!a) return; const r = m[k]; r.base = r.rating; r.adj = a; r.rating = Math.max(2, Math.min(8, r.rating + a)); if (r.hist && r.hist.length) r.hist[r.hist.length - 1] = { w: r.hist[r.hist.length - 1].w, r: r.rating }; });
+    lbData._pbt[type] = m;
+  }
   return lbData._pbt[type];
+};
+window.dprAdjKey = n => String(n || '').trim().toLowerCase().replace(/[.#$\[\]\/]/g, '_');
+window.dprAdjust = async function(name, type, delta) {
+  if (!isAdmin()) return; type = type === 'singles' ? 'singles' : 'doubles';
+  const k = window.dprAdjKey(name); if (!k) return;
+  lbData.dprAdj = lbData.dprAdj || {}; const cur = +((lbData.dprAdj[type] || {})[k]) || 0;
+  const nv = delta === 0 ? 0 : Math.round((cur + delta) * 100) / 100;
+  try { await set(ref(db, 'config/dprAdj/' + type + '/' + k), nv || null); } catch (e) { alert('Could not save the adjustment: ' + (e.message || e)); return; }
+  lbData.dprAdj[type] = lbData.dprAdj[type] || {}; if (nv) lbData.dprAdj[type][k] = nv; else delete lbData.dprAdj[type][k];
+  lbData._pbt = {};
+  try { copiedToast(nv ? '💎 ' + name + ' adjusted ' + (nv > 0 ? '+' : '') + nv.toFixed(2) : '💎 Adjustment removed'); } catch (e) {}
+  try { if (!document.getElementById('playerDetail').classList.contains('hidden') && window._pdName === name) { const n0 = window._navStack ? window._navStack.length : 0; await window.openPlayerDetail(name, type); if (window._navStack && window._navStack.length > n0) window._navStack.pop(); } } catch (e) {}
+  try { if (!document.getElementById('leaderboardPage').classList.contains('hidden')) renderLeaderboard(); } catch (e) {}
 };
 async function loadLeaderboardData() {
   try {
     const results = await Promise.allSettled([
       get(ref(db, 'tournaments')),
       get(ref(db, 'directory')),
-      currentUser ? get(ref(db, 'users/' + currentUser.uid + '/history')) : Promise.resolve({ val: () => null })
+      currentUser ? get(ref(db, 'users/' + currentUser.uid + '/history')) : Promise.resolve({ val: () => null }),
+      get(ref(db, 'config/dprAdj'))
     ]);
     const val = (i) => results[i].status === 'fulfilled' ? (results[i].value.val() || {}) : {};
     const tournaments = val(0);
@@ -3601,6 +3622,8 @@ async function loadLeaderboardData() {
       if (!t?.cfg?.schedule) return;
       t.__tid = __tid;
       const when = t.updatedAt || Date.now();
+      // Level of the field: an outside event's players are not our regulars. Model Pickleball was amateur, so its newcomers start one full point lower (cfg.levelAdj overrides).
+      const lvAdj = (t.cfg.levelAdj != null) ? (+t.cfg.levelAdj || 0) : (/^modelpb/.test(String(t.cfg.teamEvent || '')) ? -1 : 0);
       const sched = Array.isArray(t.cfg.schedule) ? t.cfg.schedule : Object.values(t.cfg.schedule);
       sched.forEach(g => {
         if (g.deleted) return;
@@ -3608,11 +3631,11 @@ async function loadLeaderboardData() {
         if (!s || s.s1 === null || s.s2 === null || s.s1 === undefined) return;
         const t1 = Array.isArray(g.t1)?g.t1:Object.values(g.t1||{});
         const t2 = Array.isArray(g.t2)?g.t2:Object.values(g.t2||{});
-        games.push({ t1, t2, s1: s.s1, s2: s.s2, when, tid: t.__tid || null, tname: (t.cfg && t.cfg.name) || 'Tournament', gtype: (t1.length===1 && t2.length===1) ? 'singles' : 'doubles' });
+        games.push({ t1, t2, s1: s.s1, s2: s.s2, when, adj: lvAdj, tid: t.__tid || null, tname: (t.cfg && t.cfg.name) || 'Tournament', gtype: (t1.length===1 && t2.length===1) ? 'singles' : 'doubles' });
       });
     });
     games.sort((a,b) => a.when - b.when);
-    lbData = { games, cityByName, dirByName, duprByName };
+    lbData = { games, cityByName, dirByName, duprByName, dprAdj: (results[3] && results[3].status === 'fulfilled' && results[3].value.val()) || {} };
     // Populate city dropdown
     const cities = [...new Set(Object.values(cityByName))].sort();
     document.getElementById('lbCity').innerHTML = '<option value="">🌎 All Cities</option>'
@@ -3796,7 +3819,10 @@ window.openPlayerDetail = async function(name, type) {
     +'<div style="font-size:9.5px;letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-top:2px;">'+(pdType==='singles'?'Singles':'Doubles')+' DPR · our in-house DUPR · '+prt.games+' games'+(prt.games<10?' · provisional':'')+'</div>'
     +'<div style="font-size:11px;color:'+(prt.rel>=80?'var(--aqua)':prt.rel>=50?'var(--white)':'var(--yellow)')+';font-weight:700;margin-top:6px;">🎯 Reliability '+prt.rel+'% · '+window.relLabel(prt)+(prt.daysIdle>30?' · last game '+prt.daysIdle+' days ago':'')+'</div>'
     +'<div style="font-size:10px;color:var(--muted);font-weight:600;margin-top:2px;">Reliability grows with games and fades after months without playing. The rating itself does not decay.</div>'
-    + pctl + spark + '</div>' : '';
+    + pctl + spark
+    + (isAdmin() ? (() => { const _n = name.replace(/\\/g, '\\\\').replace(/'/g, "\\'"), _b = (d, l) => '<button onclick="dprAdjust(\'' + _n + '\',\'' + pdType + '\',' + d + ')" style="padding:7px 12px;background:rgba(4,6,15,0.5);border:1px solid rgba(0,240,255,0.4);color:var(--cyan);border-radius:9px;font-family:\'Russo One\',sans-serif;font-size:12px;cursor:pointer;">' + l + '</button>';
+        return '<div id="pdAdj" style="margin-top:10px;padding-top:9px;border-top:1px dashed rgba(0,240,255,0.25);"><div style="font-size:9.5px;letter-spacing:1.5px;color:var(--yellow);text-transform:uppercase;font-weight:800;margin-bottom:6px;">Admin · your adjustment' + (prt.adj ? ': ' + (prt.adj > 0 ? '+' : '') + prt.adj.toFixed(2) + ' (math says ' + prt.base.toFixed(2) + ')' : ': none') + '</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">' + _b(-0.5, '−0.5') + _b(-0.1, '−0.1') + _b(0.1, '+0.1') + _b(0.5, '+0.5') + (prt.adj ? _b(0, 'Reset') : '') + '</div></div>'; })() : '')
+    + '</div>' : '';
   if (rbanner) rbanner = rbanner.replace('</div>', '<button onclick="shareRanking(\'' + name.replace(/'/g, "\\'") + '\',\'' + pdType + '\')" style="position:absolute;top:10px;right:10px;padding:6px 10px;background:rgba(4,6,15,0.5);border:1px solid rgba(0,240,255,0.4);color:var(--cyan);border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;">📤 Share</button></div>');
   document.getElementById('pdStats').innerHTML = typeToggle + rbanner +
     box('Record', w+'-'+l) + box('Win %', (games.length?Math.round(100*w/games.length):0)+'%', 'var(--aqua)') + box('Pts For', pf, 'var(--cyan)') + box('Avg Diff', (diff>=0?'+':'')+diff, diff>=0?'var(--aqua)':'var(--danger)');
@@ -5187,6 +5213,11 @@ window.tqCandidates = async function(min) {
   const dir = await loadChatDir(true);
   let stops = {}; try { stops = (await get(ref(db, 'smsOptOut'))).val() || {}; } catch (e) {}
   const me = currentUser && currentUser.uid; const out = [], seenPh = new Set(); let noNum = 0;
+  // Private to the organizer: who never gets a text, who is out for now (injured, away) and until when, plus his own notes.
+  let flags = {}; try { flags = (await get(ref(db, 'users/' + me + '/textFlags'))).val() || {}; } catch (e) {}
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), hidden = [];
+  const held = (ph, name) => { const f = flags[String(ph).replace(/\D/g, '')]; if (!f) return false; if (f.dnc) { hidden.push(name + ' (never text)'); return true; } if (f.until && f.until >= today) { hidden.push(name + ' (' + (f.why || 'out') + ' until ' + f.until.slice(5) + ')'); return true; } return false; };
+  const noteOf = ph => { const f = flags[String(ph).replace(/\D/g, '')]; return (f && f.note) || ''; };
   for (const [uid, d] of Object.entries(dir)) {
     if (!d || !d.name || uid === me) continue;
     const r = rm[String(d.name).trim().toLowerCase()];
@@ -5197,8 +5228,10 @@ window.tqCandidates = async function(min) {
     const ph = window._gtNorm(raw);
     if (!ph) { noNum++; continue; }
     if (seenPh.has(ph)) continue; seenPh.add(ph);
+    if (held(ph, d.name)) continue;
+    if (p.awayUntil && p.awayUntil >= today) { hidden.push(d.name + ' (' + (p.awayKind === 'injured' ? 'injured' : 'away') + ' until ' + String(p.awayUntil).slice(5) + ')'); continue; }
     const optedOut = !!stops[ph.replace(/\D/g, '')] || p.smsService === false || p.smsMarketing === false;
-    out.push({ uid, name: d.name, ph, lvl: lvl ? +lvl.toFixed(2) : null, basis: r ? 'DPR' : (lvl ? 'DUPR' : ''), optedOut });
+    out.push({ uid, name: d.name, ph, lvl: lvl ? +lvl.toFixed(2) : null, basis: r ? 'DPR' : (lvl ? 'DUPR' : ''), optedOut, note: noteOf(ph) });
   }
   out.sort((a, b) => (b.lvl || 0) - (a.lvl || 0) || a.name.localeCompare(b.name));
   // 📇 pickleball people from the organizer's own contacts who aren't in the app yet. Lives under his own account, so only he can read it.
@@ -5210,12 +5243,13 @@ window.tqCandidates = async function(min) {
       const ph = window._gtNorm(c.ph || k); if (!ph || seenPh.has(ph)) continue;
       const lvl = parseFloat(c.lvl) || 0; if (min > 0 && !(lvl >= min - 1e-9)) continue;
       seenPh.add(ph);
-      extra.push({ uid: 'crm_' + k, name: c.name, first: c.first || '', ph, lvl: lvl ? +lvl.toFixed(2) : null, basis: c.basis || 'DUPR', optedOut: false, crm: true, note: c.note || '', ord: +c.ord || 999 });
+      if (held(ph, c.name)) continue;
+      extra.push({ uid: 'crm_' + k, name: c.name, first: c.first || '', ph, lvl: lvl ? +lvl.toFixed(2) : null, basis: c.basis || 'DUPR', optedOut: false, crm: true, note: [noteOf(ph), c.note || ''].filter(Boolean).join(' · '), ord: +c.ord || 999 });
     }
   } catch (e) { console.log('crm contacts', e); }
   extra.sort((a, b) => a.ord - b.ord || (b.lvl || 0) - (a.lvl || 0));
   const lead = extra.filter(x => x.ord < 50), rest = extra.filter(x => x.ord >= 50);   // the most likely yeses lead, then app players by level, then everyone else
-  return { rows: lead.concat(out, rest), noNum };
+  return { rows: lead.concat(out, rest), noNum, hidden };
 };
 window.tqBuild = async function() {
   if (!isAdmin()) return;
@@ -5225,12 +5259,12 @@ window.tqBuild = async function() {
   const prev = window._tq || _tqLoad();
   if (prev && prev.rows.some(r => r.status === 'todo') && !confirm('Start a new queue? Your current one still has unsent texts.')) return;
   document.getElementById('tqList').innerHTML = '<div style="color:var(--muted);font-weight:600;font-size:12px;">Finding players…</div>';
-  const { rows, noNum } = await window.tqCandidates(min);
+  const { rows, noNum, hidden } = await window.tqCandidates(min);
   const recent = {}, cut = Date.now() - 4 * 86400000, dg = p => String(p || '').replace(/\D/g, '');
   try { const lg = (await get(ref(db, 'users/' + currentUser.uid + '/textLog'))).val() || {}; for (const [k, t] of Object.entries(lg)) if (+t > cut) recent[k] = +t; } catch (e) {}
   if (prev) prev.rows.forEach(r => { if (r.status === 'sent' && r.sentAt > cut) recent[dg(r.ph)] = Math.max(recent[dg(r.ph)] || 0, r.sentAt); });
   const built = rows.map(r => { const t = recent[dg(r.ph)]; return Object.assign(r, { msg: window.tqFill(tpl, r, lvlLabel), status: t ? 'sent' : 'todo' }, t ? { sentAt: t, earlier: true } : {}); });   // opted-out = no automated texts; a personal text from you is still fine, so they stay in
-  window._tq = { at: Date.now(), min, noNum, rows: built.filter(r => r.status === 'todo').concat(built.filter(r => r.status !== 'todo')) };
+  window._tq = { at: Date.now(), min, noNum, hidden: hidden || [], rows: built.filter(r => r.status === 'todo').concat(built.filter(r => r.status !== 'todo')) };
   _tqSave(); window.tqRender();
 };
 window.tqRender = function() {
@@ -5241,6 +5275,7 @@ window.tqRender = function() {
   const btn = (fn, lbl, prim) => '<button onclick="' + fn + '" style="padding:8px 12px;' + (prim ? 'background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;' : 'background:transparent;border:1px solid var(--border);color:var(--muted);') + 'border-radius:9px;font-family:\'Russo One\',sans-serif;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">' + lbl + '</button>';
   let h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-weight:800;font-size:12.5px;color:var(--white);">' + sent + ' sent · ' + todo + ' to go</div>' + btn('tqClear()', 'Clear') + '</div>';
   if (q.noNum) h += '<div style="font-size:11.5px;color:var(--yellow);font-weight:700;margin-bottom:8px;">' + q.noNum + ' player' + (q.noNum === 1 ? '' : 's') + ' at this level have no number on file.</div>';
+  if (q.hidden && q.hidden.length) h += '<details style="margin-bottom:8px;"><summary style="font-size:11.5px;color:var(--muted);font-weight:700;cursor:pointer;">' + q.hidden.length + ' left out (away, injured or never text)</summary><div style="font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.6;margin-top:4px;">' + q.hidden.map(escInfo).join('<br>') + '</div></details>';
   if (!q.rows.length) h += '<div style="color:var(--muted);font-weight:600;font-size:12px;">Nobody at this level has a number on file.</div>';
   q.rows.forEach((r, i) => {
     const lvl = (r.lvl ? ' · ' + r.lvl.toFixed(2) + ' ' + r.basis : '') + (r.crm ? ' · 📇' : '') + (r.optedOut ? ' · 🔕 no automated texts' : '') + (r.earlier && r.status === 'sent' ? ' · already texted' : '');
@@ -5248,11 +5283,11 @@ window.tqRender = function() {
       h += '<div id="tqr' + i + '" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);margin-bottom:5px;opacity:0.7;"><span style="font-weight:700;font-size:13px;color:var(--white);">' + (r.status === 'sent' ? '✅ ' : '⏭ ') + escInfo(r.name) + '<span style="font-size:11px;color:var(--muted);font-weight:600;">' + (r.status === 'skip' ? ' · skipped' : (r.earlier ? ' · already texted' : ' · sent')) + '</span></span>' + btn('tqUndo(' + i + ')', 'Undo') + '</div>';
       return;
     }
-    h += '<div id="tqr' + i + '" style="padding:10px;border-radius:12px;background:var(--surface2);border:1px solid rgba(0,240,255,0.3);margin-bottom:8px;">'
+    h += '<div id="tqr' + i + '" style="scroll-margin-top:84px;padding:10px;border-radius:12px;background:var(--surface2);border:1px solid rgba(0,240,255,0.3);margin-bottom:8px;">'
       + '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-weight:800;font-size:13.5px;color:var(--white);">' + escInfo(r.name) + '<span style="font-size:11px;color:var(--muted);font-weight:600;">' + escInfo(lvl) + '</span></span><span style="font-size:11.5px;color:var(--muted);font-weight:600;">' + escInfo(r.ph) + '</span></div>'
       + (r.note ? '<div style="font-size:11.5px;color:var(--yellow);font-weight:700;margin:-2px 0 6px;line-height:1.35;">' + escInfo(r.note) + '</div>' : '')
       + '<textarea id="tqm' + i + '" oninput="tqEdit(' + i + ',this.value)" rows="3" style="width:100%;box-sizing:border-box;padding:8px 10px;background:rgba(4,6,15,0.4);border:1px solid var(--border);border-radius:9px;font-size:13px;color:var(--white);font-weight:600;font-family:inherit;line-height:1.4;resize:vertical;">' + escInfo(r.msg) + '</textarea>'
-      + '<div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;">' + btn('tqSkip(' + i + ')', 'Skip') + btn('tqSend(' + i + ')', 'Text ▸', true) + '</div></div>';
+      + '<div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;">' + btn('tqNever(' + i + ')', 'Never') + btn('tqLater(' + i + ')', 'Not for now') + btn('tqSkip(' + i + ')', 'Skip') + btn('tqSend(' + i + ')', 'Text ▸', true) + '</div></div>';
   });
   el.innerHTML = h;
 };
@@ -5271,10 +5306,42 @@ window.tqSend = function(i) {
   const ta = document.getElementById('tqm' + i); if (ta) r.msg = ta.value;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
   const href = 'sms:' + r.ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(r.msg || '');
-  r.status = 'sent'; r.sentAt = Date.now(); _tqSave(); window.tqRender();
+  r.status = 'sent'; r.sentAt = Date.now(); q.lastSendAt = r.sentAt;
+  q.rows = q.rows.filter(x => x.status === 'todo').concat([r], q.rows.filter(x => x.status !== 'todo' && x !== r));   // done ones drop below, so the next person is always first
+  _tqSave(); window.tqRender();
   try { if (currentUser) set(ref(db, 'users/' + currentUser.uid + '/textLog/' + String(r.ph).replace(/\D/g, '')), r.sentAt).catch(() => {}); } catch (e) {}
-  const nx = q.rows.findIndex(x => x.status === 'todo'); if (nx >= 0) { try { document.getElementById('tqr' + nx).scrollIntoView({ block: 'center' }); } catch (e) {} }
+  window.tqFocusNext();
   (window._go || (u => { window.location.href = u; }))(href);
+};
+// Bring the next person to text to the top of the screen. Runs after each send and again the moment you come back from Messages.
+window.tqFocusNext = function() {
+  const q = window._tq; if (!q) return; const nx = q.rows.findIndex(x => x.status === 'todo');
+  const el = document.getElementById(nx >= 0 ? 'tqr' + nx : 'tqList'); if (!el || !el.offsetParent) return;
+  try { el.scrollIntoView({ block: 'start' }); } catch (e) {}
+};
+window.tqFocusIfRecent = function() { const q = window._tq || _tqLoad(); if (q && q.lastSendAt && Date.now() - q.lastSendAt < 30 * 60000) [150, 600, 1300].forEach(ms => setTimeout(window.tqFocusNext, ms)); };
+document.addEventListener('visibilitychange', () => { if (!document.hidden) window.tqFocusIfRecent(); });
+window.addEventListener('pageshow', () => window.tqFocusIfRecent());
+window.tqFlag = async function(ph, f) { if (!currentUser) return; await set(ref(db, 'users/' + currentUser.uid + '/textFlags/' + String(ph).replace(/\D/g, '')), f ? Object.assign({ at: Date.now() }, f) : null); };
+window.tqLater = async function(i) {
+  const q = window._tq, r = q && q.rows[i]; if (!r) return;
+  const wk = parseFloat(prompt('Leave ' + r.name + ' out for how many weeks?', '3')); if (!(wk > 0)) return;
+  const why = (prompt('Why? (injured, out of town, busy…)', 'out') || 'out').slice(0, 40);
+  const until = new Date(Date.now() + wk * 7 * 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  try { await window.tqFlag(r.ph, { until, why }); } catch (e) { alert('Could not save: ' + (e.message || e)); return; }
+  (q.hidden = q.hidden || []).push(r.name + ' (' + why + ' until ' + until.slice(5) + ')'); q.rows.splice(i, 1); _tqSave(); window.tqRender(); copiedToast('😴 ' + r.name + ' is out of your queue until ' + until.slice(5));
+};
+window.tqNever = async function(i) {
+  const q = window._tq, r = q && q.rows[i]; if (!r) return;
+  if (!confirm('Never text ' + r.name + ' from the queue again?')) return;
+  try { await window.tqFlag(r.ph, { dnc: true }); } catch (e) { alert('Could not save: ' + (e.message || e)); return; }
+  (q.hidden = q.hidden || []).push(r.name + ' (never text)'); q.rows.splice(i, 1); _tqSave(); window.tqRender(); copiedToast('🚫 ' + r.name + ' will not be in your queue again');
+};
+window.crmPatch = async function(flags, contacts) {
+  if (!isAdmin() || !currentUser) throw new Error('admin only'); const dg = p => String(p || '').replace(/\D/g, ''); let n = 0;
+  for (const [p, f] of Object.entries(flags || {})) { await update(ref(db, 'users/' + currentUser.uid + '/textFlags/' + dg(p)), Object.assign({ at: Date.now() }, f)); n++; }
+  for (const [p, c] of Object.entries(contacts || {})) { await update(ref(db, 'users/' + currentUser.uid + '/crmContacts/' + dg(p)), c); n++; }
+  return n;
 };
 window.tqSkip = function(i) { const q = window._tq; if (q && q.rows[i]) { q.rows[i].status = 'skip'; _tqSave(); window.tqRender(); } };
 window.tqUndo = function(i) { const q = window._tq; if (q && q.rows[i]) { q.rows[i].status = 'todo'; _tqSave(); window.tqRender(); } };
@@ -8182,7 +8249,7 @@ window.openAdminDash = async function() {
   try { window.adAvailNamesFill(); } catch (e) {}
   try { window.renderSmsCard(); } catch (e) {}
   try { window.adBroadcastFill(); } catch (e) {}
-  try { window.tqRender(); } catch (e) {}
+  try { window.tqRender(); window.tqFocusIfRecent(); } catch (e) {}
   try { window.tqGamesRender(); } catch (e) {}
   try { window.renderOptOuts(); } catch (e) {}
   try { window.weeklyDigest().catch(() => {}); } catch (e) {}
@@ -11340,7 +11407,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-11-30.3';
+window.BUILD_TAG = 'v2026-11-30.4';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
