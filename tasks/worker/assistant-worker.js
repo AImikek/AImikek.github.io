@@ -24,6 +24,10 @@ const PLAN_TOOL = {
             del: { type: 'boolean', description: 'Delete this task' },
             title: { type: 'string', description: 'Rename (existing) or name (new task)' },
             create: { type: 'boolean', description: 'true when this is a brand-new task' },
+addSubtasks: { type: 'array', items: { type: 'string' }, description: 'Subtasks (checklist items) to add under this task, or under a new task when create is true. One short line each, e.g. "Dr. Gallardo: 305-447-1447".' },
+checkSubtasks: { type: 'array', items: { type: 'string' }, description: 'Existing subtasks of this task to mark done, by their text.' },
+removeSubtasks: { type: 'array', items: { type: 'string' }, description: 'Existing subtasks of this task to remove, by their text.' },
+notes: { type: 'string', description: 'Replace the task description/notes with this text (only when the user asks to add or change notes/description).' },
 followUp: { type: 'string', description: "YYYY-MM-DD. Mark this task done today AND put a fresh copy of it on this date (for 'done with X, follow up Thursday' / 'revisit in 2 days'). Do not also send done or create for it." },
             repeat: { type: ['array', 'null'], items: { type: 'integer', minimum: 0, maximum: 6 }, description: 'Weekdays it repeats on, 0=Sunday … 6=Saturday. null to stop repeating.' }
           }
@@ -50,6 +54,8 @@ Rules of thumb:
 - "shift forward one day" means each task moves to its own date + 1. "back" means earlier.
 - Recurring: "Medicine every Tuesday and Friday" creates ONE task titled exactly "Medicine" with repeat [2,5] due on the next matching day (today counts). Strip words like "set recurring task:", quotes, and trailing instructions from the title.
 - "done with X, follow up <day>" / "finished X, revisit in 2 days" / "did X, check again Monday": one change with n and followUp=<that date>. Nothing else for that task.
+- Subtasks (the app also calls them steps or a checklist): "add subtasks to X: a, b, c" / "add a subtask to call each surgeon" followed by names and numbers = one change for task X with addSubtasks, one entry per item, keeping names and phone numbers together. Existing subtasks are shown indented under each task as "  - [ ] text" (open) or "  - [x] text" (done); use checkSubtasks / removeSubtasks by their text. You ARE capable of this; never say you cannot.
+- If the instruction is a pasted list plus a line like "add it to the <name> task", find that task by its title words.
 - Never delete unless the user clearly asks to delete/remove/clear. "delete completed" = only done tasks.
 - Never invent tasks that aren't in the list. Refer to tasks by their #number only.
 - If nothing matches, return an empty changes list and explain in summary.
@@ -106,9 +112,11 @@ export default {
     // Compact task list so the request stays small even with a few hundred tasks.
     // Numbered, not by id: short numbers are far harder for the model to mistype than random ids.
     const list = tasks.slice(0, 600);
+// (each task may carry subtasks: [{t: text, d: done}] and a short notes field)
     const lines = list.map((t, i) =>
-      `#${i + 1} | ${t.due || 'no date'} | ${t.done ? 'done' : 'open'}${t.repeat && t.repeat.length ? ' | repeats ' + t.repeat.join(',') : ''}${t.project ? ' | project ' + t.project : ''} | ${String(t.title || '').slice(0, 90)}`
-    ).join('\n');
+`#${i + 1} | ${t.due || 'no date'} | ${t.done ? 'done' : 'open'}${t.repeat && t.repeat.length ? ' | repeats ' + t.repeat.join(',') : ''}${t.project ? ' | project ' + t.project : ''} | ${String(t.title || '').slice(0, 90)}` +
+(Array.isArray(t.subtasks) && t.subtasks.length ? '\n' + t.subtasks.slice(0, 30).map(st => `  - [${st.d ? 'x' : ' '}] ${String(st.t || '').slice(0, 80)}`).join('\n') : '')
+).join('\n');
     const projLines = projects.map(p => `${p.id}: ${p.name}`).join('\n');
 
     const userMsg = `TASKS (#number | due | status | title):\n${lines || '(none)'}\n\nPROJECTS:\n${projLines || '(none)'}\n\nINSTRUCTION: ${instruction}`;

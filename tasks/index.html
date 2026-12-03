@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tasks · mikek.ai</title>
-<meta name="description" content="Fast personal tasks with a calendar, projects, photos and steps. Free, syncs across devices, works offline.">
+<meta name="description" content="Fast personal tasks with a calendar, projects, photos and subtasks. Free, syncs across devices, works offline.">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#141412">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -520,7 +520,7 @@ body:has(.multibar:not([hidden])) .toast{bottom:calc(76px + env(safe-area-inset-
   </header>
   <div class="searchbar" id="searchbar" hidden>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-    <input id="searchInput" placeholder="Search tasks, notes, steps, projects…" autocomplete="off" enterkeyhint="search">
+    <input id="searchInput" placeholder="Search tasks, notes, subtasks, projects…" autocomplete="off" enterkeyhint="search">
     <span class="n" id="searchCount"></span>
     <button class="x" id="searchClose" aria-label="Close search">✕</button>
   </div>
@@ -545,7 +545,7 @@ body:has(.multibar:not([hidden])) .toast{bottom:calc(76px + env(safe-area-inset-
 <div class="gate" id="gate" hidden>
   <div class="gcard">
     <h1>Tasks</h1>
-    <p>Tasks that take two seconds to add. Calendar, projects, photos, steps. Syncs to your phone and computer, works offline.</p>
+    <p>Tasks that take two seconds to add. Calendar, projects, photos, subtasks. Syncs to your phone and computer, works offline.</p>
     <div class="gfeat"><span>quick add</span><span>week view</span><span>projects</span><span>offline</span><span>free</span></div>
     <button class="gbtn alt" id="gGoogle"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.5 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.8 6C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.5-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.7l7.8-6z"/><path fill="#34A853" d="M24 48c6.2 0 11.6-2 15.4-5.6l-7.5-5.8c-2.1 1.4-4.8 2.3-7.9 2.3-6.3 0-11.7-4.1-13.6-9.9l-7.8 6C6.5 42.6 14.6 48 24 48z"/></svg>Continue with Google</button>
     <div class="gor">or email</div>
@@ -772,7 +772,7 @@ function toggleDone(id){ const t=tasks.get(id); if(!t) return;
   }
   upd(id,{done:!t.done}); }
 
-// Done for today, pick it up again later: check this one off and make a fresh copy on another day (notes and open steps carry over)
+// Done for today, pick it up again later: check this one off and make a fresh copy on another day (notes and open subtasks carry over)
 function followUp(id, due){ const t=tasks.get(id); if(!t) return null;
   const now=Date.now(); const n={...t,done:true,updatedAt:now};
   const steps=(t.subtasks||[]).filter(x=>!x.done).map(x=>({...x,done:false}));
@@ -941,7 +941,7 @@ function renderSearch(){
     items.forEach(t=>{ const r=taskRow(t); const tt=r.querySelector('.t'); if(tt) highlight(tt,words);
       // show where the match was found when it's not in the title
       const where=[]; if(t.notes&&words.some(w=>t.notes.toLowerCase().includes(w))) where.push(t.notes.replace(/\s+/g,' ').slice(0,120));
-      (t.subtasks||[]).forEach(st=>{ if(words.some(w=>st.title.toLowerCase().includes(w))) where.push('step: '+st.title); });
+      (t.subtasks||[]).forEach(st=>{ if(words.some(w=>st.title.toLowerCase().includes(w))) where.push('subtask: '+st.title); });
       const pn=t.project&&projects.get(t.project)?projects.get(t.project).name:''; if(pn&&words.some(w=>pn.toLowerCase().includes(w))) where.push('project: '+pn);
       if(where.length){ const w=el('div','srch-where',where.join(' · ')); highlight(w,words); const tb=r.querySelector('.tb'); if(tb) tb.appendChild(w); }
       enableSwipeDelete(r,t.id); g.appendChild(r); });
@@ -1140,7 +1140,7 @@ function renderProjects(){
   const del=el('button','pbtn danger','Delete project');
   del.addEventListener('click',()=>{ if(del.dataset.arm){ ts.forEach(t=>remove(t.id)); removeProj(p.id); toast('Project deleted'); } else { del.dataset.arm='1'; del.textContent='Really delete? (click again)'; setTimeout(()=>{ delete del.dataset.arm; del.textContent='Delete project'; },3000); } });
   h.append(name, reset, del); content.appendChild(h);
-  if(!ts.length){ const e=el('div','empty'); e.innerHTML='<b>Empty project</b>Type above to add items. Open an item to add steps underneath it.'; content.appendChild(e); }
+  if(!ts.length){ const e=el('div','empty'); e.innerHTML='<b>Empty project</b>Type above to add items. Open an item to add subtasks underneath it.'; content.appendChild(e); }
   ts.forEach(t=>content.appendChild(taskRow(t)));
 }
 
@@ -1277,7 +1277,7 @@ function renderPanel(){
   psel.addEventListener('change',()=>upd(t.id,{project:psel.value||null}));
   pj.appendChild(psel); pb.appendChild(pj);
 
-  const ss=el('div'); ss.appendChild(el('span','lbl','Steps'));
+  const ss=el('div'); ss.appendChild(el('span','lbl','Subtasks'));
   const subs=el('div','subs');
   (t.subtasks||[]).forEach((s,i)=>{
     const r=el('div','sub'+(s.done?' done':'')); const c=el('button','chk'); c.innerHTML=CHECK;
@@ -1285,10 +1285,10 @@ function renderPanel(){
     const inp=el('input'); inp.value=s.title; inp.id='sub-'+s.id;
     inp.addEventListener('blur',()=>{ const v=inp.value.trim(); if(v!==s.title){ const a=v?t.subtasks.map(x=>x.id===s.id?{...x,title:v}:x):t.subtasks.filter(x=>x.id!==s.id); upd(t.id,{subtasks:a}); } });
     inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); $('#sub-new').focus(); } });
-    const x=el('button','x','✕'); x.title='Remove step'; x.addEventListener('click',()=>upd(t.id,{subtasks:t.subtasks.filter(y=>y.id!==s.id)}));
+    const x=el('button','x','✕'); x.title='Remove subtask'; x.addEventListener('click',()=>upd(t.id,{subtasks:t.subtasks.filter(y=>y.id!==s.id)}));
     r.append(c,inp,x); subs.appendChild(r);
   });
-  const sa=el('div','subadd'); sa.appendChild(el('span','plus','+')); const si=el('input'); si.id='sub-new'; si.placeholder='Add a step'; si.enterKeyHint='done';
+  const sa=el('div','subadd'); sa.appendChild(el('span','plus','+')); const si=el('input'); si.id='sub-new'; si.placeholder='Add a subtask'; si.enterKeyHint='done';
   si.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); const v=si.value.trim(); if(!v) return; si.value=''; si.blur(); upd(t.id,{subtasks:[...(t.subtasks||[]),{id:uid(),title:v,done:false}]}); setTimeout(()=>{ const n=$('#sub-new'); if(n) n.focus(); },0); } });
   sa.appendChild(si); subs.appendChild(sa); ss.appendChild(subs); pb.appendChild(ss);
 
@@ -1417,7 +1417,7 @@ const HELP=[
   <h3>Paste a list</h3>
   <p>Copy a list from anywhere (notes, email, a text) and paste it into the add box. Each line becomes its own task. Bullets, numbers and checkboxes are stripped off.</p>
   <h3>Details</h3>
-  <p>Tap a task to open it: description, steps (subtasks), photos, project, repeat days, and the trash can.</p>`],
+  <p>Tap a task to open it: description, subtasks, photos, project, repeat days, and the trash can.</p>`],
  ['Organizing',`
   <h3>Reorder</h3>
   <ul>
@@ -1431,7 +1431,7 @@ const HELP=[
   <h3>Undo</h3>
   <p><kbd>Cmd</kbd>+<kbd>Z</kbd> undoes almost anything: a move, a check, a delete, an assistant command. <kbd>Shift</kbd>+<kbd>Cmd</kbd>+<kbd>Z</kbd> redoes.</p>
   <h3>Find anything</h3>
-  <p>Tap the 🔍 at the top (or press <kbd>⌘F</kbd>) and type any word. It searches titles, descriptions, steps and project names, open and completed, and highlights the match. <kbd>Esc</kbd> clears it.</p>
+  <p>Tap the 🔍 at the top (or press <kbd>⌘F</kbd>) and type any word. It searches titles, descriptions, subtasks and project names, open and completed, and highlights the match. <kbd>Esc</kbd> clears it.</p>
   <h3>Change a date</h3>
   <p>Click the date on any task (in the list or in the details panel) to pick a new day.</p>`],
  ['Assistant',`
@@ -1449,7 +1449,7 @@ const HELP=[
   </p>
   <h3>Done for today, pick it up later</h3>
   <p><span class="say">done with the Mercury check, follow up Thursday</span><span class="say">finished the invoice, revisit in 2 days</span></p>
-  <p>Checks today's off (so you get credit for it) and puts a fresh copy on the later day with your notes and open steps. Same thing from inside a task: tap <b>Done · follow up later</b> under the title.</p>
+  <p>Checks today's off (so you get credit for it) and puts a fresh copy on the later day with your notes and open subtasks. Same thing from inside a task: tap <b>Done · follow up later</b> under the title.</p>
   <h3>Repeating tasks</h3>
   <p><span class="say">Medicine every Tuesday and Friday</span><span class="say">Gym every Mon, Wed and Fri</span></p>
   <p>Repeating tasks are pinned to their days. Shift, move and spread commands leave them alone, and the preview tells you how many it skipped.</p>
@@ -1596,7 +1596,7 @@ async function remotePlan(endpoint,q){
   const token=await FB.token(); if(!token) throw new Error('no token');
   const t=todayStr();
   const payload={instruction:q,today:t,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,weekday:DOWL[parseYmd(t).getDay()],
-    tasks:[...tasks.values()].map(x=>({id:x.id,title:x.title,due:x.due||null,done:!!x.done,project:x.project?(projects.get(x.project)||{}).name||null:null,repeat:x.repeat&&x.repeat.dow||null})),
+    tasks:[...tasks.values()].map(x=>({id:x.id,title:x.title,due:x.due||null,done:!!x.done,project:x.project?(projects.get(x.project)||{}).name||null:null,repeat:x.repeat&&x.repeat.dow||null,notes:x.notes?String(x.notes).slice(0,200):undefined,subtasks:(x.subtasks||[]).length?x.subtasks.map(st=>({t:st.title,d:!!st.done})):undefined})),
     projects:[...projects.values()].map(p=>({id:p.name,name:p.name}))};
   const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),25000);
   let r; try{ r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload),signal:ctl.signal}); } finally{ clearTimeout(timer); }
@@ -1609,7 +1609,8 @@ function planFromModel(m){
   const changes=[], lines=[];
   for(const c of (m.changes||[])){
     if(c.create){ const title=String(c.title||'').trim(); if(!title) continue; const due=c.due||null; const dow=Array.isArray(c.repeat)&&c.repeat.length?[...new Set(c.repeat.map(Number))].sort():null;
-      changes.push({create:{title,due,repeat:dow?{dow}:null,pinned:!!dow}}); lines.push({title:title,note:(due?'→ '+fmtDue(due):'')+(dow?' ↻ '+dow.map(d=>DOW[d]).join(' · '):'')}); continue; }
+      const subs=(Array.isArray(c.addSubtasks)?c.addSubtasks:[]).map(x=>String(x).trim()).filter(Boolean).map(tt=>({id:uid(),title:tt,done:false}));
+      changes.push({create:{title,due,repeat:dow?{dow}:null,pinned:!!dow,subtasks:subs,notes:c.notes?String(c.notes):''}}); lines.push({title:title,note:(due?'→ '+fmtDue(due):'')+(dow?' ↻ '+dow.map(d=>DOW[d]).join(' · '):'')+(subs.length?' · '+subs.length+' subtask'+(subs.length===1?'':'s'):'')}); continue; }
     const tk=tasks.get(c.id); if(!tk) continue;
     if(c.followUp&&/^\d{4}-\d{2}-\d{2}$/.test(c.followUp)){ changes.push({followUp:{id:tk.id,due:c.followUp}}); lines.push({title:tk.title,note:'done today · follow-up '+fmtDue(c.followUp)}); continue; }
     if(c.del){ changes.push({id:tk.id,del:true}); lines.push({title:tk.title,note:'delete'}); continue; }
@@ -1617,6 +1618,12 @@ function planFromModel(m){
     if('due' in c && c.due!==undefined && c.due!==tk.due){ patch.due=c.due||null; notes.push((tk.due?fmtDue(tk.due):'no date')+' → '+(c.due?fmtDue(c.due):'no date')); }
     if(typeof c.done==='boolean' && c.done!==!!tk.done){ patch.done=c.done; notes.push(c.done?'mark done':'reopen'); }
     if(c.title && c.title!==tk.title){ patch.title=c.title; notes.push('rename → '+c.title); }
+    if(Array.isArray(c.addSubtasks)||Array.isArray(c.checkSubtasks)||Array.isArray(c.removeSubtasks)){ let subs=(tk.subtasks||[]).map(x=>({...x})); const sn=[]; const findSub=q=>{ q=String(q).toLowerCase().trim(); return subs.find(x=>x.title.toLowerCase()===q)||subs.find(x=>x.title.toLowerCase().includes(q)||q.includes(x.title.toLowerCase())); };
+      (c.removeSubtasks||[]).forEach(q=>{ const x=findSub(q); if(x){ subs=subs.filter(y=>y!==x); sn.push('remove “'+x.title+'”'); } });
+      (c.checkSubtasks||[]).forEach(q=>{ const x=findSub(q); if(x&&!x.done){ x.done=true; sn.push('check “'+x.title+'”'); } });
+      (c.addSubtasks||[]).map(x=>String(x).trim()).filter(Boolean).forEach(tt=>{ if(!subs.some(x=>x.title.toLowerCase()===tt.toLowerCase())){ subs.push({id:uid(),title:tt,done:false}); sn.push('+ '+tt); } });
+      if(sn.length){ patch.subtasks=subs; notes.push(sn.join(' · ')); } }
+    if(c.notes!==undefined && c.notes!==null && String(c.notes)!==(tk.notes||'')){ patch.notes=String(c.notes); notes.push('update description'); }
     if('repeat' in c && c.repeat!==undefined){ const dow=Array.isArray(c.repeat)&&c.repeat.length?[...new Set(c.repeat.map(Number))].sort():null; const cur=tk.repeat&&tk.repeat.dow||null; if(JSON.stringify(dow)!==JSON.stringify(cur)){ patch.repeat=dow?{dow}:null; patch.pinned=!!dow; notes.push(dow?'↻ '+dow.map(d=>DOW[d]).join(' · '):'stop repeating'); } }
     if(Object.keys(patch).length){ changes.push({id:tk.id,patch}); lines.push({title:tk.title,note:notes.join(' · ')}); }
   }
@@ -1635,7 +1642,7 @@ function applyPlan(p){
   p.changes.filter(c=>c.followUp).forEach(c=>followUp(c.followUp.id,c.followUp.due));
   const dels=p.changes.filter(c=>c.del), ups=p.changes.filter(c=>!c.del&&!c.create&&!c.followUp), creates=p.changes.filter(c=>c.create);
   if(ups.length) updMany(ups.map(c=>[c.id,c.patch]));
-  creates.forEach(c=>{ const nt={id:uid(),title:c.create.title,due:c.create.due||null,project:null,notes:'',done:false,subtasks:[],photos:[],repeat:c.create.repeat||null,pinned:!!c.create.pinned,createdAt:Date.now(),updatedAt:Date.now()}; persist(nt.id,nt); });
+  creates.forEach(c=>{ const nt={id:uid(),title:c.create.title,due:c.create.due||null,project:null,notes:c.create.notes||'',done:false,subtasks:c.create.subtasks||[],photos:[],repeat:c.create.repeat||null,pinned:!!c.create.pinned,createdAt:Date.now(),updatedAt:Date.now()}; persist(nt.id,nt); });
   dels.forEach(c=>remove(c.id));
   toast(p.done||'Done'); aiModal.hidden=true; aiPlan=null;
 }
@@ -1680,6 +1687,14 @@ function fixTypos(q){
 function interpret(raw){
   const q=fixTypos(raw.toLowerCase().replace(/[’']/g,"'"));
   const t=todayStr(); const all=[...tasks.values()];
+  if(/\b(sub-?\s?tasks?|steps?|checklist)\b/.test(q) && /\b(add|put|create|attach)\b/.test(q)){
+    const rawLines=raw.split(/\n+/).map(l=>l.trim()).filter(Boolean);
+    const instr=l=>/\b(add|put|create|attach|sub-?\s?tasks?|steps?|checklist)\b/i.test(l);
+    let items=rawLines.filter(l=>!instr(l)); if(rawLines.length===1){ const m=rawLines[0].match(/[:\-]\s*(.+)$/); if(m) items=m[1].split(/\s*(?:,|;|\band\b)\s*/).filter(Boolean); }
+    const hint=rawLines.filter(instr).join(' ').toLowerCase().replace(/\b(add|put|create|attach|a|an|the|it|to|each|some|these|this|that|sub-?\s?tasks?|steps?|checklist|task|for|on|under|called|named|list|of)\b/g,' ').replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>2);
+    const cand=all.filter(x=>!x.done).map(x=>({x,score:hint.filter(w=>x.title.toLowerCase().includes(w)).length})).filter(c=>c.score>0).sort((a,b)=>b.score-a.score||((a.x.due||'9999')<(b.x.due||'9999')?-1:1));
+    if(cand.length&&items.length){ const tk=cand[0].x; const subs=[...(tk.subtasks||[]),...items.filter(it=>!(tk.subtasks||[]).some(x=>x.title.toLowerCase()===it.toLowerCase())).map(tt=>({id:uid(),title:tt,done:false}))];
+      return {summary:'Add '+items.length+' subtask'+(items.length===1?'':'s')+' to “'+tk.title+'”.',lines:items.map(it=>({title:'+ '+it,note:''})),changes:[{id:tk.id,patch:{subtasks:subs}}],done:'Added '+items.length+' subtask'+(items.length===1?'':'s')}; } }
   { const fm=q.match(/^(?:i'?m\s+|i\s+am\s+)?(?:done|finished|did|handled|completed)\s+(?:with\s+)?(?:the\s+)?(.+?)\s*[,.;]?\s*(?:and\s+|but\s+|then\s+)?(?:follow[\s-]*up|revisit|check\s+(?:back|again)|again|remind\s+me)\s*(?:on|in|by|for)?\s*(.+)$/);
     if(fm){ const words=fm[1].replace(/\b(task|the|my|that)\b/g,' ').trim(); const due=dayFromWords(fm[2])||(fm[2].match(/(\d+)\s*days?/)?addDays(t,Number(fm[2].match(/(\d+)\s*days?/)[1])):null);
       const cand=all.filter(x=>!x.done).map(x=>({x,score:words.split(/\s+/).filter(w=>w.length>2&&x.title.toLowerCase().includes(w)).length})).filter(c=>c.score>0).sort((a,b)=>b.score-a.score);
@@ -1820,7 +1835,7 @@ $('#gPass').addEventListener('keydown',e=>{ if(e.key==='Enter') emailAuth(); });
 function friendlyAuth(e){ const c=(e&&e.code)||''; if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('invalid-login')) return 'Wrong email or password.'; if(c.includes('user-not-found')) return 'No account with that email yet. Tap Create an account, or check the spelling.'; if(c.includes('email-already-in-use')) return 'That email already has an account. Sign in instead.'; if(c.includes('weak-password')) return 'Password needs at least 6 characters.'; if(c.includes('invalid-email')) return 'That email looks off.'; if(c.includes('popup-closed')||c.includes('cancelled')) return ''; if(c.includes('unauthorized-domain')) return 'This domain is not authorized for sign-in yet.'; if(c.includes('network')) return 'No connection. Try again when online.'; return 'Sign-in failed. '+(e&&e.message||''); }
 
 /* ---------- stale-build defense: version.json bypasses every cache ---------- */
-const APP_VERSION='v2026-11-04.0146';
+const APP_VERSION='v2026-12-03.2333';
 let newVersion=null;
 const bootAt=Date.now();
 async function hardReload(){ status.textContent='updating…'; $('#updateNow').textContent='Updating…';
