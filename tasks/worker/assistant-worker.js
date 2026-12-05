@@ -29,7 +29,8 @@ checkSubtasks: { type: 'array', items: { type: 'string' }, description: 'Existin
 removeSubtasks: { type: 'array', items: { type: 'string' }, description: 'Existing subtasks of this task to remove, by their text.' },
 notes: { type: 'string', description: 'Replace the task description/notes with this text (only when the user asks to add or change notes/description).' },
 followUp: { type: 'string', description: "YYYY-MM-DD. Mark this task done today AND put a fresh copy of it on this date (for 'done with X, follow up Thursday' / 'revisit in 2 days'). Do not also send done or create for it." },
-            repeat: { type: ['array', 'null'], items: { type: 'integer', minimum: 0, maximum: 6 }, description: 'Weekdays it repeats on, 0=Sunday … 6=Saturday. null to stop repeating.' }
+            repeatEvery: { type: 'integer', description: 'Repeat every N days counted from its due date (e.g. 12 for "every 12 days"). 0 stops repeating. Use this OR repeat, not both.' },
+repeat: { type: ['array', 'null'], items: { type: 'integer', minimum: 0, maximum: 6 }, description: 'Weekdays it repeats on, 0=Sunday … 6=Saturday. null to stop repeating.' }
           }
         }
       },
@@ -53,6 +54,7 @@ Rules of thumb:
 - Spreading/distributing means assigning tasks as evenly as possible across the given days, keeping their current order.
 - "shift forward one day" means each task moves to its own date + 1. "back" means earlier.
 - Recurring: "Medicine every Tuesday and Friday" creates ONE task titled exactly "Medicine" with repeat [2,5] due on the next matching day (today counts). Strip words like "set recurring task:", quotes, and trailing instructions from the title.
+- Interval repeats: "Anastrozole every 12 days, took it today" creates ONE task titled "Anastrozole" with repeatEvery 12 and due today (or the day they say they last did it; otherwise today). Tasks are listed with "every N days" when they repeat this way. These are pinned too: bulk moves skip them.
 - "done with X, follow up <day>" / "finished X, revisit in 2 days" / "did X, check again Monday": one change with n and followUp=<that date>. Nothing else for that task.
 - Subtasks (the app also calls them steps or a checklist): "add subtasks to X: a, b, c" / "add a subtask to call each surgeon" followed by names and numbers = one change for task X with addSubtasks, one entry per item, keeping names and phone numbers together. Existing subtasks are shown indented under each task as "  - [ ] text" (open) or "  - [x] text" (done); use checkSubtasks / removeSubtasks by their text. You ARE capable of this; never say you cannot.
 - If the instruction is a pasted list plus a line like "add it to the <name> task", find that task by its title words.
@@ -114,7 +116,7 @@ export default {
     const list = tasks.slice(0, 600);
 // (each task may carry subtasks: [{t: text, d: done}] and a short notes field)
     const lines = list.map((t, i) =>
-`#${i + 1} | ${t.due || 'no date'} | ${t.done ? 'done' : 'open'}${t.repeat && t.repeat.length ? ' | repeats ' + t.repeat.join(',') : ''}${t.project ? ' | project ' + t.project : ''} | ${String(t.title || '').slice(0, 90)}` +
+`#${i + 1} | ${t.due || 'no date'} | ${t.done ? 'done' : 'open'}${t.repeat && t.repeat.length ? ' | repeats ' + t.repeat.join(',') : ''}${t.repeatEvery ? ' | every ' + t.repeatEvery + ' days' : ''}${t.project ? ' | project ' + t.project : ''} | ${String(t.title || '').slice(0, 90)}` +
 (Array.isArray(t.subtasks) && t.subtasks.length ? '\n' + t.subtasks.slice(0, 30).map(st => `  - [${st.d ? 'x' : ' '}] ${String(st.t || '').slice(0, 80)}`).join('\n') : '')
 ).join('\n');
     const projLines = projects.map(p => `${p.id}: ${p.name}`).join('\n');

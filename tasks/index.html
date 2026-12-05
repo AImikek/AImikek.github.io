@@ -250,6 +250,9 @@ input,textarea{font:inherit;color:inherit}
 .toast .tbtn{margin-left:12px;color:var(--accent);font-weight:800;text-decoration:underline}
 .meta .rep{color:var(--accent)}
 .furow{margin:-2px 0 10px}
+.evrow{align-items:center;gap:8px;margin-top:6px}
+.evn{width:62px;padding:6px 8px;border-radius:10px;border:1px solid var(--line,#333);background:transparent;color:inherit;font:inherit}
+.evl{opacity:.7;font-size:13px}
 .pill.fu{color:var(--accent,#5ee0a6);border-color:currentColor;opacity:.9}
 .subnote{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.4}
 .gatenote{margin:10px 0 0;font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center}
@@ -701,7 +704,7 @@ function redo(){ const e=redoStack.pop(); if(!e){ toast('Nothing to redo'); retu
 async function persist(id, data){ recordHistory([{id,before:snap(tasks.get(id)),after:snap(data)}]); tasks.set(id, data); render(); saveLocal(); write(base()+'/tasks/'+id, data); touchActivity(); }
 async function remove(id){ const rt=tasks.get(id);
   // deleting an open occurrence of a repeating task just skips that one; the next occurrence lines up so the series never vanishes
-  if(rt&&!rt.done&&rt.repeat&&rt.repeat.dow&&rt.repeat.dow.length&&!applyingHistory){ const sp=nextSpawn(rt); if(sp){ tasks.set(sp.id,sp); recordHistory([{id:sp.id,before:null,after:snap(sp)}]); write(base()+'/tasks/'+sp.id,sp); toast('Skipped · next '+fmtDue(sp.due)); } }
+  if(rt&&!rt.done&&hasRep(rt)&&!applyingHistory){ const sp=nextSpawn(rt); if(sp){ tasks.set(sp.id,sp); recordHistory([{id:sp.id,before:null,after:snap(sp)}]); write(base()+'/tasks/'+sp.id,sp); toast('Skipped · next '+fmtDue(sp.due)); } }
   recordHistory([{id,before:snap(tasks.get(id)),after:null}]); tasks.delete(id); if(sel===id) sel=null; render(); saveLocal(); write(base()+'/tasks/'+id, null); }
 async function persistProj(p){ projects.set(p.id,p); render(); saveLocal(); write(base()+'/projects/'+p.id, p); }
 async function removeProj(id){ projects.delete(id); if(curProj===id) curProj=null; render(); saveLocal(); write(base()+'/projects/'+id, null); }
@@ -715,9 +718,9 @@ function addTask(title, due, project){
 }
 function upd(id, patch){ const t=tasks.get(id); if(!t) return;
   if(patch&&('repeat' in patch)){ const sid=t.repeatOf||t.id; const sib=[...tasks.values()].filter(x=>x.id!==id&&(x.repeatOf||x.id)===sid); if(sib.length){ updMany([[id,patch],...sib.map(x=>[x.id,{repeat:patch.repeat||null,pinned:!!(patch.repeat&&patch.repeat.dow&&patch.repeat.dow.length)}])]); return; } }
-  if(patch&&patch.done===true&&!t.done&&t.repeat&&t.repeat.dow&&t.repeat.dow.length){ updMany([[id,patch]]); return; } const n={...t,...patch,updatedAt:Date.now()}; persist(id,n); }
+  if(patch&&patch.done===true&&!t.done&&hasRep(t)){ updMany([[id,patch]]); return; } const n={...t,...patch,updatedAt:Date.now()}; persist(id,n); }
 // When a repeating task gets checked off by any route, line up its next occurrence so it never drops out of the list
-function nextSpawn(t){ if(!(t.repeat&&t.repeat.dow&&t.repeat.dow.length)) return null; const next=nextOccurrence(t.repeat.dow, t.due||todayStr()); if(!next) return null; const sid=t.repeatOf||t.id; if([...tasks.values()].some(x=>x.id!==t.id&&x.repeatOf===sid&&x.due===next&&!x.done)) return null; return {...t,id:uid(),due:next,done:false,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),createdAt:Date.now(),updatedAt:Date.now(),repeatOf:sid,order:null}; }
+function nextSpawn(t){ if(!hasRep(t)) return null; const next=nextOccurrence(t.repeat, t.due||todayStr()); if(!next) return null; const sid=t.repeatOf||t.id; if([...tasks.values()].some(x=>x.id!==t.id&&x.repeatOf===sid&&x.due===next&&!x.done)) return null; return {...t,id:uid(),due:next,done:false,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),createdAt:Date.now(),updatedAt:Date.now(),repeatOf:sid,order:null}; }
 // Apply several patches with one render (used for reordering)
 function updMany(list){ const now=Date.now(); const hist=[]; const spawned=[]; for(const [id,patch] of list){ const t=tasks.get(id); if(t){ const n={...t,...patch,updatedAt:now}; hist.push({id,before:snap(t),after:snap(n)}); tasks.set(id,n); if(patch&&patch.done===true&&!t.done&&!applyingHistory){ const sp=nextSpawn(t); if(sp){ tasks.set(sp.id,sp); spawned.push(sp); hist.push({id:sp.id,before:null,after:snap(sp)}); } } } } recordHistory(hist); spawned.forEach(sp=>write(base()+'/tasks/'+sp.id,sp)); render(); saveLocal(); for(const [id] of list){ const t=tasks.get(id); if(t) write(base()+'/tasks/'+id, t); } touchActivity(); }
 // Drop task `id` into day `key`, before task `beforeId` (or at the end when null), renumbering that day's order
@@ -758,11 +761,15 @@ let multi=new Set(), selectMode=false;
 function clearMulti(){ multi.clear(); render(); }
 function multiPatch(fn){ const list=[...multi].filter(id=>tasks.get(id)).map(id=>[id,fn(tasks.get(id))]); if(list.length) updMany(list); }
 const daySort=(a,b)=>{ const ad=a.done?1:0, bd=b.done?1:0; if(ad!==bd) return ad-bd; const ao=typeof a.order==='number'?a.order:1e9, bo=typeof b.order==='number'?b.order:1e9; if(ao!==bo) return ao-bo; return (a.createdAt||0)-(b.createdAt||0); };
-function nextOccurrence(dows, fromKey){ if(!dows||!dows.length) return null; for(let i=1;i<=14;i++){ const k=addDays(fromKey,i); if(dows.includes(parseYmd(k).getDay())) return k; } return null; }
+// A repeat is either {dow:[0-6]} (certain weekdays) or {every:N} (every N days from the last one)
+const hasRep=t=>!!(t&&t.repeat&&((t.repeat.dow&&t.repeat.dow.length)||(t.repeat.every>0)));
+const repLabel=r=>!r?'':(r.every>0?'every '+(r.every===1?'day':r.every+' days'):(r.dow||[]).map(d=>DOW[d]).join(' · '));
+const daysBetween=(a,b)=>Math.round((parseYmd(b)-parseYmd(a))/864e5);
+function nextOccurrence(rep, fromKey){ if(Array.isArray(rep)) rep={dow:rep}; if(!rep) return null; if(rep.every>0) return addDays(fromKey, Math.round(rep.every)); const dows=rep.dow||[]; if(!dows.length) return null; for(let i=1;i<=14;i++){ const k=addDays(fromKey,i); if(dows.includes(parseYmd(k).getDay())) return k; } return null; }
 function toggleDone(id){ const t=tasks.get(id); if(!t) return;
-  if(!t.done && t.repeat && t.repeat.dow && t.repeat.dow.length){
+  if(!t.done && hasRep(t)){
     // check off this occurrence and line up the next one
-    const next=nextOccurrence(t.repeat.dow, t.due||todayStr());
+    const next=nextOccurrence(t.repeat, t.due||todayStr());
     const already=[...tasks.values()].some(x=>x.repeatOf===(t.repeatOf||t.id) && x.due===next && !x.done);
     const n={...t,done:true,updatedAt:Date.now()};
     const spawn=(!already&&next)?{...t,id:uid(),due:next,done:false,subtasks:(t.subtasks||[]).map(s=>({...s,done:false})),createdAt:Date.now(),updatedAt:Date.now(),repeatOf:t.repeatOf||t.id,order:null}:null;
@@ -886,7 +893,7 @@ function taskRow(t){
   const m=el('div','meta');
   if(t.due){ const d=el('span','due'); d.textContent=fmtDue(t.due); if(!t.done&&t.due<todayStr()) d.classList.add('over'); else if(t.due===todayStr()) d.classList.add('today'); m.appendChild(d); }
   if(t.subtasks&&t.subtasks.length){ m.appendChild(el('span',null, t.subtasks.filter(s=>s.done).length+' of '+t.subtasks.length)); }
-  if(t.repeat&&t.repeat.dow&&t.repeat.dow.length){ m.appendChild(el('span','rep','↻ '+t.repeat.dow.map(d=>DOW[d]).join(' · '))); }
+  if(hasRep(t)){ m.appendChild(el('span','rep','↻ '+repLabel(t.repeat))); }
   if(t.notes) m.appendChild(el('span',null,'notes'));
   if(t.project&&projects.get(t.project)&&view!=='proj') m.appendChild(el('span','pr',projects.get(t.project).name));
   if(m.children.length) b.appendChild(m);
@@ -1022,8 +1029,8 @@ function renderCal(){
   const byDay={}; for(const t of tasks.values()) if(t.due) (byDay[t.due]=byDay[t.due]||[]).push(t);
   const sorted=k=>(byDay[k]||[]).sort(daySort);
   // projected future occurrences of repeating tasks (shown faded; tap to make real)
-  const series={}; for(const t of tasks.values()){ if(t.repeat&&t.repeat.dow&&t.repeat.dow.length){ const sid=t.repeatOf||t.id; const g=series[sid]=series[sid]||{tpl:t,dues:new Set(),firstOpen:null}; if(t.due){ g.dues.add(t.due); if(!t.done&&(g.firstOpen===null||t.due<g.firstOpen)) g.firstOpen=t.due; } if(t.updatedAt>(g.tpl.updatedAt||0)) g.tpl=t; } }
-  const ghostsFor=key=>{ if(key<today) return []; const dw=parseYmd(key).getDay(); const out=[]; for(const sid in series){ const g=series[sid]; if(!g.tpl.repeat.dow.includes(dw)) continue; if(g.dues.has(key)) continue; if(g.firstOpen!==null && key<=g.firstOpen) continue; out.push({ghost:true,sid,title:g.tpl.title,tpl:g.tpl}); } return out; };
+  const series={}; for(const t of tasks.values()){ if(hasRep(t)){ const sid=t.repeatOf||t.id; const g=series[sid]=series[sid]||{tpl:t,dues:new Set(),firstOpen:null}; if(t.due){ g.dues.add(t.due); if(!t.done&&(g.firstOpen===null||t.due<g.firstOpen)) g.firstOpen=t.due; } if(t.updatedAt>(g.tpl.updatedAt||0)) g.tpl=t; } }
+  const ghostsFor=key=>{ if(key<today) return []; const dw=parseYmd(key).getDay(); const out=[]; for(const sid in series){ const g=series[sid]; const r=g.tpl.repeat; if(r.every>0){ const anchor=g.firstOpen||[...g.dues].sort().pop(); if(!anchor||key<=anchor||daysBetween(anchor,key)%Math.round(r.every)!==0) continue; } else { if(!(r.dow||[]).includes(dw)) continue; if(g.firstOpen!==null && key<=g.firstOpen) continue; } if(g.dues.has(key)) continue; out.push({ghost:true,sid,title:g.tpl.title,tpl:g.tpl}); } return out; };
   const materialize=(gh,key,done)=>{ const t=gh.tpl; const nt={...t,id:uid(),due:key,done:!!done,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),photos:[],createdAt:Date.now(),updatedAt:Date.now(),repeatOf:gh.sid,order:null}; persist(nt.id,nt); return nt.id; };
   const isMonth=calMode==='month'; const cols=isMonth?7:days.length;
   const [cy,cm]=calMonth.split('-').map(Number);
@@ -1100,7 +1107,7 @@ function renderCal(){
     items.forEach(t=>{ const r=taskRow(t); enableTouchReorder(r, t.id, selDay); enableSwipeDelete(r, t.id); dl.appendChild(r); });
     const gl=ghostsFor(selDay); if(!items.length && gl.length) dl.querySelector('.empty')?.remove();
     gl.forEach(gh=>{ const r=el('div','task ghost'); const ck=el('button','chk'); ck.innerHTML=CHECK; ck.setAttribute('aria-label','Mark done'); ck.addEventListener('click',ev=>{ ev.stopPropagation(); materialize(gh,selDay,true); toast('Done'); });
-      const body=el('div','tb'); body.appendChild(el('div','t',gh.title)); const m=el('div','meta'); m.appendChild(el('span','rep','↻ repeats · '+gh.tpl.repeat.dow.map(d=>DOW[d]).join(' · '))); body.appendChild(m);
+      const body=el('div','tb'); body.appendChild(el('div','t',gh.title)); const m=el('div','meta'); m.appendChild(el('span','rep','↻ repeats · '+repLabel(gh.tpl.repeat))); body.appendChild(m);
       r.append(ck,body); r.addEventListener('click',()=>{ sel=materialize(gh,selDay,false); render(); }); dl.appendChild(r); });
     wrap.appendChild(dl);
   }
@@ -1269,7 +1276,14 @@ function renderPanel(){
   const days=el('div','row'); const cur=new Set((t.repeat&&t.repeat.dow)||[]);
   DOW.forEach((d,i)=>{ const b=el('button','pill'+(cur.has(i)?' on':''), d[0].toUpperCase()+d.slice(1)); b.addEventListener('click',()=>{ const nx=new Set((tasks.get(t.id).repeat||{}).dow||[]); if(nx.has(i)) nx.delete(i); else nx.add(i); const dow=[...nx].sort(); upd(t.id,{repeat:dow.length?{dow}:null, pinned:dow.length?true:(tasks.get(t.id).pinned||false)}); }); days.appendChild(b); });
   rp.appendChild(days);
-  if(cur.size) rp.appendChild(el('p','subnote','Pinned to these days. When you check it off, the next one appears. The assistant\'s shift and move commands leave it alone.'));
+  const ev=el('div','row evrow'); const curEvery=(t.repeat&&t.repeat.every)||0;
+  const evb=el('button','pill'+(curEvery?' on':''),'Every'); const evn=document.createElement('input'); evn.type='number'; evn.min='1'; evn.max='365'; evn.className='evn'; evn.value=curEvery||12; evn.setAttribute('aria-label','days');
+  const evl=el('span','evl','days'+(curEvery?' · from '+fmtDue(t.due||todayStr()):''));
+  const setEvery=on=>{ const n=Math.max(1,Math.min(365,Math.round(Number(evn.value)||0))); upd(t.id,{repeat:on?{every:n}:null, pinned:on?true:(tasks.get(t.id).pinned||false)}); };
+  evb.addEventListener('click',()=>setEvery(!curEvery)); evn.addEventListener('change',()=>{ if(curEvery) setEvery(true); });
+  ev.append(evb,evn,evl); rp.appendChild(ev);
+  if(curEvery) rp.appendChild(el('p','subnote','Every '+curEvery+' days, counted from this one\'s date. Check it off and the next one appears '+curEvery+' days later. Shift and move commands leave it alone.'));
+  else if(cur.size) rp.appendChild(el('p','subnote','Pinned to these days. When you check it off, the next one appears. The assistant\'s shift and move commands leave it alone.'));
   pb.appendChild(rp);
   const pj=el('div'); pj.appendChild(el('span','lbl','Project'));
   const psel=el('select','psel'); psel.id='p-proj'; const none=el('option',null,'None'); none.value=''; psel.appendChild(none);
@@ -1451,7 +1465,7 @@ const HELP=[
   <p><span class="say">done with the Mercury check, follow up Thursday</span><span class="say">finished the invoice, revisit in 2 days</span></p>
   <p>Checks today's off (so you get credit for it) and puts a fresh copy on the later day with your notes and open subtasks. Same thing from inside a task: tap <b>Done · follow up later</b> under the title.</p>
   <h3>Repeating tasks</h3>
-  <p><span class="say">Medicine every Tuesday and Friday</span><span class="say">Gym every Mon, Wed and Fri</span></p>
+  <p><span class="say">Medicine every Tuesday and Friday</span><span class="say">Gym every Mon, Wed and Fri</span><span class="say">Anastrozole every 12 days, took it today</span></p>
   <p>Repeating tasks are pinned to their days. Shift, move and spread commands leave them alone, and the preview tells you how many it skipped.</p>
   <div class="tip">Preview first, always. Nothing changes until you confirm, and <kbd>Cmd</kbd>+<kbd>Z</kbd> reverses it if you change your mind.</div>`],
  ['Repeating',`
@@ -1596,7 +1610,7 @@ async function remotePlan(endpoint,q){
   const token=await FB.token(); if(!token) throw new Error('no token');
   const t=todayStr();
   const payload={instruction:q,today:t,tz:Intl.DateTimeFormat().resolvedOptions().timeZone,weekday:DOWL[parseYmd(t).getDay()],
-    tasks:[...tasks.values()].map(x=>({id:x.id,title:x.title,due:x.due||null,done:!!x.done,project:x.project?(projects.get(x.project)||{}).name||null:null,repeat:x.repeat&&x.repeat.dow||null,notes:x.notes?String(x.notes).slice(0,200):undefined,subtasks:(x.subtasks||[]).length?x.subtasks.map(st=>({t:st.title,d:!!st.done})):undefined})),
+    tasks:[...tasks.values()].map(x=>({id:x.id,title:x.title,due:x.due||null,done:!!x.done,project:x.project?(projects.get(x.project)||{}).name||null:null,repeat:x.repeat&&x.repeat.dow||null,repeatEvery:x.repeat&&x.repeat.every||undefined,notes:x.notes?String(x.notes).slice(0,200):undefined,subtasks:(x.subtasks||[]).length?x.subtasks.map(st=>({t:st.title,d:!!st.done})):undefined})),
     projects:[...projects.values()].map(p=>({id:p.name,name:p.name}))};
   const ctl=new AbortController(); const timer=setTimeout(()=>ctl.abort(),25000);
   let r; try{ r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify(payload),signal:ctl.signal}); } finally{ clearTimeout(timer); }
@@ -1610,7 +1624,8 @@ function planFromModel(m){
   for(const c of (m.changes||[])){
     if(c.create){ const title=String(c.title||'').trim(); if(!title) continue; const due=c.due||null; const dow=Array.isArray(c.repeat)&&c.repeat.length?[...new Set(c.repeat.map(Number))].sort():null;
       const subs=(Array.isArray(c.addSubtasks)?c.addSubtasks:[]).map(x=>String(x).trim()).filter(Boolean).map(tt=>({id:uid(),title:tt,done:false}));
-      changes.push({create:{title,due,repeat:dow?{dow}:null,pinned:!!dow,subtasks:subs,notes:c.notes?String(c.notes):''}}); lines.push({title:title,note:(due?'→ '+fmtDue(due):'')+(dow?' ↻ '+dow.map(d=>DOW[d]).join(' · '):'')+(subs.length?' · '+subs.length+' subtask'+(subs.length===1?'':'s'):'')}); continue; }
+      const ev=Math.round(Number(c.repeatEvery))||0; const rep=ev>0?{every:ev}:(dow?{dow}:null);
+      changes.push({create:{title,due:due||(rep?todayStr():null),repeat:rep,pinned:!!rep,subtasks:subs,notes:c.notes?String(c.notes):''}}); lines.push({title:title,note:(due?'→ '+fmtDue(due):'')+(rep?' ↻ '+repLabel(rep):'')+(subs.length?' · '+subs.length+' subtask'+(subs.length===1?'':'s'):'')}); continue; }
     const tk=tasks.get(c.id); if(!tk) continue;
     if(c.followUp&&/^\d{4}-\d{2}-\d{2}$/.test(c.followUp)){ changes.push({followUp:{id:tk.id,due:c.followUp}}); lines.push({title:tk.title,note:'done today · follow-up '+fmtDue(c.followUp)}); continue; }
     if(c.del){ changes.push({id:tk.id,del:true}); lines.push({title:tk.title,note:'delete'}); continue; }
@@ -1624,7 +1639,8 @@ function planFromModel(m){
       (c.addSubtasks||[]).map(x=>String(x).trim()).filter(Boolean).forEach(tt=>{ if(!subs.some(x=>x.title.toLowerCase()===tt.toLowerCase())){ subs.push({id:uid(),title:tt,done:false}); sn.push('+ '+tt); } });
       if(sn.length){ patch.subtasks=subs; notes.push(sn.join(' · ')); } }
     if(c.notes!==undefined && c.notes!==null && String(c.notes)!==(tk.notes||'')){ patch.notes=String(c.notes); notes.push('update description'); }
-    if('repeat' in c && c.repeat!==undefined){ const dow=Array.isArray(c.repeat)&&c.repeat.length?[...new Set(c.repeat.map(Number))].sort():null; const cur=tk.repeat&&tk.repeat.dow||null; if(JSON.stringify(dow)!==JSON.stringify(cur)){ patch.repeat=dow?{dow}:null; patch.pinned=!!dow; notes.push(dow?'↻ '+dow.map(d=>DOW[d]).join(' · '):'stop repeating'); } }
+    if(c.repeatEvery!==undefined && c.repeatEvery!==null){ const n=Math.round(Number(c.repeatEvery)); if(n>0 && !(tk.repeat&&tk.repeat.every===n)){ patch.repeat={every:n}; patch.pinned=true; notes.push('↻ every '+n+' days'); } else if(n===0 && hasRep(tk)){ patch.repeat=null; patch.pinned=false; notes.push('stop repeating'); } }
+    else if('repeat' in c && c.repeat!==undefined){ const dow=Array.isArray(c.repeat)&&c.repeat.length?[...new Set(c.repeat.map(Number))].sort():null; const cur=tk.repeat&&tk.repeat.dow||null; if(JSON.stringify(dow)!==JSON.stringify(cur)){ patch.repeat=dow?{dow}:null; patch.pinned=!!dow; notes.push(dow?'↻ '+dow.map(d=>DOW[d]).join(' · '):'stop repeating'); } }
     if(Object.keys(patch).length){ changes.push({id:tk.id,patch}); lines.push({title:tk.title,note:notes.join(' · ')}); }
   }
   if(m.question && !changes.length) return {summary:m.question,lines:[],changes:[],ask:true};
@@ -1733,7 +1749,7 @@ function interpret(raw){
   // default to unfinished unless they said done
   let items = wantsDone ? scope.filter(x=>x.done) : scope.filter(open);
   // pinned / recurring tasks never get moved by bulk commands
-  const isPinned=x=>x.pinned||(x.repeat&&x.repeat.dow&&x.repeat.dow.length);
+  const isPinned=x=>x.pinned||hasRep(x);
   const skipped=items.filter(isPinned).length;
   const SPREAD=/\b(spread|distribute|redistribute|disperse|dispurse|divide|split|balance|rebalance|even out|spread out|space out)\b/;
   if(SPREAD.test(q) || /\b(shift|move|push|bump|postpone|delay|reschedule|roll|slide|bring|pull)\b/.test(q)) items=items.filter(x=>!isPinned(x));
@@ -1742,6 +1758,14 @@ function interpret(raw){
   // ----- recurring: "set recurring task: Medicine every Tuesday and Friday"
   const recurWords=/\b(re-?o?c+ur+ing|repeat|repeats|repeating|perma?n[ae]nt|standing|weekly)\b/.test(q) || /\b(every|each)\s+((sun|mon|tue|wed|thu|fri|sat)[a-z]*\s*(,|and|&)?\s*)+/.test(q);
   const startsWithMove=/^\s*(shift|move|push|bump|postpone|spread|delay|reschedule)\b/.test(q);
+  { const em=q.match(/\b(?:every|each)\s+(\d+|other|two|three|four|five|six|seven|ten)\s*(?:days?|d)\b/) || (/\b(?:every|each)\s+day\b|\bdaily\b/.test(q)?['',1]:null);
+    if(em && !/^\s*(shift|move|push|bump|postpone|spread|delay|reschedule)\b/.test(q)){ const W={other:2,two:2,three:3,four:4,five:5,six:6,seven:7,ten:10}; const n=Number(em[1])||W[em[1]]||1;
+      let title=raw; const quoted=raw.match(/[“"']\s*([^“”"']{1,80}?)\s*[”"']/); if(quoted) title=quoted[1]; else if(/[:]/.test(title)) title=title.split(':').slice(1).join(':');
+      title=title.replace(/^\s*(please\s+)?(set|add|create|make|schedule|put)\s+(a\s+|an\s+)?(new\s+)?(re-?o?c+ur+ing|repeating|repeat|pinned|permanent)?\s*(task|taks|tsak|reminder)?s?\s*(for|to|called|named|on|that says)?\s*/i,'').replace(/\b(for\s+|to\s+)?(every|each|daily|starting|beginning|from|repeat|repeats|repeating|re-?o?c+ur+ing)\b.*$/i,'').replace(/\b(a|an|the|as|is|my|take|taking)\s*$/i,'').replace(/^(i\s+)?(need\s+to\s+|have\s+to\s+|should\s+|want\s+to\s+)?(take|taking|took|do|did|use)\s+(my\s+|an?\s+|the\s+)?/i,'').replace(/^(i\s+|my\s+)/i,'').replace(/^[\s“”"',.;:\-–]+|[\s“”"',.;:\-–]+$/g,'');
+      if(title.toLowerCase()===title) title=title.charAt(0).toUpperCase()+title.slice(1);
+      if(!title) return {error:'What should the repeating task be called? Try: "Anastrozole every 12 days, took it today".'};
+      const tookToday=/\b(took|take|taken|did|started|starting|begin|began)\b[^.]*\b(today|now|just)\b|\b(today|just now)\b/.test(q); const first=tookToday?t:(dayFromWords(q.replace(/\bevery\b.*$/,''))||t);
+      return {summary:'Create “'+title+'”, repeating every '+(n===1?'day':n+' days')+(first===t?', starting today':', first one '+fmtDue(first))+'. It stays put: shift and move commands skip it, and checking it off lines up the next one '+n+' days later.',lines:[],changes:[{create:{title,due:first,repeat:{every:n},pinned:true}}],done:'Repeating task added'}; } }
   if(recurWords && /\b(sun|mon|tue|wed|thu|fri|sat)/.test(q) && !startsWithMove){
     // only read weekdays from the part that describes the schedule (before any "do not move…" clause)
     const sched=q.split(/\b(do not|don't|dont|never|and not|but not|so that|so it|this is|it's|its)\b/)[0];
@@ -1835,7 +1859,7 @@ $('#gPass').addEventListener('keydown',e=>{ if(e.key==='Enter') emailAuth(); });
 function friendlyAuth(e){ const c=(e&&e.code)||''; if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('invalid-login')) return 'Wrong email or password.'; if(c.includes('user-not-found')) return 'No account with that email yet. Tap Create an account, or check the spelling.'; if(c.includes('email-already-in-use')) return 'That email already has an account. Sign in instead.'; if(c.includes('weak-password')) return 'Password needs at least 6 characters.'; if(c.includes('invalid-email')) return 'That email looks off.'; if(c.includes('popup-closed')||c.includes('cancelled')) return ''; if(c.includes('unauthorized-domain')) return 'This domain is not authorized for sign-in yet.'; if(c.includes('network')) return 'No connection. Try again when online.'; return 'Sign-in failed. '+(e&&e.message||''); }
 
 /* ---------- stale-build defense: version.json bypasses every cache ---------- */
-const APP_VERSION='v2026-12-03.2333';
+const APP_VERSION='v2026-12-05.2227';
 let newVersion=null;
 const bootAt=Date.now();
 async function hardReload(){ status.textContent='updating…'; $('#updateNow').textContent='Updating…';
