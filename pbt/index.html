@@ -3771,8 +3771,9 @@ window.renderLeaderboard = function() {
 };
 
 // 💎 What a match did to everyone's DPR, chess.com style: +0.07 for one, −0.05 for another.
-window.pdFxText = d => Math.abs(d) < 0.005 ? '±0.00' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(2);
-window.pdFxColor = d => Math.abs(d) < 0.005 ? 'var(--muted)' : d > 0 ? 'var(--aqua)' : 'var(--danger)';
+// Three decimals, like the rating banner: someone with 300 games moves a few thousandths per match, and ±0.00 on every row would say nothing.
+window.pdFxText = d => Math.abs(d) < 0.0005 ? '±0.000' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(3);
+window.pdFxColor = d => Math.abs(d) < 0.0005 ? 'var(--muted)' : d > 0 ? 'var(--aqua)' : 'var(--danger)';
 window.pdToggleGame = function(i) {
   const el = document.getElementById('pdg' + i), hint = document.getElementById('pdgh' + i), g = (window._pdGames || [])[i]; if (!el || !g) return;
   if (el.style.display !== 'none') { el.style.display = 'none'; if (hint) hint.textContent = 'tap for DPR changes ▾'; return; }
@@ -3782,7 +3783,7 @@ window.pdToggleGame = function(i) {
     return '<div onclick="event.stopPropagation();openPlayerDetail(this.dataset.n)" data-n="' + att(String(p).trim()) + '" style="display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(4,6,15,0.45);border:1px solid var(--border);border-radius:9px;margin-top:5px;cursor:pointer;">'
       + '<div style="flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escInfo(String(p).trim()) + ' <span style="color:var(--muted);font-weight:700;">›</span></div>'
       + '<div style="flex:none;font-size:12px;font-weight:700;color:var(--cyan);">💎 ' + (r ? r.rating.toFixed(2) : '—') + '</div>'
-      + '<div style="flex:none;min-width:52px;text-align:right;font-family:\'Russo One\',sans-serif;font-size:13px;color:' + (d == null ? 'var(--muted)' : window.pdFxColor(d)) + ';">' + (d == null ? '—' : (Math.abs(d) < 0.005 ? '' : d > 0 ? '▲ ' : '▼ ') + window.pdFxText(d)) + '</div></div>'; };
+      + '<div style="flex:none;min-width:66px;text-align:right;font-family:\'Russo One\',sans-serif;font-size:13px;color:' + (d == null ? 'var(--muted)' : window.pdFxColor(d)) + ';">' + (d == null ? '—' : (Math.abs(d) < 0.0005 ? '' : d > 0 ? '▲ ' : '▼ ') + window.pdFxText(d)) + '</div></div>'; };
   const side = (team, sc, won) => '<div style="font-size:9.5px;letter-spacing:1.5px;text-transform:uppercase;font-weight:800;color:' + (won ? 'var(--aqua)' : 'var(--danger)') + ';margin-top:10px;">' + (won ? 'Won' : 'Lost') + ' · ' + sc + ' pts</div>' + team.map(line).join('');
   const t1won = g.s1 > g.s2;
   let why = '';
@@ -11536,7 +11537,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-07.2';
+window.BUILD_TAG = 'v2026-12-07.3';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
