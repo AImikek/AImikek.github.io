@@ -9322,7 +9322,7 @@ function getMatchupWins(mi) {
 
 function gameCard(g, s, done, w, label) {
   if (done && window._editingScores && window._editingScores.has(g.key)) done = false;
-  if (g.deleted) return '<div class="gcard cancelled"><div class="cancelled-lbl">✕ Cancelled</div>'
+  if (g.deleted) return '<div class="gcard cancelled"><div class="cancelled-lbl">' + (g.notPlayed ? '✕ Not played (skipped before finals)' : '✕ Cancelled') + '</div>'
     +'<div style="padding:8px 14px;font-size:13px;color:var(--muted);font-weight:600;">'+g.t1.join(' & ')+' vs '+g.t2.join(' & ')+'</div>'
     +'<div style="padding:0 14px 10px;"><button class="delbtn" style="color:var(--cyan);border-color:rgba(0,240,255,0.2);" onclick="restoreGame(\''+g.key+'\')">↩ Restore</button></div>'
     +'</div>';
@@ -9477,7 +9477,8 @@ function renderGames() {
     const _scoredN = _reg.filter(g => { const s = scores[g.key]; return s && s.s1 !== null && s.s1 !== undefined; }).length;
     if (_reg.length > 0 && _scoredN >= Math.ceil(_reg.length * 0.7)) {
       html += '<div onclick="addFinals()" style="cursor:pointer;text-align:center;margin-top:14px;padding:16px;background:linear-gradient(135deg,var(--yellow),#FF9F1C);color:#04060F;border-radius:14px;font-family:\'Russo One\',sans-serif;font-size:15px;letter-spacing:2px;text-transform:uppercase;box-shadow:0 4px 20px rgba(255,224,0,0.3);">🏆 Play Finals — Seeds Face Off</div>'
-        + '<div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;margin-top:6px;">Optional — 1&4 vs 2&3 by the standings</div>';
+        + (_scoredN < _reg.length ? '<div style="text-align:center;font-size:12px;color:var(--yellow);font-weight:800;margin-top:6px;">⚠️ ' + (_reg.length - _scoredN === 1 ? '1 game still has no score' : (_reg.length - _scoredN) + ' games still have no score') + '. You\'ll be asked to enter or skip ' + (_reg.length - _scoredN === 1 ? 'it' : 'them') + ' first.</div>'
+          : '<div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;margin-top:6px;">Optional — 1&4 vs 2&3 by the standings</div>');
     }
   }
 
@@ -9558,7 +9559,7 @@ window.deleteGame = function(key) {
 
 window.restoreGame = function(key) {
   const g = cfg.schedule.find(g=>g.key===key); if(!g) return;
-  g.deleted = false;
+  g.deleted = false; if (g.notPlayed) delete g.notPlayed;
   push(); renderGames();
 };
 
@@ -9659,7 +9660,7 @@ window.addFinals = function() {
   if (cfg.schedule.some(g => g.finals && !g.deleted)) { alert('Finals already added! Delete those games to redo them.'); return; }
   const reg = cfg.schedule.filter(g => !g.added && !g.deleted);
   const unscored = reg.filter(g => { const s = scores[g.key]; return !s || s.s1 === null || s.s1 === undefined; });
-  if (unscored.length && !confirm(unscored.length + ' game(s) still unscored — seed finals from CURRENT standings anyway?')) return;
+  if (unscored.length) { window.finalsGate(unscored); return; }   // every round-robin game is either scored or marked "not played" before anyone is seeded
   if (!_rankModeTouched) rankMode = 'wins';
   const { list } = calcStandings();
   const skipped = list.filter(p => p.lowSample).map(p => p.name);
@@ -9680,6 +9681,54 @@ window.addFinals = function() {
   cfg.schedule.push(...games);
   push(); renderGames(); updateNav();
   copiedToast('🏆 Finals are set!');
+};
+
+// 🏁 FINALS GATE — a missing score changes who makes the top 4, and a one-tap "OK" is too easy to miss.
+// So before finals are seeded, each unscored round-robin game is shown by name: type its score, or mark it as not played.
+window.finalsGate = function(unscored) {
+  window._fg = unscored.map(g => ({ key: g.key, skip: false }));
+  let el = document.getElementById('finalsGate');
+  if (!el) { el = document.createElement('div'); el.id = 'finalsGate'; document.body.appendChild(el); }
+  el.style.cssText = 'position:fixed;inset:0;z-index:950;background:#04060F;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 48px;';
+  const n = unscored.length;
+  const inp = id => '<input id="' + id + '" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="2" autocomplete="off" oninput="finalsGateCheck()" style="flex:none;width:70px;height:52px;text-align:center;font-family:\'Russo One\',sans-serif;font-size:26px;color:var(--white);background:var(--bg,#04060F);border:2px solid rgba(255,224,0,0.55);border-radius:12px;outline:none;">';
+  const team = (names, id) => '<div style="display:flex;align-items:center;gap:10px;margin-top:8px;"><div style="flex:1;min-width:0;font-size:15px;font-weight:800;color:var(--white);line-height:1.25;">' + names.map(escInfo).join(' <span style="color:var(--muted);">&amp;</span> ') + '</div>' + inp(id) + '</div>';
+  el.innerHTML = '<div style="max-width:520px;margin:0 auto;">'
+    + '<div style="font-family:\'Russo One\',sans-serif;font-size:19px;letter-spacing:1px;color:var(--yellow);text-transform:uppercase;line-height:1.25;">⚠️ ' + (n === 1 ? '1 game has no score' : n + ' games have no score') + '</div>'
+    + '<div style="font-size:13.5px;color:var(--white);font-weight:600;line-height:1.5;margin:8px 0 16px;">Finals are seeded from the standings, so a missing game can change who makes the top spots. Enter ' + (n === 1 ? 'it' : 'each one') + ' now, or mark it as not played.</div>'
+    + unscored.map((g, i) => '<div id="fgc' + i + '" style="background:var(--surface);border:1px solid rgba(255,224,0,0.35);border-radius:14px;padding:14px;margin-bottom:12px;">'
+        + '<div style="font-size:10px;letter-spacing:1.5px;color:var(--yellow);text-transform:uppercase;font-weight:800;">' + (g.round != null && g.round !== '' ? 'Round ' + escInfo(String(g.round)) : 'Game') + '</div>'
+        + '<div id="fgs' + i + '">' + team(g.t1, 'fg1_' + i) + '<div style="font-size:10px;letter-spacing:2px;color:var(--muted);font-weight:800;margin-top:8px;">VS</div>' + team(g.t2, 'fg2_' + i) + '</div>'
+        + '<button id="fgk' + i + '" onclick="finalsGateSkip(' + i + ')" style="width:100%;margin-top:12px;padding:10px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;font-family:\'DM Sans\',sans-serif;font-size:13px;font-weight:800;cursor:pointer;">This game wasn\'t played, skip it</button></div>').join('')
+    + '<div id="fgErr" style="display:none;color:var(--danger);font-size:13px;font-weight:800;margin:0 0 10px;"></div>'
+    + '<button id="fgGo" onclick="finalsGateGo()" style="width:100%;padding:16px;background:linear-gradient(135deg,var(--yellow),#FF9F1C);color:#04060F;border:none;border-radius:14px;font-family:\'Russo One\',sans-serif;font-size:15px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;opacity:0.45;">Save and set the finals</button>'
+    + '<button onclick="finalsGateClose()" style="width:100%;margin-top:10px;padding:13px;background:transparent;border:1px solid var(--border);color:var(--white);border-radius:14px;font-family:\'DM Sans\',sans-serif;font-size:14px;font-weight:800;cursor:pointer;">Go back to the games</button></div>';
+  window.finalsGateCheck();
+};
+window.finalsGateRead = function() {   // per game: {skip} | {s1,s2} | null when still unanswered | 'tie'
+  return (window._fg || []).map((f, i) => { if (f.skip) return { skip: true };
+    const a = (document.getElementById('fg1_' + i) || {}).value, b = (document.getElementById('fg2_' + i) || {}).value;
+    if (!/^\d{1,2}$/.test(String(a || '').trim()) || !/^\d{1,2}$/.test(String(b || '').trim())) return null;
+    const s1 = parseInt(a, 10), s2 = parseInt(b, 10); return s1 === s2 ? 'tie' : { s1, s2 }; });
+};
+window.finalsGateCheck = function() { const r = window.finalsGateRead(), ok = r.every(x => x && x !== 'tie'), go = document.getElementById('fgGo'); if (go) go.style.opacity = ok ? '1' : '0.45'; const e = document.getElementById('fgErr'); if (e && ok) e.style.display = 'none'; return ok; };
+window.finalsGateSkip = function(i) {
+  const f = (window._fg || [])[i]; if (!f) return; f.skip = !f.skip;
+  const s = document.getElementById('fgs' + i), k = document.getElementById('fgk' + i);
+  if (s) { s.style.opacity = f.skip ? '0.3' : '1'; s.style.pointerEvents = f.skip ? 'none' : ''; }
+  if (k) { k.textContent = f.skip ? '✓ Skipped (not played) · tap to undo' : "This game wasn't played, skip it"; k.style.color = f.skip ? 'var(--aqua)' : 'var(--muted)'; k.style.borderColor = f.skip ? 'var(--aqua)' : 'var(--border)'; }
+  window.finalsGateCheck();
+};
+window.finalsGateClose = function() { const el = document.getElementById('finalsGate'); if (el) el.remove(); window._fg = null; };
+window.finalsGateGo = function() {
+  const r = window.finalsGateRead(), e = document.getElementById('fgErr');
+  const bad = r.findIndex(x => !x || x === 'tie');
+  if (bad >= 0) { if (e) { e.textContent = r[bad] === 'tie' ? 'A game can\'t end in a tie. Check that score.' : 'Enter both scores for every game, or tap "This game wasn\'t played".'; e.style.display = 'block'; } const c = document.getElementById('fgc' + bad); if (c && c.scrollIntoView) try { c.scrollIntoView({ block: 'center' }); } catch (x) {} return; }
+  (window._fg || []).forEach((f, i) => { const g = cfg.schedule.find(x => x.key === f.key); if (!g) return;
+    if (r[i].skip) { g.deleted = true; g.notPlayed = true; scores[f.key] = { s1: null, s2: null }; }
+    else scores[f.key] = { s1: r[i].s1, s2: r[i].s2 }; });
+  window._localSaveAt = Date.now(); push(); window.finalsGateClose(); renderGames(); updateNav();
+  window.addFinals();
 };
 
 window.addPlayerToTournament = async function() {
@@ -10627,6 +10676,39 @@ function isAdmin() {
     || ADMIN_IDS.includes(currentUser.phoneNumber) || ADMIN_IDS.includes(currentUser.email);
 }
 
+// Past Games used to be only what THIS phone had archived (tapping Done, or starting the next game). A player who
+// never did either had nothing for that night, and a score someone else entered later never reached your copy.
+// Now, each time the list opens: (1) any finished game you played in that is missing gets added, and
+// (2) your copy of each game picks up late scores and fixes from the shared record everyone scores into.
+window.syncHistoryFromShared = async function(data) {
+  data = data || {}; if (!currentUser) return data;
+  const uid = currentUser.uid, me = String((userProfile && userProfile.name) || '').trim().toLowerCase();
+  let T = {}; try { T = (await get(ref(db, 'tournaments'))).val() || {}; } catch (e) { return data; }
+  let hidden = {}; try { hidden = (await get(ref(db, 'users/' + uid + '/historyHidden'))).val() || {}; } catch (e) {}
+  const live = t => toArr(t && t.cfg && t.cfg.schedule).filter(g => g && !g.deleted);
+  const nScored = t => { const sc = (t && t.scores) || {}; return live(t).filter(g => sc[g.key] && sc[g.key].s1 !== null && sc[g.key].s1 !== undefined).length; };
+  for (const [tid, t] of Object.entries(T)) {
+    if (!t || !t.cfg || !t.cfg.schedule || t.cancelled) continue;
+    const h = data[tid];
+    if (h) {
+      const same = JSON.stringify(h.scores || {}) === JSON.stringify(t.scores || {}) && JSON.stringify((h.cfg && h.cfg.schedule) || []) === JSON.stringify(t.cfg.schedule || []);
+      if (!same && nScored(t) >= nScored(h)) {
+        h.scores = t.scores || {}; h.cfg = Object.assign({}, h.cfg || {}, { schedule: t.cfg.schedule, players: t.cfg.players || (h.cfg && h.cfg.players) || [] });
+        try { await update(ref(db, 'users/' + uid + '/history/' + tid), { scores: h.scores, cfg: h.cfg }); } catch (e) { console.log('history refresh', tid, e); }
+      }
+      continue;
+    }
+    if (!me || hidden[tid]) continue;
+    const n = nScored(t); if (!n) continue;                           // false starts never show
+    if (!(t.done || n === live(t).length)) continue;                  // still being played
+    if (!toArr(t.cfg.players).some(p => String(p).trim().toLowerCase() === me)) continue;
+    const rec = { cfg: t.cfg, scores: t.scores || {}, finishedAt: t.updatedAt || Date.now() };
+    data[tid] = rec;
+    try { await set(ref(db, 'users/' + uid + '/history/' + tid), rec); if (!window._archivedTids) window._archivedTids = new Set(); window._archivedTids.add(tid); } catch (e) { console.log('history add', tid, e); }
+  }
+  return data;
+};
+
 window.openHistory = function() {
   window._pushNav('history');
   window.hideAllPages();
@@ -10638,9 +10720,10 @@ window.openHistory = function() {
   document.getElementById('historyList').style.display = 'block';
   const listEl = document.getElementById('historyList');
   listEl.innerHTML = '<div style="text-align:center;padding:40px;color:var(--muted);font-weight:600;">Loading...</div>';
-  onValue(ref(db, 'users/' + currentUser.uid + '/history'), snap => {
-    const data = snap.val();
-    if (!data) {
+  onValue(ref(db, 'users/' + currentUser.uid + '/history'), async snap => {
+    let data = snap.val() || {};
+    try { data = await window.syncHistoryFromShared(data); } catch (e) { console.log('history sync', e); }
+    if (!Object.keys(data).length) {
       listEl.innerHTML = '<div class="empty"><div class="empty-icon">📜</div><div class="empty-t">No Past Games</div><div class="empty-s">Finished tournaments will appear here automatically</div></div>';
       return;
     }
@@ -10848,6 +10931,7 @@ window.restoreTournament = async function(tid) {
     t1:Array.isArray(g.t1)?g.t1:Object.values(g.t1||{}), t2:Array.isArray(g.t2)?g.t2:Object.values(g.t2||{})}));
   cfg.players = Array.isArray(cfg.players)?cfg.players:Object.values(cfg.players||{});
   await set(ref(db, 'users/' + currentUser.uid + '/history/' + tid), null);
+  try { await set(ref(db, 'users/' + currentUser.uid + '/historyHidden/' + tid), true); } catch (e) {}   // it lives on under a new id; don't bring the old one back
   const newTid = makeTid();
   await set(ref(db, 'tournaments/' + newTid), { cfg, scores, ownerUid: currentUser.uid, updatedAt: Date.now() });
   await set(ref(db, 'users/' + currentUser.uid + '/activeTournamentId'), newTid);
@@ -11407,7 +11491,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-11-30.4';
+window.BUILD_TAG = 'v2026-12-07.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
