@@ -394,43 +394,39 @@
   html.rail #installBar { right:calc(var(--rail) + 12px) !important; bottom:12px !important; }
   @media (max-width: 599px) { html.rail #topBar { padding-left:8px; padding-right:6px; } html.rail #topBar .tab { padding:6px 7px; } }
 
-  /* ── SIDE MENU LAYOUT OPTIONS (preview, picked from ☰): what goes in the top bar vs. the right-hand rail ──
-     A = lighter top bar: Search and AI move to the rail.   B = no top bar: everything in the rail.
-     C = no top bar, clean rail: New, the five tabs, Alerts, AI, Menu; Search and Leaderboard live in ☰.
-     All three: rail 8px narrower so the icons sit closer to the edge iOS lets a web app paint. */
+  /* ── DUO SIDE MENU ("clean rail", Mike's pick Dec 2026): no top bar; the rail holds New Game, the five tabs,
+     Alerts, AI and Menu. Search and Leaderboard live in ☰. The rail is 8px narrower than the plain one so the icons
+     sit as close to the edge as iOS lets a web app paint. dl-c is switched on by the layout script (Duo, rail showing,
+     tall enough for nine icons); dl-left puts the same rail on the left edge. ── */
   .rx, .dlc-only { display:none !important; }
-  html.rail.dl-a, html.rail.dl-b, html.rail.dl-c { --rail:calc(52px + var(--sar)); }
-  html.rail.dl-a #bottomBar, html.rail.dl-b #bottomBar, html.rail.dl-c #bottomBar { justify-content:flex-start; gap:0; padding-top:calc(6px + env(safe-area-inset-top)) !important; padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important; }
-  html.rail.dl-a .bbtn .blbl, html.rail.dl-b .bbtn .blbl, html.rail.dl-c .bbtn .blbl { font-size:7px; letter-spacing:0; }
-  html.rail.dl-a .bbtn::after, html.rail.dl-b .bbtn::after, html.rail.dl-c .bbtn::after { display:none; }
   html.rail .rx-plus { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; font-size:20px !important; font-family:system-ui,sans-serif; font-weight:700; box-shadow:0 3px 12px rgba(255,45,120,0.4); }
-  /* A */
-  html.rail.dl-a #tabAi, html.rail.dl-a #tabSearch { display:none !important; }
-  html.rail.dl-a .rx-search, html.rail.dl-a .rx-ai { display:flex !important; }
-  html.rail.dl-a .bbtn { padding:10px 0; }
-  html.rail.dl-a #navChat { margin-top:auto; } html.rail.dl-a #navProfileBtn { margin-bottom:auto; }
-  /* B and C: no top bar */
-  html.rail.dl-b #topBar, html.rail.dl-c #topBar { display:none !important; }
-  html.rail.dl-b body, html.rail.dl-c body { padding-top:calc(8px + env(safe-area-inset-top)) !important; }
-  html.rail.dl-b [style*="padding:60px 16px"], html.rail.dl-b #pageProfile, html.rail.dl-c [style*="padding:60px 16px"], html.rail.dl-c #pageProfile { padding-top:calc(14px + env(safe-area-inset-top)) !important; }
-  html.rail.dl-b #chatThread, html.rail.dl-c #chatThread { padding-top:calc(8px + env(safe-area-inset-top)) !important; }
-  html.rail.dl-b #pageGames, html.rail.dl-b #pageStandings, html.rail.dl-c #pageGames, html.rail.dl-c #pageStandings { padding-top:calc(12px + env(safe-area-inset-top)) !important; }
-  html.split.rail.dl-b #pageGames, html.split.rail.dl-b #pageStandings, html.split.rail.dl-c #pageGames, html.split.rail.dl-c #pageStandings { top:env(safe-area-inset-top) !important; }
-  html.rail.dl-b #pageHistory, html.rail.dl-c #pageHistory, html.rail.dl-b #adminDash, html.rail.dl-c #adminDash { padding-top:calc(14px + env(safe-area-inset-top)) !important; }
-  html.rail.dl-b [style*="padding:68px"], html.rail.dl-c [style*="padding:68px"], html.rail.dl-b [style*="padding:64px"], html.rail.dl-c [style*="padding:64px"], html.rail.dl-b [style*="padding:56px"], html.rail.dl-c [style*="padding:56px"], html.rail.dl-b [style*="padding:70px"], html.rail.dl-c [style*="padding:70px"] { padding-top:calc(14px + env(safe-area-inset-top)) !important; }
-  html.rail.dl-b #setupOverlay, html.rail.dl-c #setupOverlay { padding-top:calc(14px + env(safe-area-inset-top)); }
-  html.rail.dl-b .rx { display:flex !important; }
-  html.rail.dl-b .bbtn { padding:6px 0; }
-  html.rail.dl-b .bbtn .bicon, html.rail.dl-b #bottomBar.bar-small .bicon { font-size:20px; }
-  html.rail.dl-b .rx-plus { width:26px; height:26px; font-size:17px !important; }
-  html.rail.dl-b .rx-lb { border-bottom:1px solid var(--border); padding-bottom:9px; margin-bottom:3px; }
-  html.rail.dl-b .rx-ai { margin-top:auto; border-top:1px solid var(--border); padding-top:9px; }
+  html.rail.dl-c { --railw:52px; --rail:calc(var(--railw) + var(--sar)); }
+  html.rail.dl-c #bottomBar { justify-content:flex-start; gap:0; padding-top:calc(6px + env(safe-area-inset-top)) !important; padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important; }
+  html.rail.dl-c .bbtn { padding:10px 0; }
+  html.rail.dl-c .bbtn .blbl { font-size:7px; letter-spacing:0; }
+  html.rail.dl-c .bbtn::after { display:none; }
+  html.rail.dl-c #topBar { display:none !important; }
+  html.rail.dl-c body { padding-top:calc(8px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-c [style*="padding:60px 16px"], html.rail.dl-c #pageProfile, html.rail.dl-c #pageHistory, html.rail.dl-c #adminDash { padding-top:calc(14px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-c #chatThread { padding-top:calc(8px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-c #pageGames, html.rail.dl-c #pageStandings { padding-top:calc(12px + env(safe-area-inset-top)) !important; }
+  html.split.rail.dl-c #pageGames, html.split.rail.dl-c #pageStandings { top:env(safe-area-inset-top) !important; }
+  html.rail.dl-c #setupOverlay { padding-top:calc(14px + env(safe-area-inset-top)); }
   html.rail.dl-c .rx-new, html.rail.dl-c .rx-notifs, html.rail.dl-c .rx-ai, html.rail.dl-c .rx-menu { display:flex !important; }
   html.rail.dl-c .dlc-only { display:block !important; }
-  html.rail.dl-c .bbtn { padding:10px 0; }
   html.rail.dl-c .rx-new { order:-2; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:auto; }
   html.rail.dl-c .rx-notifs { order:5; margin-top:auto; border-top:1px solid var(--border); padding-top:12px; }
   html.rail.dl-c .rx-ai { order:6; } html.rail.dl-c .rx-menu { order:7; }
+  /* same rail, left edge */
+  html.rail.dl-c.dl-left #bottomBar { left:0; right:auto; width:calc(var(--railw) + env(safe-area-inset-left)); border-left:none; border-right:1px solid var(--border);
+    padding-left:env(safe-area-inset-left) !important; padding-right:0 !important; }
+  html.rail.dl-c.dl-left .bbtn.active { box-shadow:inset -3px 0 0 var(--cyan); }
+  html.rail.dl-c.dl-left body { padding-left:calc(var(--railw) + env(safe-area-inset-left)) !important; padding-right:var(--sar) !important; }
+  html.rail.dl-c.dl-left #pageProfile, html.rail.dl-c.dl-left #pageHistory, html.rail.dl-c.dl-left #playerSearchPage, html.rail.dl-c.dl-left #leaderboardPage, html.rail.dl-c.dl-left #guidePage,
+  html.rail.dl-c.dl-left #quickStartPage, html.rail.dl-c.dl-left #courtsPage, html.rail.dl-c.dl-left #courtSubmit, html.rail.dl-c.dl-left #sessionsPage, html.rail.dl-c.dl-left #sessionCreate,
+  html.rail.dl-c.dl-left #notifPage, html.rail.dl-c.dl-left #chatPage, html.rail.dl-c.dl-left #chatThread, html.rail.dl-c.dl-left #sessionDetail,
+  html.rail.dl-c.dl-left #pageGames, html.rail.dl-c.dl-left #pageStandings { left:calc(var(--railw) + env(safe-area-inset-left)) !important; right:var(--sar) !important; }
+  html.rail.dl-c.dl-left #installBar { left:calc(var(--railw) + 12px) !important; right:12px !important; }
 
   /* ── SYSTEM COLUMN: on the Duo, iOS keeps a column on the right for the clock. When the app is allowed to draw
      there, the icons sit at the bottom of that column (like Photos) and the page keeps its full width. ── */
@@ -715,6 +711,7 @@
     window.__duoInfo=w+'×'+h+' · screen '+screen.width+(duo?' · Duo':'')+(syscol?' · column '+Math.round(sar):'')+(window.__colState?' · '+window.__colState:'')+(m.rail?' · rail':'')+(m.split?' · split':'');
     try{var bt=document.getElementById('buildTag');if(bt&&window.BUILD_TAG)bt.textContent='PB Tourney build '+window.BUILD_TAG+' · '+window.__duoInfo;}catch(e){}
     try{if(window.__colBtn)window.__colBtn();}catch(e){}
+    try{if(window.duoLayoutApply)window.duoLayoutApply();}catch(e){}
     if(was!==m.split&&window.__onDuoChange){try{window.__onDuoChange();}catch(e){}}}
   calc();window.__duoCalc=calc;
   window.addEventListener('resize',function(){clearTimeout(t);t=setTimeout(calc,150);});   // a fold fires 2-3 resizes; wait for it to settle
@@ -723,13 +720,15 @@
 </script>
 <script>try{if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("pwa");}catch(e){}</script>
 <script>
-// Side menu layout preview: '' = current, a / b / c = the options. Chosen per device, from ☰ or with ?duo=a.
-(function(){var de=document.documentElement,K='pbt_duoLayout',N={'':'current',a:'A · lighter top bar',b:'B · everything on the right',c:'C · clean rail'};
-  function get(){try{var v=localStorage.getItem(K)||'';return N[v]?v:'';}catch(e){return '';}}
-  function apply(){var v=get();['a','b','c'].forEach(function(x){de.classList.toggle('dl-'+x,v===x);});
-    var b=document.getElementById('duoLayoutBtn');if(b)b.textContent='📱 Side menu layout: '+N[v]+' (tap to switch)';}
-  try{var m=/[?&]duo=([abc0])/.exec(location.search);if(m)localStorage.setItem(K,m[1]==='0'?'':m[1]);}catch(e){}
-  window.duoLayoutNext=function(){var o=['','a','b','c'],v=o[(o.indexOf(get())+1)%o.length];try{localStorage.setItem(K,v);}catch(e){}apply();};
+// Duo side menu: 'c' = clean rail on the right (default), 'l' = the same rail on the left, '0' = classic (top bar + 5 icons).
+// It needs a Duo with the rail showing and room for nine icons; any other phone or posture keeps the normal bars.
+(function(){var de=document.documentElement,K='pbt_duoLayout',N={c:'right side',l:'left side','0':'classic (top bar)'};
+  function get(){try{var v=localStorage.getItem(K)||'c';return N[v]?v:'c';}catch(e){return 'c';}}
+  function apply(){var v=get(),ok=de.classList.contains('duo')&&de.classList.contains('rail')&&window.innerHeight>=560&&v!=='0';
+    de.classList.toggle('dl-c',ok);de.classList.toggle('dl-left',ok&&v==='l'&&!de.classList.contains('split'));
+    var b=document.getElementById('duoLayoutBtn');if(b){b.style.display=de.classList.contains('duo')?'':'none';b.textContent='📱 Side menu: '+N[v]+' (tap to change)';}}
+  try{var m=/[?&]duo=([cl0])/.exec(location.search);if(m)localStorage.setItem(K,m[1]);}catch(e){}
+  window.duoLayoutNext=function(){var o=['c','l','0'],v=o[(o.indexOf(get())+1)%o.length];try{localStorage.setItem(K,v);}catch(e){}apply();};
   window.duoLayoutApply=apply;apply();document.addEventListener('DOMContentLoaded',apply);
 })();
 </script>
@@ -1937,9 +1936,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
 <div id="bottomBar">
   <button class="bbtn rx rx-menu" onclick="openSettings()" aria-label="Menu"><span class="bicon" style="font-family:system-ui,sans-serif;color:var(--white);">☰</span><span class="blbl">Menu</span></button>
   <button class="bbtn rx rx-new" onclick="openCreateChooser()" aria-label="New game"><span class="bicon rx-plus">＋</span><span class="blbl">New</span></button>
-  <button class="bbtn rx rx-search" onclick="openPlayerSearch()" aria-label="Find players"><span class="bicon">🔍</span><span class="blbl">Search</span></button>
   <button class="bbtn rx rx-notifs" onclick="openNotifs()" aria-label="Notifications"><span class="bicon-wrap"><span class="bicon">❤️</span><span id="notifDot2" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Alerts</span></button>
-  <button class="bbtn rx rx-lb" onclick="openLeaderboard()" aria-label="Leaderboard"><span class="bicon">🏆</span><span class="blbl">Leaders</span></button>
   <button class="bbtn" id="navChat" onclick="openChat()"><span class="bicon-wrap"><span class="bicon">💬</span><span id="chatTabDot" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Chat</span></button>
   <button class="bbtn" id="navHome" onclick="openSessions()"><span class="bicon">📅</span><span class="blbl">Events</span></button>
   <button class="bbtn" id="tabGames" onclick="closeAllOverlaysAndShow('games')"><span class="bicon-wrap"><span class="bicon">🎮</span><span id="gamesBadge" style="display:none;position:absolute;top:-4px;right:-14px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Game</span></button>
@@ -2003,7 +2000,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
     <button class="settings-item" id="adminSyncBtn" style="display:none;" onclick="closeSettings();syncHistoryToGlobal();">🔄 Publish History to Leaderboard (Admin)</button>
     <button class="settings-item" id="adminDashBtn" style="display:none;" onclick="closeSettings();openAdminDash();">📊 Admin Dashboard</button>
     <div class="settings-divider"></div>
-    <button class="settings-item" id="duoLayoutBtn" style="display:none;" onclick="duoLayoutNext()">📱 Side menu layout: current</button>
+    <button class="settings-item" id="duoLayoutBtn" style="display:none;" onclick="duoLayoutNext()">📱 Side menu: right side</button>
     <button class="settings-item" id="duoColBtn" style="display:none;" onclick="duoColToggle()">📱 Side column: off</button>
     <button class="settings-item" id="userInfo" style="color:var(--muted);font-size:13px;cursor:default;"></button>
     <div id="buildTag" style="padding:6px 16px;color:var(--muted);opacity:0.55;font-size:10px;font-weight:600;letter-spacing:1px;"></div>
@@ -2683,8 +2680,7 @@ function updateNav() {
   if (asb) asb.style.display = (typeof isAdmin==='function' && isAdmin()) ? '' : 'none';
   const adb = document.getElementById('adminDashBtn');
   if (adb) adb.style.display = (typeof isAdmin==='function' && isAdmin()) ? '' : 'none';
-  const dlb = document.getElementById('duoLayoutBtn');   // side-menu layout preview: admin only while the options are being judged
-  if (dlb) { dlb.style.display = (typeof isAdmin==='function' && isAdmin()) ? '' : 'none'; try { window.duoLayoutApply(); } catch (e) {} }
+  try { window.duoLayoutApply(); } catch (e) {}   // the Duo side-menu switch shows itself on a Duo
   // Bottom bar always visible; Games/Stats dim + disable when no tournament
   document.getElementById('tabGames').style.opacity = has?'1':'0.35';
   document.getElementById('tabStats').style.opacity = has?'1':'0.35';
@@ -11596,7 +11592,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-09.1';
+window.BUILD_TAG = 'v2026-12-09.2';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
