@@ -394,6 +394,44 @@
   html.rail #installBar { right:calc(var(--rail) + 12px) !important; bottom:12px !important; }
   @media (max-width: 599px) { html.rail #topBar { padding-left:8px; padding-right:6px; } html.rail #topBar .tab { padding:6px 7px; } }
 
+  /* ── SIDE MENU LAYOUT OPTIONS (preview, picked from ☰): what goes in the top bar vs. the right-hand rail ──
+     A = lighter top bar: Search and AI move to the rail.   B = no top bar: everything in the rail.
+     C = no top bar, clean rail: New, the five tabs, Alerts, AI, Menu; Search and Leaderboard live in ☰.
+     All three: rail 8px narrower so the icons sit closer to the edge iOS lets a web app paint. */
+  .rx, .dlc-only { display:none !important; }
+  html.rail.dl-a, html.rail.dl-b, html.rail.dl-c { --rail:calc(52px + var(--sar)); }
+  html.rail.dl-a #bottomBar, html.rail.dl-b #bottomBar, html.rail.dl-c #bottomBar { justify-content:flex-start; gap:0; padding-top:calc(6px + env(safe-area-inset-top)) !important; padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important; }
+  html.rail.dl-a .bbtn .blbl, html.rail.dl-b .bbtn .blbl, html.rail.dl-c .bbtn .blbl { font-size:7px; letter-spacing:0; }
+  html.rail.dl-a .bbtn::after, html.rail.dl-b .bbtn::after, html.rail.dl-c .bbtn::after { display:none; }
+  html.rail .rx-plus { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; font-size:20px !important; font-family:system-ui,sans-serif; font-weight:700; box-shadow:0 3px 12px rgba(255,45,120,0.4); }
+  /* A */
+  html.rail.dl-a #tabAi, html.rail.dl-a #tabSearch { display:none !important; }
+  html.rail.dl-a .rx-search, html.rail.dl-a .rx-ai { display:flex !important; }
+  html.rail.dl-a .bbtn { padding:10px 0; }
+  html.rail.dl-a #navChat { margin-top:auto; } html.rail.dl-a #navProfileBtn { margin-bottom:auto; }
+  /* B and C: no top bar */
+  html.rail.dl-b #topBar, html.rail.dl-c #topBar { display:none !important; }
+  html.rail.dl-b body, html.rail.dl-c body { padding-top:calc(8px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-b [style*="padding:60px 16px"], html.rail.dl-b #pageProfile, html.rail.dl-c [style*="padding:60px 16px"], html.rail.dl-c #pageProfile { padding-top:calc(14px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-b #chatThread, html.rail.dl-c #chatThread { padding-top:calc(8px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-b #pageGames, html.rail.dl-b #pageStandings, html.rail.dl-c #pageGames, html.rail.dl-c #pageStandings { padding-top:calc(12px + env(safe-area-inset-top)) !important; }
+  html.split.rail.dl-b #pageGames, html.split.rail.dl-b #pageStandings, html.split.rail.dl-c #pageGames, html.split.rail.dl-c #pageStandings { top:env(safe-area-inset-top) !important; }
+  html.rail.dl-b #pageHistory, html.rail.dl-c #pageHistory, html.rail.dl-b #adminDash, html.rail.dl-c #adminDash { padding-top:calc(14px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-b [style*="padding:68px"], html.rail.dl-c [style*="padding:68px"], html.rail.dl-b [style*="padding:64px"], html.rail.dl-c [style*="padding:64px"], html.rail.dl-b [style*="padding:56px"], html.rail.dl-c [style*="padding:56px"], html.rail.dl-b [style*="padding:70px"], html.rail.dl-c [style*="padding:70px"] { padding-top:calc(14px + env(safe-area-inset-top)) !important; }
+  html.rail.dl-b #setupOverlay, html.rail.dl-c #setupOverlay { padding-top:calc(14px + env(safe-area-inset-top)); }
+  html.rail.dl-b .rx { display:flex !important; }
+  html.rail.dl-b .bbtn { padding:6px 0; }
+  html.rail.dl-b .bbtn .bicon, html.rail.dl-b #bottomBar.bar-small .bicon { font-size:20px; }
+  html.rail.dl-b .rx-plus { width:26px; height:26px; font-size:17px !important; }
+  html.rail.dl-b .rx-lb { border-bottom:1px solid var(--border); padding-bottom:9px; margin-bottom:3px; }
+  html.rail.dl-b .rx-ai { margin-top:auto; border-top:1px solid var(--border); padding-top:9px; }
+  html.rail.dl-c .rx-new, html.rail.dl-c .rx-notifs, html.rail.dl-c .rx-ai, html.rail.dl-c .rx-menu { display:flex !important; }
+  html.rail.dl-c .dlc-only { display:block !important; }
+  html.rail.dl-c .bbtn { padding:10px 0; }
+  html.rail.dl-c .rx-new { order:-2; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:auto; }
+  html.rail.dl-c .rx-notifs { order:5; margin-top:auto; border-top:1px solid var(--border); padding-top:12px; }
+  html.rail.dl-c .rx-ai { order:6; } html.rail.dl-c .rx-menu { order:7; }
+
   /* ── SYSTEM COLUMN: on the Duo, iOS keeps a column on the right for the clock. When the app is allowed to draw
      there, the icons sit at the bottom of that column (like Photos) and the page keeps its full width. ── */
   html.syscol { --rail:var(--sar); }
@@ -684,6 +722,17 @@
 })();
 </script>
 <script>try{if(navigator.standalone||matchMedia("(display-mode: standalone)").matches)document.documentElement.classList.add("pwa");}catch(e){}</script>
+<script>
+// Side menu layout preview: '' = current, a / b / c = the options. Chosen per device, from ☰ or with ?duo=a.
+(function(){var de=document.documentElement,K='pbt_duoLayout',N={'':'current',a:'A · lighter top bar',b:'B · everything on the right',c:'C · clean rail'};
+  function get(){try{var v=localStorage.getItem(K)||'';return N[v]?v:'';}catch(e){return '';}}
+  function apply(){var v=get();['a','b','c'].forEach(function(x){de.classList.toggle('dl-'+x,v===x);});
+    var b=document.getElementById('duoLayoutBtn');if(b)b.textContent='📱 Side menu layout: '+N[v]+' (tap to switch)';}
+  try{var m=/[?&]duo=([abc0])/.exec(location.search);if(m)localStorage.setItem(K,m[1]==='0'?'':m[1]);}catch(e){}
+  window.duoLayoutNext=function(){var o=['','a','b','c'],v=o[(o.indexOf(get())+1)%o.length];try{localStorage.setItem(K,v);}catch(e){}apply();};
+  window.duoLayoutApply=apply;apply();document.addEventListener('DOMContentLoaded',apply);
+})();
+</script>
 <script>
 // ── Duo system column (experimental, opt-in from the ☰ menu) ──
 // Closed, iOS 27.2 lays a home-screen web app out 382pt wide and keeps the 84pt clock column to itself (27.1 exposed it
@@ -1886,11 +1935,17 @@ document.addEventListener('touchend',   _unlockAudio, true);
 </nav>
 
 <div id="bottomBar">
+  <button class="bbtn rx rx-menu" onclick="openSettings()" aria-label="Menu"><span class="bicon" style="font-family:system-ui,sans-serif;color:var(--white);">☰</span><span class="blbl">Menu</span></button>
+  <button class="bbtn rx rx-new" onclick="openCreateChooser()" aria-label="New game"><span class="bicon rx-plus">＋</span><span class="blbl">New</span></button>
+  <button class="bbtn rx rx-search" onclick="openPlayerSearch()" aria-label="Find players"><span class="bicon">🔍</span><span class="blbl">Search</span></button>
+  <button class="bbtn rx rx-notifs" onclick="openNotifs()" aria-label="Notifications"><span class="bicon-wrap"><span class="bicon">❤️</span><span id="notifDot2" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Alerts</span></button>
+  <button class="bbtn rx rx-lb" onclick="openLeaderboard()" aria-label="Leaderboard"><span class="bicon">🏆</span><span class="blbl">Leaders</span></button>
   <button class="bbtn" id="navChat" onclick="openChat()"><span class="bicon-wrap"><span class="bicon">💬</span><span id="chatTabDot" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Chat</span></button>
   <button class="bbtn" id="navHome" onclick="openSessions()"><span class="bicon">📅</span><span class="blbl">Events</span></button>
   <button class="bbtn" id="tabGames" onclick="closeAllOverlaysAndShow('games')"><span class="bicon-wrap"><span class="bicon">🎮</span><span id="gamesBadge" style="display:none;position:absolute;top:-4px;right:-14px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Game</span></button>
   <button class="bbtn" id="tabStats" onclick="closeAllOverlaysAndShow('standings')"><span class="bicon">📊</span><span class="blbl">Stats</span></button>
   <button class="bbtn" id="navProfileBtn" onclick="closeSettings();openProfile();"><span class="bicon">👤</span><span class="blbl">Profile</span></button>
+  <button class="bbtn rx rx-ai" onclick="openChat('ai')" aria-label="AI assistant"><span class="bicon">✨</span><span class="blbl">AI</span></button>
 </div>
 
 <span id="tabSummary" style="display:none;"></span>
@@ -1924,6 +1979,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
     <button class="settings-item" onclick="closeSettings();openPlayerSearch();">🔍 Find Players</button>
     <button class="settings-item" onclick="closeSettings();openChat();">💬 Chat <span id="menuChatBadge"></span></button>
     <button class="settings-item" onclick="closeSettings();openGuide();">✨ App Guide</button>
+    <button class="settings-item dlc-only" onclick="closeSettings();openLeaderboard();">🏆 Leaderboard</button>
     <button class="settings-item" onclick="closeSettings();openSessions();">📅 Games to Join</button>
     <button class="settings-item" onclick="closeSettings();openSetup(true);">🏓 New Game / Tournament</button>
     <button class="settings-item" onclick="closeSettings();openCourts();">🏟 Find Courts</button>
@@ -1947,6 +2003,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
     <button class="settings-item" id="adminSyncBtn" style="display:none;" onclick="closeSettings();syncHistoryToGlobal();">🔄 Publish History to Leaderboard (Admin)</button>
     <button class="settings-item" id="adminDashBtn" style="display:none;" onclick="closeSettings();openAdminDash();">📊 Admin Dashboard</button>
     <div class="settings-divider"></div>
+    <button class="settings-item" id="duoLayoutBtn" style="display:none;" onclick="duoLayoutNext()">📱 Side menu layout: current</button>
     <button class="settings-item" id="duoColBtn" style="display:none;" onclick="duoColToggle()">📱 Side column: off</button>
     <button class="settings-item" id="userInfo" style="color:var(--muted);font-size:13px;cursor:default;"></button>
     <div id="buildTag" style="padding:6px 16px;color:var(--muted);opacity:0.55;font-size:10px;font-weight:600;letter-spacing:1px;"></div>
@@ -2626,6 +2683,8 @@ function updateNav() {
   if (asb) asb.style.display = (typeof isAdmin==='function' && isAdmin()) ? '' : 'none';
   const adb = document.getElementById('adminDashBtn');
   if (adb) adb.style.display = (typeof isAdmin==='function' && isAdmin()) ? '' : 'none';
+  const dlb = document.getElementById('duoLayoutBtn');   // side-menu layout preview: admin only while the options are being judged
+  if (dlb) { dlb.style.display = (typeof isAdmin==='function' && isAdmin()) ? '' : 'none'; try { window.duoLayoutApply(); } catch (e) {} }
   // Bottom bar always visible; Games/Stats dim + disable when no tournament
   document.getElementById('tabGames').style.opacity = has?'1':'0.35';
   document.getElementById('tabStats').style.opacity = has?'1':'0.35';
@@ -5528,7 +5587,7 @@ window.chatUnread = function() {
 window.refreshChatBadge = function() {
   const u = window.chatUnread();
   const dot = document.getElementById('navChatDot'); if (dot) dot.style.display = 'none';   // ❤️ carries the count now
-  const nd = document.getElementById('notifDot'); if (nd) { nd.style.display = u.total ? 'block' : 'none'; nd.textContent = u.total > 99 ? '99+' : String(u.total); }
+  ['notifDot', 'notifDot2'].forEach(id => { const nd = document.getElementById(id); if (nd) { nd.style.display = u.total ? 'block' : 'none'; nd.textContent = u.total > 99 ? '99+' : String(u.total); } });
   const cd = document.getElementById('chatTabDot'); if (cd) { const n = u.dm + u.grp; cd.style.display = n ? 'inline-block' : 'none'; cd.textContent = n > 99 ? '99+' : String(n); }
   const mb = document.getElementById('menuChatBadge'); if (mb) mb.innerHTML = u.total ? '<span class="cdot">' + u.total + '</span>' : '';
   const db2 = document.getElementById('chatDmBadge'); if (db2) db2.innerHTML = u.dm ? '<span class="cdot">' + u.dm + '</span>' : '';
@@ -11537,7 +11596,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-07.3';
+window.BUILD_TAG = 'v2026-12-09.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
