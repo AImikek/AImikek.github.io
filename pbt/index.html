@@ -399,6 +399,17 @@
      sit as close to the edge as iOS lets a web app paint. dl-c is switched on by the layout script (Duo, rail showing,
      tall enough for nine icons); dl-left puts the same rail on the left edge. ── */
   .rx { display:none !important; }
+  /* Group text: tap a recipient to leave them out */
+  .gtrow { display:flex; align-items:center; gap:10px; min-height:44px; box-sizing:border-box; padding:8px 10px; border-radius:10px; background:var(--surface2); border:1px solid rgba(0,240,255,0.28); margin-bottom:5px; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
+  .gtrow:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
+  .gtrow .gtbox { flex:0 0 22px; width:22px; height:22px; border-radius:7px; display:flex; align-items:center; justify-content:center; background:var(--cyan); border:1.5px solid var(--cyan); color:#04060F; font-size:14px; font-weight:900; line-height:1; }
+  .gtrow .gtname { flex:1 1 auto; min-width:0; font-weight:700; color:var(--white); font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .gtrow .gtwl { flex:0 0 auto; font-size:9.5px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--yellow); border:1px solid rgba(255,224,0,0.45); border-radius:99px; padding:2px 7px; }
+  .gtrow .gtph { flex:0 0 auto; font-size:12px; color:var(--muted); font-weight:600; }
+  .gtrow.off { border-color:var(--border); background:transparent; }
+  .gtrow.off .gtbox { background:transparent; border-color:var(--muted); color:transparent; }
+  .gtrow.off .gtname { color:var(--muted); text-decoration:line-through; }
+  .gtrow.off .gtwl, .gtrow.off .gtph { opacity:0.55; }
   html.rail .rx-plus { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; font-size:20px !important; font-family:system-ui,sans-serif; font-weight:700; box-shadow:0 3px 12px rgba(255,45,120,0.4); }
   html.rail.dl-c { --railw:52px; --rail:calc(var(--railw) + var(--sar)); }
   html.rail.dl-c #bottomBar { justify-content:flex-start; gap:0; padding-top:calc(6px + env(safe-area-inset-top)) !important; padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important; }
@@ -5896,18 +5907,52 @@ window.openAttachGame = async function() {
   window._attachPool = up;
 };
 function sessWhen(s) { try { const d = new Date(s.date + 'T12:00'); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + (s.startTime ? ' · ' + fmtSessTime(s.startTime) : ''); } catch (e) { return s.date || ''; } }
-// Organizer: open Messages with everyone on the roster (and waitlist) already addressed, message pre-filled
+// Organizer: open Messages with the roster (and waitlist) already addressed, message pre-filled.
+// Everyone starts selected. Tap a row to leave someone out (waitlisted people are tagged so they are easy to spot).
+window._gtPicked = function() { const g = window._gt; return g && g.got ? g.got.filter(p => !p.off) : []; };
+window._gtSmsHref = function(nums, body) {
+  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  // Apple's documented multi-recipient form. Newer iOS builds sometimes keep only the first address anyway, so the
+  // Open button ALSO copies the picked numbers: if To shows one person, long-press To → Paste and Messages splits them.
+  return ios ? 'sms:/open?addresses=' + nums.join(',') + '&body=' + encodeURIComponent(body) : 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(body);
+};
+window._gtRowsHtml = function() {
+  const g = window._gt || { got: [] };
+  return g.got.map((p, i) => '<div id="gtr' + i + '" class="gtrow' + (p.off ? ' off' : '') + '" role="checkbox" tabindex="0" aria-checked="' + (p.off ? 'false' : 'true') + '" onclick="gtToggle(' + i + ')" onkeydown="if(event.key===\' \'||event.key===\'Enter\'){event.preventDefault();gtToggle(' + i + ');}">'
+    + '<span class="gtbox" aria-hidden="true">✓</span>'
+    + '<span class="gtname">' + escInfo(p.name) + '</span>'
+    + (p.wl ? '<span class="gtwl">Waitlist</span>' : '')
+    + '<span class="gtph">' + escInfo(p.ph) + '</span></div>').join('');
+};
+window._gtPaint = function() {
+  const g = window._gt; if (!g || !g.got) return;
+  const n = window._gtPicked().length, all = g.got.length;
+  g.got.forEach((p, i) => { const el = document.getElementById('gtr' + i); if (!el) return; el.classList.toggle('off', !!p.off); el.setAttribute('aria-checked', p.off ? 'false' : 'true'); });
+  const sub = document.getElementById('gmSub');
+  if (sub) sub.textContent = !all ? 'No numbers on file yet' : n === all ? all + ' recipient' + (all === 1 ? '' : 's') + ' · tap a name to leave someone out' : n + ' of ' + all + ' selected · tap a name to add them back';
+  const b = document.getElementById('gtOpenBtn');
+  if (b) { b.textContent = n ? 'Open Messages · ' + n + (n === 1 ? ' person' : ' people') : 'Pick at least one person'; b.disabled = !n; b.style.opacity = n ? '1' : '0.45'; b.style.cursor = n ? 'pointer' : 'default'; }
+};
+window.gtToggle = function(i) { const g = window._gt; if (!g || !g.got || !g.got[i]) return; g.got[i].off = !g.got[i].off; window._gtPaint(); };
+window.gtCopyNums = async function() {
+  const nums = window._gtPicked().map(p => p.ph);
+  if (!nums.length) { copiedToast('Pick at least one person'); return; }
+  const ok = await copyTextRobust(nums.join(', '));
+  copiedToast(ok === false ? 'Copy failed' : '✓ ' + nums.length + ' number' + (nums.length === 1 ? '' : 's') + ' copied');
+};
 window.openGroupTextApp = async function() {
-  try { await copyTextRobust(window._gtNums || ''); } catch (e) {}
+  const g = window._gt, nums = window._gtPicked().map(p => p.ph); if (!g || !nums.length) return;
+  try { await copyTextRobust(nums.join(', ')); } catch (e) {}
   document.getElementById('groupMembersSheet').classList.add('hidden');
-  (window._go || (u => { window.location.href = u; }))(window._gtHref);
+  (window._go || (u => { window.location.href = u; }))(window._gtSmsHref(nums, g.body || ''));
 };
 window.groupTextSession = async function(sid) {
   const s = (await get(ref(db, 'sessions/' + sid))).val(); if (!s) return;
   const dir = await loadChatDir(); const me = currentUser && currentUser.uid;
-  const people = [].concat(s.roster ? (Array.isArray(s.roster) ? s.roster : Object.values(s.roster)) : [], s.waitlist ? (Array.isArray(s.waitlist) ? s.waitlist : Object.values(s.waitlist)) : []);
+  const _l = x => x ? (Array.isArray(x) ? x : Object.values(x)) : [];
+  const people = _l(s.roster).map(r => ({ r, wl: false })).concat(_l(s.waitlist).map(r => ({ r, wl: true })));
   const got = [], missing = [], seen = new Set();
-  for (const r of people) {
+  for (const { r, wl } of people) {
     if (!r || r.uid === me) continue;
     let uid = r.uid; if (!uid || !dir[uid]) uid = await window.chatUidForName(r.name);   // added by name only → match the account
     if (uid === me) continue;
@@ -5915,24 +5960,19 @@ window.groupTextSession = async function(sid) {
     if (!raw && uid) { try { const pv = (await get(ref(db, 'users/' + uid + '/profile'))).val() || {}; raw = pv.phone || ''; } catch (e) {} }
     let ph = raw ? String(raw).replace(/[^\d+]/g, '') : '';
     if (ph && !ph.startsWith('+')) ph = (ph.length === 10 ? '+1' : '+') + ph;
-    if (ph && !seen.has(ph)) { seen.add(ph); got.push({ name: r.name || (d && d.name) || '?', ph }); } else if (!ph) missing.push(r.name || '?');
+    if (ph && !seen.has(ph)) { seen.add(ph); got.push({ name: r.name || (d && d.name) || '?', ph, wl }); } else if (!ph) missing.push(r.name || '?');
   }
   const body = (s.title || 'Pickleball') + ' · ' + sessWhen(s) + (s.location ? ' @ ' + s.location : '') + ' — see you there! ' + location.origin + location.pathname + '?s=' + sid;
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  // Apple's documented multi-recipient form. Newer iOS builds sometimes keep only the first address anyway, so the
-  // Open button ALSO copies all numbers: if To shows one person, long-press To → Paste and Messages splits them.
-  const href = ios ? 'sms:/open?addresses=' + got.map(g => g.ph).join(',') + '&body=' + encodeURIComponent(body)
-                   : 'sms:' + got.map(g => g.ph).join(',') + '?body=' + encodeURIComponent(body);
-  window._gtHref = href; window._gtNums = got.map(g => g.ph).join(', ');
+  window._gt = { got, body, kind: 'sess' };
   const sh = document.getElementById('groupMembersSheet'); sh.classList.remove('hidden');
   document.getElementById('gmTitle').textContent = '📱 Group text';
-  document.getElementById('gmSub').textContent = got.length + ' recipient' + (got.length === 1 ? '' : 's') + ' · opens Messages as one group thread';
-  document.getElementById('gmList').innerHTML = got.map(g => '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);margin-bottom:5px;"><span style="font-weight:700;color:var(--white);font-size:13.5px;">' + escInfo(g.name) + '</span><span style="font-size:12px;color:var(--muted);font-weight:600;">' + escInfo(g.ph) + '</span></div>').join('')
+  document.getElementById('gmList').innerHTML = window._gtRowsHtml()
     + (missing.length ? '<div style="margin:8px 0;font-size:12px;color:var(--yellow);font-weight:700;">No number on file: ' + missing.map(escInfo).join(', ') + ' — ask them to add their phone on their profile.</div>' : '')
     + '<div style="margin:10px 0 4px;padding:10px 12px;background:rgba(4,6,15,0.4);border:1px dashed var(--border);border-radius:10px;font-size:12.5px;color:var(--white);font-weight:600;white-space:pre-wrap;">' + escInfo(body) + '</div>'
-    + (got.length ? '<button onclick="openGroupTextApp()" style="display:block;width:100%;margin-top:8px;padding:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Open Messages · ' + got.length + ' people</button>'
-      + '<div style="margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;">Heads up: iPhone sometimes opens Messages with only the first person in <b>To</b>. All ' + got.length + ' numbers are copied when you tap Open, so if that happens, long-press the <b>To</b> field → <b>Paste</b> and they all drop in.</div>' : '')
-    + '<button onclick="copyTextRobust(' + "'" + got.map(g => g.ph).join(', ').replace(/'/g, '') + "'" + ').then(ok=>copiedToast(ok?\'✓ Numbers copied\':\'Copy failed\'))" style="display:block;width:100%;margin-top:8px;padding:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Copy numbers instead</button>';
+    + (got.length ? '<button id="gtOpenBtn" onclick="openGroupTextApp()" style="display:block;width:100%;margin-top:8px;padding:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Open Messages</button>'
+      + '<div style="margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;">Heads up: iPhone sometimes opens Messages with only the first person in <b>To</b>. The numbers you picked are copied when you tap Open, so if that happens, long-press the <b>To</b> field → <b>Paste</b> and they all drop in.</div>'
+      + '<button onclick="gtCopyNums()" style="display:block;width:100%;margin-top:8px;padding:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Copy numbers instead</button>' : '');
+  window._gtPaint();
 };
 // Group text the players of a FINISHED (or in-progress) tournament, with the results link and an editable message
 window._gtNorm = function(raw) { let ph = raw ? String(raw).replace(/[^\d+]/g, '') : ''; if (ph && !ph.startsWith('+')) ph = (ph.length === 10 ? '+1' : '+') + ph; return ph; };
@@ -5992,24 +6032,22 @@ window.groupTextTournament = async function(src) {
       + 'I\'d love your feedback, especially what would make you actually use it. I\'m also open to bringing a few people on as part of a founding team. I\'ll do all the coding, and you\'d help spread it through the pickleball community, with compensation. If that sounds interesting, let me know!\n\n'
       + 'And please invite me to your games, I\'ll be inviting you to mine.'
   };
-  window._gt = { got, tpls };
-  document.getElementById('gmSub').textContent = got.length + ' recipient' + (got.length === 1 ? '' : 's') + ' · opens Messages as one group thread';
+  window._gt = { got, tpls, kind: 'tourney' };
   const chip = (k, l) => '<button onclick="gtPickTpl(\'' + k + '\')" style="flex:1;padding:9px 6px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:10px;font-family:\'Russo One\',sans-serif;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">' + l + '</button>';
-  document.getElementById('gmList').innerHTML = got.map(g => '<div style="display:flex;justify-content:space-between;padding:8px 10px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);margin-bottom:5px;"><span style="font-weight:700;color:var(--white);font-size:13.5px;">' + escInfo(g.name) + '</span><span style="font-size:12px;color:var(--muted);font-weight:600;">' + escInfo(g.ph) + '</span></div>').join('')
+  document.getElementById('gmList').innerHTML = window._gtRowsHtml()
     + (missing.length ? '<div style="margin:8px 0;font-size:12px;color:var(--yellow);font-weight:700;">No number on file: ' + missing.map(escInfo).join(', ') + '</div>' : '')
     + '<div style="display:flex;gap:8px;margin:12px 0 8px;">' + chip('scores', 'Just the scores') + chip('app', 'Scores + about the app') + '</div>'
     + '<textarea id="gtMsg" rows="9" style="width:100%;box-sizing:border-box;padding:10px 12px;background:rgba(4,6,15,0.4);border:1px solid var(--border);border-radius:10px;font-size:13px;color:var(--white);font-weight:600;font-family:inherit;line-height:1.45;resize:vertical;">' + escInfo(tpls.scores) + '</textarea>'
-    + (got.length ? '<button onclick="gtOpenTourney()" style="display:block;width:100%;margin-top:8px;padding:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Open Messages · ' + got.length + ' people</button>'
-      + '<div style="margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;">Edit the message above first if you like. If iPhone shows only the first person in <b>To</b>, long-press <b>To</b> → <b>Paste</b>: all ' + got.length + ' numbers are copied when you tap Open.</div>' : '<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:600;">No phone numbers on file for this group yet.</div>')
+    + (got.length ? '<button id="gtOpenBtn" onclick="gtOpenTourney()" style="display:block;width:100%;margin-top:8px;padding:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Open Messages</button>'
+      + '<div style="margin-top:8px;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;">Edit the message above first if you like. If iPhone shows only the first person in <b>To</b>, long-press <b>To</b> → <b>Paste</b>: the numbers you picked are copied when you tap Open.</div>' : '<div style="margin-top:8px;font-size:12px;color:var(--muted);font-weight:600;">No phone numbers on file for this group yet.</div>')
     + '<button onclick="copyTextRobust(document.getElementById(\'gtMsg\').value).then(ok=>copiedToast(ok?\'✓ Message copied\':\'Copy failed\'))" style="display:block;width:100%;margin-top:8px;padding:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Copy message only</button>';
+  window._gtPaint();
 };
-window.gtPickTpl = function(k) { const t = window._gt && window._gt.tpls[k]; const el = document.getElementById('gtMsg'); if (t && el) el.value = t; };
+window.gtPickTpl = function(k) { const t = window._gt && window._gt.tpls && window._gt.tpls[k]; const el = document.getElementById('gtMsg'); if (t && el) el.value = t; };
 window.gtOpenTourney = async function() {
-  const g = window._gt; if (!g || !g.got.length) return;
+  const g = window._gt, nums = window._gtPicked().map(x => x.ph); if (!g || !nums.length) return;
   const body = (document.getElementById('gtMsg') || {}).value || '';
-  const nums = g.got.map(x => x.ph);
-  const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const href = ios ? 'sms:/open?addresses=' + nums.join(',') + '&body=' + encodeURIComponent(body) : 'sms:' + nums.join(',') + '?body=' + encodeURIComponent(body);
+  const href = window._gtSmsHref(nums, body);
   try { await copyTextRobust(nums.join(', ')); } catch (e) {}
   document.getElementById('groupMembersSheet').classList.add('hidden');
   (window._go || (u => { window.location.href = u; }))(href);
@@ -7519,7 +7557,7 @@ function renderSessionDetail(sid, s) {
     +'<button onclick="inviteFriends(\'' + sid + '\')" style="flex:1;padding:12px 6px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">🎟 Invite Friends</button>'
     +'<button onclick="postSessionToChat(\'' + sid + '\')" style="flex:1;padding:12px 6px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">💬 Post to Chat</button>'
     +'</div>'
-    +(isOwner ? '<button onclick="groupTextSession(\'' + sid + '\')" style="display:block;width:100%;padding:12px;background:transparent;border:1px solid rgba(0,245,196,0.35);color:var(--aqua);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-bottom:8px;">📱 Group Text Everyone Signed Up</button>' : '')
+    +(isOwner ? '<button onclick="groupTextSession(\'' + sid + '\')" style="display:block;width:100%;padding:12px;background:transparent;border:1px solid rgba(0,245,196,0.35);color:var(--aqua);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-bottom:8px;">📱 Group Text the Players</button>' : '')
     +'<button onclick="copySessionRoster(\'' + sid + '\')" style="display:block;width:100%;padding:13px;background:transparent;border:1px solid var(--border);color:var(--white);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;margin-bottom:8px;">📋 Copy Roster for Group Chat</button>'
     +'<div style="display:flex;gap:8px;margin-bottom:8px;">'
       +'<a href="cal.html#'+encodeURIComponent(calGoogleUrl(sid, s))+'" target="_blank" rel="noopener" style="flex:1;display:block;text-align:center;padding:12px 6px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;text-decoration:none;">📅 Google Calendar</a>'
@@ -11592,7 +11630,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-09.4';
+window.BUILD_TAG = 'v2026-12-09.5';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
