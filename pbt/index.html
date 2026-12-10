@@ -395,10 +395,10 @@
   @media (max-width: 599px) { html.rail #topBar { padding-left:8px; padding-right:6px; } html.rail #topBar .tab { padding:6px 7px; } }
 
   /* ── DUO SIDE MENU ("clean rail", Mike's pick Dec 2026): no top bar; the rail holds New Game, the five tabs,
-     Alerts, AI and Menu. Search and Leaderboard live in ☰. The rail is 8px narrower than the plain one so the icons
+     Leaderboard, Alerts, AI and Menu. Search lives in ☰ (Find Players). The rail is 8px narrower than the plain one so the icons
      sit as close to the edge as iOS lets a web app paint. dl-c is switched on by the layout script (Duo, rail showing,
      tall enough for nine icons); dl-left puts the same rail on the left edge. ── */
-  .rx, .dlc-only { display:none !important; }
+  .rx { display:none !important; }
   html.rail .rx-plus { display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; font-size:20px !important; font-family:system-ui,sans-serif; font-weight:700; box-shadow:0 3px 12px rgba(255,45,120,0.4); }
   html.rail.dl-c { --railw:52px; --rail:calc(var(--railw) + var(--sar)); }
   html.rail.dl-c #bottomBar { justify-content:flex-start; gap:0; padding-top:calc(6px + env(safe-area-inset-top)) !important; padding-bottom:calc(6px + env(safe-area-inset-bottom)) !important; }
@@ -412,11 +412,11 @@
   html.rail.dl-c #pageGames, html.rail.dl-c #pageStandings { padding-top:calc(12px + env(safe-area-inset-top)) !important; }
   html.split.rail.dl-c #pageGames, html.split.rail.dl-c #pageStandings { top:env(safe-area-inset-top) !important; }
   html.rail.dl-c #setupOverlay { padding-top:calc(14px + env(safe-area-inset-top)); }
-  html.rail.dl-c .rx-new, html.rail.dl-c .rx-notifs, html.rail.dl-c .rx-ai, html.rail.dl-c .rx-menu { display:flex !important; }
-  html.rail.dl-c .dlc-only { display:block !important; }
+  html.rail.dl-c .rx-new, html.rail.dl-c .rx-lb, html.rail.dl-c .rx-notifs, html.rail.dl-c .rx-ai, html.rail.dl-c .rx-menu { display:flex !important; }
   html.rail.dl-c .rx-new { order:-2; padding-bottom:12px; border-bottom:1px solid var(--border); margin-bottom:auto; }
-  html.rail.dl-c .rx-notifs { order:5; margin-top:auto; border-top:1px solid var(--border); padding-top:12px; }
-  html.rail.dl-c .rx-ai { order:6; } html.rail.dl-c .rx-menu { order:7; }
+  html.rail.dl-c .rx-lb { order:5; margin-top:auto; border-top:1px solid var(--border); padding-top:12px; }
+  html.rail.dl-c .rx-notifs { order:6; } html.rail.dl-c .rx-ai { order:7; } html.rail.dl-c .rx-menu { order:8; }
+  html.rail.dl-c .bbtn { padding:9px 0; }
   /* same rail, left edge */
   html.rail.dl-c.dl-left #bottomBar { left:0; right:auto; width:calc(var(--railw) + env(safe-area-inset-left)); border-left:none; border-right:1px solid var(--border);
     padding-left:env(safe-area-inset-left) !important; padding-right:0 !important; }
@@ -1936,6 +1936,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
 <div id="bottomBar">
   <button class="bbtn rx rx-menu" onclick="openSettings()" aria-label="Menu"><span class="bicon" style="font-family:system-ui,sans-serif;color:var(--white);">☰</span><span class="blbl">Menu</span></button>
   <button class="bbtn rx rx-new" onclick="openCreateChooser()" aria-label="New game"><span class="bicon rx-plus">＋</span><span class="blbl">New</span></button>
+  <button class="bbtn rx rx-lb" onclick="openLeaderboard()" aria-label="Leaderboard"><span class="bicon">🏆</span><span class="blbl">Leaders</span></button>
   <button class="bbtn rx rx-notifs" onclick="openNotifs()" aria-label="Notifications"><span class="bicon-wrap"><span class="bicon">❤️</span><span id="notifDot2" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Alerts</span></button>
   <button class="bbtn" id="navChat" onclick="openChat()"><span class="bicon-wrap"><span class="bicon">💬</span><span id="chatTabDot" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Chat</span></button>
   <button class="bbtn" id="navHome" onclick="openSessions()"><span class="bicon">📅</span><span class="blbl">Events</span></button>
@@ -1976,7 +1977,6 @@ document.addEventListener('touchend',   _unlockAudio, true);
     <button class="settings-item" onclick="closeSettings();openPlayerSearch();">🔍 Find Players</button>
     <button class="settings-item" onclick="closeSettings();openChat();">💬 Chat <span id="menuChatBadge"></span></button>
     <button class="settings-item" onclick="closeSettings();openGuide();">✨ App Guide</button>
-    <button class="settings-item dlc-only" onclick="closeSettings();openLeaderboard();">🏆 Leaderboard</button>
     <button class="settings-item" onclick="closeSettings();openSessions();">📅 Games to Join</button>
     <button class="settings-item" onclick="closeSettings();openSetup(true);">🏓 New Game / Tournament</button>
     <button class="settings-item" onclick="closeSettings();openCourts();">🏟 Find Courts</button>
@@ -11592,7 +11592,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-09.3';
+window.BUILD_TAG = 'v2026-12-09.4';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
