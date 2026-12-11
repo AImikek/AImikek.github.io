@@ -493,6 +493,8 @@ body:has(.multibar:not([hidden])) .toast{bottom:calc(76px + env(safe-area-inset-
 .mcard textarea:focus,.mcard input:focus{border-color:var(--accent)}
 .mcard textarea{min-height:110px;resize:vertical}
 .mrow{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.sharelink{display:flex;gap:8px}.sharelink input{flex:1;font-family:var(--mono);font-size:13px}.sharelink .gbtn{width:auto;padding:10px 14px;font-size:14px}
+.sharegrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sharegrid .gbtn{width:100%;text-align:center;text-decoration:none;font-size:14px;padding:11px 10px}
 .mrow .gbtn{width:auto;padding:10px 16px;font-size:14px}
 .seg{display:flex;gap:2px;background:var(--line);padding:3px;border-radius:9px}
 .seg button{flex:1;padding:6px 8px;border-radius:7px;font-weight:700;font-size:13px;color:var(--muted)}
@@ -573,6 +575,18 @@ try{ const t=localStorage.getItem('theme')||'dark'; if(t!=='system') document.do
   <div class="helpbody" id="helpBody"></div>
 </div></div>
 <div class="modal" id="installModal" hidden><div class="mcard" id="installCard"></div></div>
+<div class="modal" id="shareModal" hidden><div class="mcard share">
+  <h2>Share Tasks</h2>
+  <p>Know someone drowning in to-dos? Send them the link. It's free, works on phone and desktop, and the AI assistant does the busywork.</p>
+  <div class="sharelink"><input id="shareUrl" readonly value="https://mikek.ai/tasks"><button class="gbtn alt" id="shareCopy">Copy</button></div>
+  <div class="sharegrid">
+    <a class="gbtn alt" id="shareSms" href="#">💬 Text</a>
+    <a class="gbtn alt" id="shareMail" href="#">✉️ Email</a>
+    <a class="gbtn alt" id="shareWa" href="#" target="_blank" rel="noopener">🟢 WhatsApp</a>
+    <button class="gbtn alt" id="shareMore">⋯ More</button>
+  </div>
+  <div class="mrow"><button class="gbtn alt" id="shareClose">Done</button></div>
+</div></div>
 <div class="modal" id="fbModal" hidden><div class="mcard">
   <h2>Feedback</h2>
   <p>Bugs, ideas, feature requests. Goes straight to Mike.</p>
@@ -1373,6 +1387,7 @@ ava.addEventListener('click',()=>{
   const th=el('div','themerow'); th.appendChild(el('span',null,'Appearance'));
   const seg=el('div','seg'); [['dark','Dark'],['light','Light'],['system','Auto']].forEach(([k,l])=>{ const b=el('button',null,l); b.setAttribute('aria-selected',String(getTheme()===k)); b.addEventListener('click',e=>{ e.stopPropagation(); setTheme(k); seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); }); seg.appendChild(b); });
   th.appendChild(seg); menu.appendChild(th);
+  const sh=el('button',null,'🔗 Share Tasks with a friend'); sh.addEventListener('click',()=>{ closeMenu(); shareApp(); }); menu.appendChild(sh);
   const help=el('button',null,'❓ How to use Tasks'); help.addEventListener('click',()=>{ closeMenu(); openHelp(); }); menu.appendChild(help);
   const inst=el('button',null,'📲 Add to home screen / bookmark'); inst.addEventListener('click',()=>{ closeMenu(); showInstall(); }); menu.appendChild(inst);
   const fb=el('button',null,'💬 Send feedback'); fb.addEventListener('click',()=>{ closeMenu(); openFeedback(); }); menu.appendChild(fb);
@@ -1461,6 +1476,8 @@ const HELP=[
    <span class="say">delete completed tasks</span>
    <span class="say">what's left tomorrow</span>
   </p>
+  <h3>Share Tasks</h3>
+  <p>Tap your photo, then <b>Share Tasks with a friend</b>. On your phone it opens the normal share sheet (iMessage, WhatsApp, email, whatever you use); on desktop you get the link to copy or send.</p>
   <h3>Done for today, pick it up later</h3>
   <p><span class="say">done with the Mercury check, follow up Thursday</span><span class="say">finished the invoice, revisit in 2 days</span></p>
   <p>Checks today's off (so you get credit for it) and puts a fresh copy on the later day with your notes and open subtasks. Same thing from inside a task: tap <b>Done · follow up later</b> under the title.</p>
@@ -1547,6 +1564,22 @@ function maybeInstallBar(){ installbar.hidden = isStandalone() || !!LS('install_
 /* ---------- feedback ---------- */
 const fbModal=$('#fbModal'), fbText=$('#fbText'); let fbKind='idea';
 $('#fbType').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{ fbKind=b.dataset.t; $('#fbType').querySelectorAll('button').forEach(x=>x.setAttribute('aria-selected',String(x===b))); }));
+// Share the app itself (not a task). Native share sheet where it exists (phones), otherwise a small panel with copy / text / email / WhatsApp.
+const SHARE_URL='https://mikek.ai/tasks', SHARE_TITLE='Tasks', SHARE_TEXT='I use this to run my day: quick-add with natural dates, a calendar, repeating tasks, and an AI assistant you can just talk to. Free, works on phone and desktop.';
+const shareModal=$('#shareModal');
+async function shareApp(){
+  if(navigator.share && /iPhone|iPad|Android/i.test(navigator.userAgent)){ try{ await navigator.share({title:SHARE_TITLE,text:SHARE_TEXT,url:SHARE_URL}); toast('Thanks for sharing'); return; }catch(e){ if(e&&e.name==='AbortError') return; } }
+  const body=SHARE_TEXT+' '+SHARE_URL;
+  $('#shareSms').href='sms:?&body='+encodeURIComponent(body);
+  $('#shareMail').href='mailto:?subject='+encodeURIComponent('Try Tasks')+'&body='+encodeURIComponent(body);
+  $('#shareWa').href='https://wa.me/?text='+encodeURIComponent(body);
+  $('#shareMore').hidden=!navigator.share;
+  shareModal.hidden=false; }
+$('#shareCopy').addEventListener('click',async()=>{ try{ await navigator.clipboard.writeText(SHARE_URL); toast('Link copied'); }catch(e){ const i=$('#shareUrl'); i.select(); document.execCommand('copy'); toast('Link copied'); } });
+$('#shareUrl').addEventListener('focus',e=>e.target.select());
+$('#shareMore').addEventListener('click',async()=>{ try{ await navigator.share({title:SHARE_TITLE,text:SHARE_TEXT,url:SHARE_URL}); shareModal.hidden=true; }catch(e){} });
+$('#shareClose').addEventListener('click',()=>shareModal.hidden=true);
+shareModal.addEventListener('click',e=>{ if(e.target===shareModal) shareModal.hidden=true; });
 function openFeedback(){ fbModal.hidden=false; setTimeout(()=>fbText.focus(),50); }
 $('#fbBtn').addEventListener('click',openFeedback);
 
@@ -1859,7 +1892,7 @@ $('#gPass').addEventListener('keydown',e=>{ if(e.key==='Enter') emailAuth(); });
 function friendlyAuth(e){ const c=(e&&e.code)||''; if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('invalid-login')) return 'Wrong email or password.'; if(c.includes('user-not-found')) return 'No account with that email yet. Tap Create an account, or check the spelling.'; if(c.includes('email-already-in-use')) return 'That email already has an account. Sign in instead.'; if(c.includes('weak-password')) return 'Password needs at least 6 characters.'; if(c.includes('invalid-email')) return 'That email looks off.'; if(c.includes('popup-closed')||c.includes('cancelled')) return ''; if(c.includes('unauthorized-domain')) return 'This domain is not authorized for sign-in yet.'; if(c.includes('network')) return 'No connection. Try again when online.'; return 'Sign-in failed. '+(e&&e.message||''); }
 
 /* ---------- stale-build defense: version.json bypasses every cache ---------- */
-const APP_VERSION='v2026-12-05.2227';
+const APP_VERSION='v2026-12-11.1317';
 let newVersion=null;
 const bootAt=Date.now();
 async function hardReload(){ status.textContent='updating…'; $('#updateNow').textContent='Updating…';
