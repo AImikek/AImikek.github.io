@@ -231,15 +231,15 @@
     {
      "g": "women",
      "t": "doubles",
-     "label": "Ladies Team 7.9 (each player 4.3 or under), Dec 16",
-     "cap": 7.9,
-     "imax": 4.3,
+     "label": "Ladies Team 8.5 (each player 4.5 or under), Dec 16",
+     "cap": 8.5,
+     "imax": 4.5,
      "fee": 80,
      "mb": true
     }
    ],
    "notes": "DUPR required and checked at registration.",
-   "src": "Swish event page",
+   "src": "Swish event page and Dinko events calendar",
    "checked": "2026-12-11",
    "contact": "Isabel Alonso"
   },
@@ -325,9 +325,9 @@
     {
      "g": "mixed",
      "t": "doubles",
-     "label": "Mixed doubles 3.5 to 4.5",
-     "lo": 3.5,
-     "hi": 4.5,
+     "label": "Mixed doubles 3.0 to 3.5",
+     "lo": 3.0,
+     "hi": 3.5,
      "fee": 50
     },
     {
@@ -363,9 +363,122 @@
     }
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
-   "src": "Rudolph Pickleball email (Dec 7) and flyers",
+   "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
    "contact": "Eric Rudolph"
+  },
+  {
+   "id": "2026-12-19-paddle-tap-holiday-classic",
+   "name": "Paddle Tap Holiday Classic",
+   "start": "2026-12-19",
+   "end": "2026-12-20",
+   "city": "Coral Springs",
+   "area": "Broward",
+   "region": "sofl",
+   "url": "https://app.pickleballmanager.net/events/holiday-classic-pickleball-tournament-dec-19th-20th",
+   "venue": "Country Club of Coral Springs",
+   "address": "10800 W Sample Rd, Coral Springs, FL 33065",
+   "time": "Sat from 8:00 AM, Sun from 8:30 AM",
+   "org": "Paddle Tap Pickleball",
+   "fee": "$35 registration plus $35 per event ($70 per moneyball event)",
+   "feeMin": 70,
+   "status": "open",
+   "regEnds": "2026-12-16",
+   "dupr": true,
+   "money": true,
+   "prizeTop": null,
+   "prizeNote": "All of each moneyball division's event fees go into that division's prize pool.",
+   "format": "",
+   "divs": [
+    {
+     "g": "men",
+     "t": "doubles",
+     "label": "Men's doubles 3.0, 3.5, 4.0 (Sat 8 AM)",
+     "lo": 3.0,
+     "hi": 4.49,
+     "fee": 35
+    },
+    {
+     "g": "women",
+     "t": "doubles",
+     "label": "Women's doubles 3.0, 3.5, 4.0 (Sat 9 AM)",
+     "lo": 3.0,
+     "hi": 4.49,
+     "fee": 35
+    },
+    {
+     "g": "mixed",
+     "t": "doubles",
+     "label": "Mixed doubles 3.0, 3.5, 4.0 (Sat 1 PM)",
+     "lo": 3.0,
+     "hi": 4.49,
+     "fee": 35
+    },
+    {
+     "g": "open",
+     "t": "doubles",
+     "label": "Any-pairing doubles by team rating, 6.0 to 9.0 combined (Sun)",
+     "lo": 2.0,
+     "hi": 5.0,
+     "fee": 35
+    },
+    {
+     "g": "open",
+     "t": "singles",
+     "label": "Singles 3.0, 3.5, 4.0 (Sun 12 PM)",
+     "lo": 3.0,
+     "hi": 4.49,
+     "fee": 35
+    },
+    {
+     "g": "men",
+     "t": "doubles",
+     "label": "Men's doubles 4.5, age 50+ (Sat 10 AM)",
+     "lo": 4.5,
+     "hi": 4.99,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "women",
+     "t": "doubles",
+     "label": "Women's doubles 4.5, age 50+ (Sat 10 AM)",
+     "lo": 4.5,
+     "hi": 4.99,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "men",
+     "t": "doubles",
+     "label": "Men's doubles 5.0+ (Sat 12 PM)",
+     "lo": 5.0,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "mixed",
+     "t": "doubles",
+     "label": "Mixed doubles 4.5+ (Sat 1 PM)",
+     "lo": 4.5,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "open",
+     "t": "singles",
+     "label": "Singles 5.0+ (Sun 12 PM)",
+     "lo": 5.0,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    }
+   ],
+   "notes": "Sunday doubles are any gender pairing, split by combined team DUPR (6.0, 6.5, 7.0, 7.5 at 8:30 AM, then 8.0, 8.5, 9.0 at 10 AM). Free PlayPickleball profile needed to register. Win a division and get a free entry to The Big Tap.",
+   "src": "Paddle Tap flyer on PlayPickleball and Paddle Tap email (Dec 11)",
+   "checked": "2026-12-11"
   },
   {
    "id": "2026-12-19-serve-for-strength-holiday-pickleball-toy-drive",
@@ -520,7 +633,7 @@
     }
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
-   "src": "Rudolph Pickleball email (Dec 7) and flyers",
+   "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
    "contact": "Eric Rudolph"
   },
@@ -549,6 +662,33 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
+   "checked": "2026-12-11"
+  },
+  {
+   "id": "2027-01-09-world-pickleball-tour-bonita-springs-open",
+   "name": "World Pickleball Tour Bonita Springs Open",
+   "start": "2027-01-09",
+   "end": "2027-01-11",
+   "city": "Bonita Springs",
+   "area": "Southwest FL",
+   "region": "near",
+   "url": "https://pickleballtournaments.com/tournaments/world-pickleball-tour-bonita-springs-open",
+   "venue": "Sports Challenge America",
+   "address": "",
+   "time": "",
+   "org": "World Pickleball Tour",
+   "fee": "",
+   "feeMin": null,
+   "status": "closed",
+   "regEnds": "",
+   "dupr": null,
+   "money": false,
+   "prizeTop": null,
+   "prizeNote": "",
+   "format": "",
+   "divs": [],
+   "notes": "",
+   "src": "PickleballTournaments.com listing",
    "checked": "2026-12-11"
   },
   {
@@ -606,7 +746,7 @@
     }
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
-   "src": "Rudolph Pickleball email (Dec 7) and flyers",
+   "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
    "contact": "Eric Rudolph"
   },
@@ -714,6 +854,33 @@
    "checked": "2026-12-11"
   },
   {
+   "id": "2027-01-23-paddles-in-paradise",
+   "name": "Paddles in Paradise",
+   "start": "2027-01-23",
+   "end": "2027-01-24",
+   "city": "Key Colony Beach",
+   "area": "Keys",
+   "region": "near",
+   "url": "https://swishtournaments.com/product/paddles-in-paradise-2/",
+   "venue": "Key Colony Beach Pickleball Park",
+   "address": "",
+   "time": "",
+   "org": "KCB Pickleball",
+   "fee": "$60 per player",
+   "feeMin": 60,
+   "status": "open",
+   "regEnds": "2027-01-16",
+   "dupr": null,
+   "money": false,
+   "prizeTop": null,
+   "prizeNote": "",
+   "format": "",
+   "divs": [],
+   "notes": "",
+   "src": "Swish listing and PickleMapper",
+   "checked": "2026-12-11"
+  },
+  {
    "id": "2027-01-23-rudolph-saturday-slam",
    "name": "Rudolph Saturday Slam",
    "start": "2027-01-23",
@@ -811,9 +978,79 @@
     }
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
-   "src": "Rudolph Pickleball email (Dec 7) and flyers",
+   "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
    "contact": "Eric Rudolph"
+  },
+  {
+   "id": "2027-01-28-pickle-with-dr-dakar-i-have-a-dink-mlk",
+   "name": "Pickle With Dr. Dakar: I Have a Dink (MLK)",
+   "start": "2027-01-28",
+   "end": "2027-02-01",
+   "city": "Sunrise",
+   "area": "Broward",
+   "region": "sofl",
+   "url": "https://swishtournaments.com/product/pickle-with-dr-dakar-i-have-a-dink-martin-luther-pickleball-tournament/",
+   "venue": "Epic Pickleball & Padel Athletic Club",
+   "address": "12801 W Sunrise Blvd, Sunrise, FL 33323",
+   "time": "",
+   "org": "Pickle With Dr. Dakar",
+   "fee": "$30 to $50 per player",
+   "feeMin": 30,
+   "status": "open",
+   "regEnds": "2027-01-13",
+   "dupr": true,
+   "money": false,
+   "prizeTop": null,
+   "prizeNote": "",
+   "format": "Set partner round robin and rotating partner round robin",
+   "divs": [
+    {
+     "g": "mixed",
+     "t": "doubles",
+     "label": "Mixed doubles 2.0 to 4.0",
+     "lo": 2.0,
+     "hi": 4.49
+    },
+    {
+     "g": "men",
+     "t": "doubles",
+     "label": "Men's doubles 2.0 to 4.0",
+     "lo": 2.0,
+     "hi": 4.49
+    },
+    {
+     "g": "women",
+     "t": "doubles",
+     "label": "Women's doubles 2.0 to 4.0",
+     "lo": 2.0,
+     "hi": 4.49
+    },
+    {
+     "g": "men",
+     "t": "singles",
+     "label": "Men's singles 2.0 to 4.0",
+     "lo": 2.0,
+     "hi": 4.49
+    },
+    {
+     "g": "women",
+     "t": "singles",
+     "label": "Women's singles 2.0 to 4.0",
+     "lo": 2.0,
+     "hi": 4.49
+    },
+    {
+     "g": "open",
+     "t": "doubles",
+     "label": "Rotating partner round robin 2.0 to 4.0",
+     "lo": 2.0,
+     "hi": 4.49
+    }
+   ],
+   "notes": "Each skill level (2.0, 2.5, 3.0, 3.5, 4.0) is its own bracket, with separate 50+, 18U and 16U brackets.",
+   "src": "Swish event page",
+   "checked": "2026-12-11"
   },
   {
    "id": "2027-01-29-rudolph-friday-night-rumble",
@@ -887,7 +1124,7 @@
     }
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
-   "src": "Rudolph Pickleball email (Dec 7) and flyers",
+   "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
    "contact": "Eric Rudolph"
   },
@@ -1051,6 +1288,128 @@
    "divs": [],
    "notes": "Postponed. The APP said on Dec 5 that its first two U.S. stops of 2027 are postponed, with no new dates yet.",
    "src": "The Dink (Dec 5)",
+   "checked": "2026-12-11"
+  },
+  {
+   "id": "2027-02-19-the-big-tap-paddle-tap-signature-tournament",
+   "name": "The Big Tap, Paddle Tap Signature Tournament",
+   "start": "2027-02-19",
+   "end": "2027-02-21",
+   "city": "Boca Raton",
+   "area": "Palm Beach",
+   "region": "sofl",
+   "url": "https://paddletappickleball.com/pages/big-tap-tournament",
+   "venue": "Patch Reef Park",
+   "address": "2000 W Yamato Rd, Boca Raton, FL 33431",
+   "time": "",
+   "org": "Paddle Tap Pickleball",
+   "fee": "Registration $60 in December ($65 from Jan 1) plus $25 per division ($15 senior, $10 junior, $70 moneyball)",
+   "feeMin": 75,
+   "status": "open",
+   "regEnds": "",
+   "dupr": true,
+   "money": true,
+   "prizeTop": null,
+   "prizeNote": "Moneyball divisions pay prize money (amounts not listed yet).",
+   "format": "Round robin, 4 matches guaranteed, games to 11 win by 1",
+   "divs": [
+    {
+     "g": "men",
+     "t": "doubles",
+     "label": "Men's doubles 2.5 to 4.5 (50+ and 60+ Fri, under 49 Sat)",
+     "lo": 2.5,
+     "hi": 4.99,
+     "fee": 25
+    },
+    {
+     "g": "women",
+     "t": "doubles",
+     "label": "Women's doubles 2.5 to 4.5 (50+ and 60+ Fri, under 49 Sat)",
+     "lo": 2.5,
+     "hi": 4.99,
+     "fee": 25
+    },
+    {
+     "g": "mixed",
+     "t": "doubles",
+     "label": "Mixed doubles 2.5 to 4.5 (50+ and 60+ Sat, under 49 Sun)",
+     "lo": 2.5,
+     "hi": 4.99,
+     "fee": 25
+    },
+    {
+     "g": "men",
+     "t": "singles",
+     "label": "Men's singles 2.5 to 4.5 (under 49 Fri, 50+ and 60+ Sun)",
+     "lo": 2.5,
+     "hi": 4.99,
+     "fee": 25
+    },
+    {
+     "g": "women",
+     "t": "singles",
+     "label": "Women's singles 2.5 to 4.5 (under 49 Fri)",
+     "lo": 2.5,
+     "hi": 4.99,
+     "fee": 25
+    },
+    {
+     "g": "men",
+     "t": "doubles",
+     "label": "Men's doubles 5.0+ (Sat)",
+     "lo": 5.0,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "mixed",
+     "t": "doubles",
+     "label": "Mixed doubles 5.0+ (Sun)",
+     "lo": 5.0,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "open",
+     "t": "singles",
+     "label": "Singles 5.0+ (Fri)",
+     "lo": 5.0,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "men",
+     "t": "doubles",
+     "label": "Men's doubles Senior Pro 4.5+, age 50+ (Fri)",
+     "lo": 4.5,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "women",
+     "t": "doubles",
+     "label": "Women's doubles Senior Pro 4.5+, age 50+ (Fri)",
+     "lo": 4.5,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    },
+    {
+     "g": "mixed",
+     "t": "doubles",
+     "label": "Mixed doubles Senior Pro 4.5+, age 50+ (Sun)",
+     "lo": 4.5,
+     "hi": 9,
+     "fee": 70,
+     "mb": true
+    }
+   ],
+   "notes": "18 covered courts. Each skill level (2.5, 3.0, 3.5, 4.0, 4.5) is its own division. Also juniors and wheelchair doubles. Free DUPR profile and PlayPickleball account needed to register.",
+   "src": "Paddle Tap event page and PlayPickleball listing",
    "checked": "2026-12-11"
   },
   {
