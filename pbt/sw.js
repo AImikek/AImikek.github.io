@@ -2,7 +2,7 @@
 // DESIGN RULE: never trap users on an old version. The page itself (and version.json)
 // is always fetched network-first, so deploys land exactly like before — this worker
 // only adds installability and an offline fallback. Static assets are cache-first.
-const SHELL = 'pbt-shell-v1';
+const SHELL = 'pbt-shell-v2';
 const STATIC = ['icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'manifest.webmanifest', 'legal-style.css'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(STATIC).catch(() => {})).then(() => self.skipWaiting()));
@@ -13,6 +13,14 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;             // Firebase, fonts, CDNs: untouched
+  if (url.pathname.endsWith('/tournaments.json')) {
+    // the tournament list is refreshed daily: always ask the network, keep ONE copy for offline
+    e.respondWith(fetch(e.request).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(url.pathname, copy)).catch(() => {}); }
+      return r;
+    }).catch(() => caches.match(url.pathname).then(hit => hit || Response.error())));
+    return;
+  }
   const isPage = e.request.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('version.json');
   if (isPage) {
     // network first, cache as offline fallback

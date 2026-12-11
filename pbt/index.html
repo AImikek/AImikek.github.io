@@ -399,6 +399,53 @@
      sit as close to the edge as iOS lets a web app paint. dl-c is switched on by the layout script (Duo, rail showing,
      tall enough for nine icons); dl-left puts the same rail on the left edge. ── */
   .rx { display:none !important; }
+  /* Tournament finder */
+  .tf-row { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; align-items:center; }
+  .tf-row.tf-scroll { flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch; scrollbar-width:none; padding-right:26px; -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent); mask-image:linear-gradient(to right,#000 calc(100% - 26px),transparent); touch-action:pan-x pan-y; }
+  .tf-row.tf-scroll::-webkit-scrollbar { display:none; }
+  .tf-row.tf-scroll .tf-chip { flex:none; }
+  .tf-chip { padding:8px 11px; border-radius:99px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); font-family:'DM Sans',sans-serif; font-size:12.5px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .tf-chip.on { background:rgba(0,240,255,0.1); border-color:var(--cyan); color:var(--cyan); }
+  .tf-fields label { display:flex; align-items:center; gap:6px; font-size:12px; font-weight:700; color:var(--muted); white-space:nowrap; }
+  .tf-fields input, .tf-fields select { width:74px; box-sizing:border-box; padding:8px; border-radius:10px; background:var(--surface2); border:1px solid var(--border); color:var(--white); font-family:'DM Sans',sans-serif; font-size:16px; font-weight:700; }
+  .tf-fields select { width:auto; font-size:14px; }
+  .tf-reset { margin-left:auto; padding:8px 12px; border-radius:10px; background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'Russo One',sans-serif; font-size:10px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .tf-count { font-size:12px; font-weight:700; color:var(--muted); margin:4px 0 8px; }
+  .tf-month { font-family:'Russo One',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--cyan); margin:16px 0 8px; }
+  .tf-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:13px; margin-bottom:10px; }
+  .tf-card.dead { opacity:0.62; }
+  .tf-top { display:flex; gap:12px; align-items:flex-start; }
+  .tf-date { flex:0 0 58px; text-align:center; background:var(--surface2); border:1px solid var(--border); border-radius:12px; padding:7px 2px; }
+  .tf-date b { display:block; font-family:'Russo One',sans-serif; font-size:10px; letter-spacing:1.5px; color:var(--pink); font-weight:400; }
+  .tf-date i { display:block; font-style:normal; font-family:'Russo One',sans-serif; font-size:17px; color:var(--white); line-height:1.25; white-space:nowrap; }
+  .tf-date u { display:block; text-decoration:none; font-size:9px; font-weight:700; color:var(--muted); line-height:1.2; }
+  .tf-main { flex:1 1 auto; min-width:0; }
+  .tf-name { font-family:'Russo One',sans-serif; font-size:14.5px; color:var(--white); line-height:1.25; overflow-wrap:anywhere; }
+  .tf-where { font-size:12px; font-weight:600; color:var(--muted); margin-top:3px; line-height:1.4; }
+  .tf-where span { opacity:0.8; }
+  .tf-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:7px; }
+  .tf-tag { font-size:10.5px; font-weight:800; padding:3px 8px; border-radius:99px; border:1px solid var(--border); color:var(--cyan); white-space:nowrap; }
+  .tf-tag.money { color:var(--yellow); border-color:rgba(255,224,0,0.45); background:rgba(255,224,0,0.06); }
+  .tf-tag.warn { color:var(--yellow); border-color:rgba(255,224,0,0.35); }
+  .tf-tag.live { color:var(--aqua); border-color:rgba(0,245,196,0.45); }
+  .tf-tag.off { color:var(--muted); }
+  .tf-tag.bad { color:var(--danger); border-color:rgba(255,79,107,0.45); }
+  .tf-divs { display:flex; flex-wrap:wrap; gap:5px; margin-top:10px; }
+  .tf-div { font-size:11.5px; font-weight:700; color:var(--white); background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:4px 8px; }
+  .tf-div.mb { border-color:rgba(255,224,0,0.35); }
+  .tf-div.more, .tf-unk { color:var(--muted); font-size:11.5px; font-weight:600; }
+  .tf-fee { margin-top:8px; font-size:12px; font-weight:600; color:var(--muted); line-height:1.45; }
+  .tf-acts { display:flex; gap:8px; margin-top:10px; }
+  .tf-reg { flex:1 1 auto; text-align:center; text-decoration:none; padding:11px; border-radius:11px; background:linear-gradient(135deg,var(--cyan),var(--blue)); color:#04060F; font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; }
+  .tf-det { flex:0 0 auto; padding:11px 14px; border-radius:11px; background:transparent; border:1px solid var(--border); color:var(--cyan); font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .tf-more { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
+  .tf-kv { display:flex; gap:10px; padding:5px 0; font-size:12.5px; line-height:1.5; color:var(--white); font-weight:600; }
+  .tf-kv > span { flex:0 0 68px; color:var(--muted); font-size:11px; font-weight:800; text-transform:uppercase; letter-spacing:0.5px; padding-top:2px; }
+  .tf-kv > div { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+  .tf-kv a { color:var(--cyan); font-weight:800; text-decoration:none; }
+  .tf-dl span { color:var(--muted); }
+  .tf-empty { text-align:center; padding:34px 16px; color:var(--muted); font-weight:600; font-size:13px; line-height:1.6; }
+  .tf-foot { margin:14px 0 6px; font-size:11px; font-weight:600; color:var(--muted); line-height:1.5; text-align:center; }
   /* Community photo feed */
   /* four tabs share the row by the width of their words, so none is squeezed on a narrow screen */
   #chatTabs { gap:5px; }
@@ -1666,14 +1713,18 @@
 <div id="sessionsPage" class="hidden" style="position:fixed;inset:0;z-index:347;background:var(--bg);overflow-y:auto;padding:60px 16px 120px;overscroll-behavior:contain;overflow-x:hidden;touch-action:pan-y;">
   <div style="max-width:560px;margin:0 auto;">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
-      <button onclick="goBack()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">← Back</button>
-      <div style="font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">📅 Games to Join</div>
+      <button id="evBack" onclick="goBack()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">← Back</button>
+      <div id="evTitle" style="font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">📅 Games to Join</div>
       <button id="gamesShareBtn" onclick="shareGamesPage()" aria-label="Share the Games to Join page" style="margin-left:auto;flex:none;background:var(--aqua);border:none;color:#04060F;border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;">📤 Share</button>
     </div>
+    <div id="evTabs" style="display:none;gap:6px;margin:6px 0 14px;"><button class="rtbtn active" id="evTabGames" onclick="evSetTab('games')">📅 Games to Join</button><button class="rtbtn" id="evTabTourneys" onclick="evSetTab('tourneys')">🏆 Tournaments</button></div>
+    <div id="evGames">
     <div style="color:var(--muted);font-size:13px;font-weight:600;margin-bottom:16px;">Claim a spot in an upcoming session — or create your own.</div>
     <button onclick="openSessionCreate()" style="display:block;width:100%;padding:15px;margin-bottom:18px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:14px;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 20px rgba(255,45,120,0.3);">➕ Create a Session</button>
     <div id="travelersStrip" style="display:none;margin-bottom:14px;"></div>
     <div id="sessionsList"></div>
+    </div>
+    <div id="evTourneys" style="display:none;"></div>
   </div>
 </div>
 
@@ -2036,6 +2087,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
     <button class="settings-item" onclick="closeSettings();openChat();">💬 Community <span id="menuChatBadge"></span></button>
     <button class="settings-item" onclick="closeSettings();openGuide();">✨ App Guide</button>
     <button class="settings-item" onclick="closeSettings();openSessions();">📅 Games to Join</button>
+    <button class="settings-item" id="menuTourneys" style="display:none;" onclick="closeSettings();openTourneys();">🏆 Tournament Finder</button>
     <button class="settings-item" onclick="closeSettings();openSetup(true);">🏓 New Game / Tournament</button>
     <button class="settings-item" onclick="closeSettings();openCourts();">🏟 Find Courts</button>
     <button class="settings-item" id="menuInstall" onclick="closeSettings();installApp();">📲 Install the App</button>
@@ -2265,7 +2317,7 @@ if (startHash) window.location.hash = '';
 const _sessParam = new URLSearchParams(window.location.search).get('s');
 const _paidParam = new URLSearchParams(window.location.search).get('paid');
 const _pageParam = new URLSearchParams(window.location.search).get('p');
-const _deepGames = _pageParam === 'games' || _pageParam === 'sessions';
+const _deepGames = _pageParam === 'games' || _pageParam === 'sessions' || _pageParam === 'tournaments';
 if (_deepGames) { try {
   const _g = new URLSearchParams(window.location.search).get('g'); window._sessPin = _g ? _g.split(',').filter(Boolean) : null;
   // Deep link straight to Games: put that page up NOW (with its loading state) so the tournament pages never paint first
@@ -2665,7 +2717,7 @@ async function bootApp() {
     const _goPage = () => { try {
       if (_pageParam === 'courts') openCourts();
       else if (_pageParam === 'guide') openQuickStart();
-      else if (_deepGames) openSessions();
+      else if (_deepGames) { if (_pageParam === 'tournaments') window._evTab = 'tourneys'; openSessions(); }
       history.replaceState({}, '', window.location.pathname);
     } catch(e) {} };
     if (_deepGames) _goPage(); else setTimeout(_goPage, 500);   // Games is already on screen; fill it right away
@@ -7249,6 +7301,147 @@ async function renderTravelersStrip() {
         + escInfo(d.name||'?') + ' <span style="color:var(--yellow);">→ ' + escInfo(d.awayCity) + '</span> <span style="color:var(--muted);font-size:10px;">back ' + new Date(d.awayUntil+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}) + '</span></span>').join('') + '</div>';
   } catch(e) { el.style.display = 'none'; }
 }
+// ── TOURNAMENT FINDER (Events → Tournaments) ────────────────────────────────────────────────────────────────
+// Outside tournaments around South Florida, read from tournaments.json next to this page. That file is data only,
+// so the list can be refreshed every day without redeploying the app. Shown to admins while it is being proven out.
+// Everything in the file is treated as untrusted text: it is escaped on the way in and only https links are used.
+const tf = { data: null, at: 0, open: {}, f: { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' } };
+function tfEnabled() { return isAdmin(); }
+const tfYmd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const tfDate = s => { const p = String(s || '').split('-').map(Number); return new Date(p[0] || 2000, (p[1] || 1) - 1, p[2] || 1, 12); };
+const tfUrl = u => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '';
+async function tfLoad(force) {
+  if (!force && tf.data && Date.now() - tf.at < 10 * 60000) return tf.data;
+  const r = await fetch('tournaments.json?d=' + tfYmd(new Date()).replace(/-/g, '') + (force ? '&t=' + Date.now() : ''), { cache: force ? 'no-store' : 'default' });
+  if (!r.ok) throw new Error('error ' + r.status);
+  const d = await r.json(); if (!d || !Array.isArray(d.events)) throw new Error('the file is not readable');
+  tf.data = d; tf.at = Date.now(); return d;
+}
+// Does one division suit a player rated L? A "Team 8.5" moneyball caps the two partners' combined DUPR, so a player
+// fits when they are no more than 0.75 above half the cap (or under the stated per-player max) and not far below it.
+function tfDivFits(d, L) {
+  if (d.cap != null) { const top = d.imax != null ? d.imax : d.cap / 2 + 0.75; return L <= top + 1e-9 && L >= d.cap / 2 - 1.25 - 1e-9; }
+  return L >= (d.lo != null ? d.lo : 0) - 1e-9 && L <= (d.hi != null ? d.hi : 9) + 1e-9;
+}
+// Filters only drop an event when its listing says it does not match. An event whose divisions or prize amount are
+// not listed stays in, flagged "unknown", so missing data never hides a real tournament.
+function tfFilter(events, f, today) {
+  const q = (f.q || '').trim().toLowerCase(), L = parseFloat(f.level), hasL = L > 0, gs = ['men', 'women', 'mixed'].filter(g => f[g]), out = [];
+  for (const e of events || []) {
+    if (!e || !e.start || (e.end || e.start) < today) continue;
+    if (f.area === 'sofl' ? e.region !== 'sofl' : f.area === 'near' ? e.region !== 'near' : (f.area !== 'all' && e.area !== f.area)) continue;
+    if (q && ![e.name, e.venue, e.city, e.area, e.org].join(' ').toLowerCase().includes(q)) continue;
+    if (f.money === 'yes' && !e.money) continue;
+    if (f.money === 'no' && e.money) continue;
+    let unknown = false, fits = null;
+    if (f.minPrize > 0) { if (!e.money) continue; if (e.prizeTop == null) unknown = true; else if (e.prizeTop < f.minPrize) continue; }
+    if (gs.length || hasL) {
+      const divs = e.divs || [];
+      if (!divs.length) unknown = true;
+      else { fits = divs.filter(d => (!gs.length || d.g === 'open' || gs.includes(d.g)) && (!hasL || tfDivFits(d, L))); if (!fits.length) continue; }
+    }
+    out.push({ e, unknown, fits });
+  }
+  return out.sort((a, b) => a.e.start < b.e.start ? -1 : a.e.start > b.e.start ? 1 : String(a.e.name).localeCompare(String(b.e.name)));
+}
+window._tfFilter = tfFilter; window._tfDivFits = tfDivFits;
+const TF_AREAS = [['sofl', 'South Florida'], ['Miami-Dade', 'Miami-Dade'], ['Broward', 'Broward'], ['Palm Beach', 'Palm Beach'], ['near', 'Within a drive'], ['all', 'All']];
+function tfBarHtml() {
+  const f = tf.f, chip = (on, js, t, id) => '<button class="tf-chip' + (on ? ' on' : '') + '"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + js + '">' + t + '</button>';
+  const mine = parseFloat(userProfile && userProfile.dupr);
+  return '<input class="finput" id="tfQ" placeholder="🔍 Search name, city or venue" autocomplete="off" oninput="tfSet(\'q\',this.value)" value="' + pfAtt(f.q) + '" style="margin:0 0 10px;">'
+    + '<div class="tf-row tf-scroll" id="tfAreas">' + TF_AREAS.map(([k, t], i) => chip(f.area === k, 'tfSet(\'area\',TF_AREA_KEYS[' + i + '])', t, 'tfA' + i)).join('') + '</div>'
+    + '<div class="tf-row tf-scroll" id="tfKinds">' + chip(f.men, 'tfFlip(\'men\')', 'Men\'s', 'tfG_men') + chip(f.women, 'tfFlip(\'women\')', 'Women\'s', 'tfG_women') + chip(f.mixed, 'tfFlip(\'mixed\')', 'Mixed', 'tfG_mixed')
+    + chip(f.money === 'yes', 'tfSet(\'money\',tf_f().money===\'yes\'?\'any\':\'yes\')', '💰 Prize money', 'tfM_yes') + chip(f.money === 'no', 'tfSet(\'money\',tf_f().money===\'no\'?\'any\':\'no\')', 'No prize money', 'tfM_no') + '</div>'
+    + '<div class="tf-row tf-fields"><label>My DUPR<input id="tfLevel" type="number" inputmode="decimal" step="0.01" min="2" max="8" placeholder="any" value="' + pfAtt(f.level) + '" oninput="tfSet(\'level\',this.value)"></label>'
+    + (mine > 0 ? '<button class="tf-chip" id="tfMine" onclick="tfUseMine()">Use mine (' + mine.toFixed(2) + ')</button>' : '')
+    + '<label>Top prize<select id="tfPrize" onchange="tfSet(\'minPrize\',+this.value)">' + [[0, 'Any'], [250, '$250+'], [400, '$400+'], [1000, '$1,000+']].map(([v, t]) => '<option value="' + v + '"' + (f.minPrize === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
+    + '<button class="tf-reset" id="tfReset" onclick="tfReset()">Reset</button></div>'
+    + '<div class="tf-count" id="tfCount"></div><div id="tfList"></div><div class="tf-foot" id="tfFoot"></div>';
+}
+window.TF_AREA_KEYS = TF_AREAS.map(a => a[0]); window.tf_f = () => tf.f;
+function tfCardHtml(r, today) {
+  const e = r.e, s = tfDate(e.start), en = tfDate(e.end || e.start), multi = (e.end || e.start) !== e.start, mo = d => d.toLocaleDateString('en-US', { month: 'short' });
+  const dayTxt = s.getDate() + (multi ? '–' + (en.getMonth() !== s.getMonth() ? mo(en) + ' ' : '') + en.getDate() : '');
+  const dow = multi ? s.toLocaleDateString('en-US', { weekday: 'short' }) + ' to ' + en.toLocaleDateString('en-US', { weekday: 'short' }) : s.toLocaleDateString('en-US', { weekday: 'long' });
+  const left = e.regEnds ? Math.round((tfDate(e.regEnds) - tfDate(today)) / 86400000) : null, live = e.start <= today;
+  const st = e.status === 'postponed' ? ['Postponed', 'bad'] : e.status === 'cancelled' ? ['Cancelled', 'bad'] : (e.status === 'closed' || (left != null && left < 0)) ? ['Registration closed', 'off'] : live ? ['Happening now', 'live']
+    : left === 0 ? ['Registration closes today', 'warn'] : (left != null && left <= 7) ? ['Closes in ' + left + ' day' + (left === 1 ? '' : 's'), 'warn'] : null;
+  const dead = e.status === 'postponed' || e.status === 'cancelled', url = tfUrl(e.url), divs = e.divs || [], show = (r.fits && r.fits.length ? r.fits : divs);
+  const tags = (e.money ? '<span class="tf-tag money">💰 ' + (e.prizeTop ? '$' + Number(e.prizeTop).toLocaleString('en-US') + ' top prize' : 'Prize money') + '</span>' : '') + (e.dupr ? '<span class="tf-tag">DUPR</span>' : '') + (st ? '<span class="tf-tag ' + st[1] + '">' + st[0] + '</span>' : '');
+  const divLine = show.length ? show.slice(0, 4).map(d => '<span class="tf-div' + (d.mb ? ' mb' : '') + '">' + escInfo(d.label) + '</span>').join('') + (show.length > 4 ? '<span class="tf-div more">+' + (show.length - 4) + ' more</span>' : '')
+    : '<span class="tf-unk">' + (r.unknown ? 'Divisions not listed here, check the event page' : 'Divisions on the event page') + '</span>';
+  let more = '';
+  if (tf.open[e.id]) {
+    const row = (k, v) => v ? '<div class="tf-kv"><span>' + k + '</span><div>' + v + '</div></div>' : '';
+    const money = d => (d.fee != null ? '$' + d.fee + ' per player' : '') + (d.p1 != null ? (d.fee != null ? ' · ' : '') + '1st $' + d.p1 + (d.p2 != null ? ', 2nd $' + d.p2 : '') : '');
+    const place = [e.venue, e.address || (e.city ? e.city + ', FL' : '')].filter(Boolean).join(', ');
+    more = '<div class="tf-more">'
+      + row('When', escInfo(e.time || ''))
+      + row('Where', place ? escInfo(place) + ' · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) + '" target="_blank" rel="noopener">Map ↗</a>' : '')
+      + row('Format', escInfo(e.format || ''))
+      + row('Divisions', divs.map(d => '<div class="tf-dl">' + (d.mb ? '💰 ' : '') + escInfo(d.label) + (money(d) ? '<span> · ' + escInfo(money(d)) + '</span>' : '') + '</div>').join(''))
+      + row('Prizes', escInfo(e.prizeNote || ''))
+      + row('Sign-up', e.regEnds ? 'Registration ' + (left != null && left < 0 ? 'closed ' : 'closes ') + escInfo(tfDate(e.regEnds).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) : '')
+      + row('Notes', escInfo(e.notes || ''))
+      + row('Host', escInfo([e.org, e.contact].filter(Boolean).join(' · ')))
+      + row('Source', escInfo((e.src || '') + (e.checked ? ' · checked ' + tfDate(e.checked).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')))
+      + '</div>';
+  }
+  return '<div class="tf-card' + (dead ? ' dead' : '') + '" data-id="' + pfAtt(e.id) + '">'
+    + '<div class="tf-top"><div class="tf-date"><b>' + mo(s).toUpperCase() + '</b><i>' + dayTxt + '</i><u>' + escInfo(dow) + '</u></div>'
+    + '<div class="tf-main"><div class="tf-name">' + escInfo(e.name) + '</div><div class="tf-where">' + escInfo([e.venue, e.city].filter(Boolean).join(' · ')) + (e.area ? ' <span>(' + escInfo(e.area) + ')</span>' : '') + '</div>'
+    + (tags ? '<div class="tf-tags">' + tags + '</div>' : '') + '</div></div>'
+    + '<div class="tf-divs">' + divLine + '</div>'
+    + (e.fee ? '<div class="tf-fee">' + escInfo(e.fee) + '</div>' : '')
+    + '<div class="tf-acts">' + (url ? '<a class="tf-reg" href="' + pfAtt(url) + '" target="_blank" rel="noopener">' + (dead || (st && st[1] === 'off') ? 'Event page ↗' : 'Register ↗') + '</a>' : '')
+    + '<button class="tf-det" data-id="' + pfAtt(e.id) + '" onclick="tfToggle(this.dataset.id)">' + (tf.open[e.id] ? 'Hide details' : 'Details') + '</button></div>' + more + '</div>';
+}
+function tfPaint() {
+  const list = document.getElementById('tfList'); if (!list || !tf.data) return;
+  const today = tfYmd(new Date()), f = tf.f, res = tfFilter(tf.data.events, f, today);
+  TF_AREAS.forEach(([k], i) => { const b = document.getElementById('tfA' + i); if (b) b.classList.toggle('on', f.area === k); });
+  ['men', 'women', 'mixed'].forEach(g => { const b = document.getElementById('tfG_' + g); if (b) b.classList.toggle('on', !!f[g]); });
+  [['yes', 'tfM_yes'], ['no', 'tfM_no']].forEach(([v, id]) => { const b = document.getElementById(id); if (b) b.classList.toggle('on', f.money === v); });
+  let h = '', month = '';
+  res.forEach(r => { const m = tfDate(r.e.start).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); if (m !== month) { month = m; h += '<div class="tf-month">' + m + '</div>'; } h += tfCardHtml(r, today); });
+  if (!res.length) h = '<div class="tf-empty"><div style="font-size:36px;margin-bottom:8px;">🏆</div>No tournaments match these filters.<br>Try "All" for the area, or tap Reset.</div>';
+  list.innerHTML = h;
+  const unk = res.filter(r => r.unknown).length, cnt = document.getElementById('tfCount');
+  if (cnt) cnt.textContent = res.length + ' tournament' + (res.length === 1 ? '' : 's') + (unk ? ' · ' + unk + ' without listed details' : '');
+  const foot = document.getElementById('tfFoot');
+  if (foot) foot.textContent = 'List updated ' + tfDate(tf.data.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '. Dates, fees and divisions come from each organizer and can change, so confirm on the event page.';
+}
+async function renderTourneyFinder() {
+  const el = document.getElementById('evTourneys'); if (!el) return;
+  if (!document.getElementById('tfList')) el.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-weight:600;">Loading tournaments…</div>';
+  try { const force = !!tf.force; tf.force = false; await tfLoad(force); }
+  catch (e) { el.innerHTML = '<div class="tf-empty">Could not load the tournament list (' + escInfo(e && e.message || e) + ').<br><button class="tf-reset" style="margin-top:12px;" onclick="tfRetry()">Try again</button></div>'; return; }
+  if (!document.getElementById('tfList')) el.innerHTML = tfBarHtml();
+  tfPaint();
+}
+window.tfRetry = function() { tf.data = null; tf.force = true; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = ''; renderTourneyFinder(); };
+window.tfSet = function(k, v) { if (!(k in tf.f)) return; tf.f[k] = v; tfPaint(); };
+window.tfFlip = function(g) { tf.f[g] = !tf.f[g]; tfPaint(); };
+window.tfUseMine = function() { const m = parseFloat(userProfile && userProfile.dupr); if (!(m > 0)) return; tf.f.level = String(m); const i = document.getElementById('tfLevel'); if (i) i.value = m; tfPaint(); };
+window.tfReset = function() { tf.f = { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' }; tf.open = {}; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = tfBarHtml(); tfPaint(); };
+window.tfToggle = function(id) { tf.open[id] = !tf.open[id]; tfPaint(); };
+window.tfEnabled = tfEnabled;
+window.openTourneys = function() { window._evTab = 'tourneys'; return window.openSessions(); };
+// Events page: Games to Join | Tournaments
+window.evSetTab = function(t) {
+  const tour = t === 'tourneys' && tfEnabled(), $ = id => document.getElementById(id);
+  window._evTab = tour ? 'tourneys' : 'games';
+  if ($('evTabs')) $('evTabs').style.display = tfEnabled() ? 'flex' : 'none';
+  if ($('evGames')) $('evGames').style.display = tour ? 'none' : 'block';
+  if ($('evTourneys')) $('evTourneys').style.display = tour ? 'block' : 'none';
+  if ($('evTabGames')) $('evTabGames').classList.toggle('active', !tour);
+  if ($('evTabTourneys')) $('evTabTourneys').classList.toggle('active', tour);
+  if ($('evTitle')) { const t = $('evTitle'); t.textContent = tour ? '🏆 Tournament Finder' : '📅 Games to Join'; t.style.fontSize = tour ? '13px' : '15px'; t.style.letterSpacing = tour ? '.5px' : '1px'; t.style.whiteSpace = tour ? 'nowrap' : ''; }
+  if ($('evBack')) { $('evBack').style.flex = tour ? 'none' : ''; $('evBack').style.whiteSpace = tour ? 'nowrap' : ''; }
+  if ($('gamesShareBtn')) $('gamesShareBtn').style.display = tour ? 'none' : '';
+  if (tour) renderTourneyFinder();
+};
 window.openSessions = async function() {
   renderTravelersStrip();
   window._pushNav('sessions');
@@ -7258,6 +7451,7 @@ window.openSessions = async function() {
   var pp = document.getElementById('pageProfile'); if (pp) pp.style.display = 'none';
   var gp = document.getElementById('guidePage'); if (gp) gp.classList.add('hidden');
   document.getElementById('sessionsPage').classList.remove('hidden');
+  window.evSetTab(window._evTab || 'games');
   const list = document.getElementById('sessionsList');
   list.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-weight:600;">Loading sessions...</div>';
   try {
@@ -11875,7 +12069,7 @@ try { window.__pbtOnReady(); } catch (e) {}
 })();
 
 // Settings + Sound — plain script so onclick works from HTML
-function openSettings()  { document.getElementById('settingsMenu').classList.remove('hidden'); }
+function openSettings()  { var m = document.getElementById('menuTourneys'); if (m) m.style.display = (window.tfEnabled && window.tfEnabled()) ? '' : 'none'; document.getElementById('settingsMenu').classList.remove('hidden'); }
 function closeSettings() { document.getElementById('settingsMenu').classList.add('hidden'); }
 function openSetup()     { if(window._openSetup && window._openSetup !== openSetup) { window._openSetup(); return; } __pbtWait(openSetup, arguments); }
 function showPage(p)     { if(window._showPage && window._showPage !== showPage) { window._showPage(p); return; } __pbtWait(showPage, arguments); }
@@ -12228,7 +12422,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-11.2';
+window.BUILD_TAG = 'v2026-12-11.3';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
