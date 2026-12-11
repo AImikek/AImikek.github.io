@@ -3101,7 +3101,7 @@ window.cancelRounds = function() { document.getElementById('rrRoundsSheet').clas
 //   at = last upload, day = when the game was played, ph = the photos in it.
 // Records written before the feed existed have no th / day / ph. The feed reads those the old way (one full read)
 // and, for the uploader or an admin, fills the missing pieces in so the next visit is light.
-const feed = { idx: null, idxAt: 0, th: {}, lists: {}, cards: [], games: [], shown: 6, filter: 'all' };
+const feed = { idx: null, idxAt: 0, th: {}, lists: {}, nav: {}, cards: [], games: [], shown: 6, filter: 'all' };
 const pfAtt = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // Pictures come out of the shared database, so only a real image data URL is ever put into the page.
 const pfImg = s => (typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s)) ? s : '';
@@ -3211,7 +3211,8 @@ async function renderTournamentPhotos(tid) {
   try {
     const snap = await get(ref(db, 'photos/' + tid));
     const ph = Object.entries(snap.val() || {}).sort((a,b) => (a[1].at||0) - (b[1].at||0));
-    feed.lists[tid] = { n: ph.length, list: ph.map(([pid, p]) => ({ pid, by: p.by || '', byUid: p.byUid || '', at: p.at || 0, th: p.th || '' })) };
+    // order of this game's photos, for next / previous in the viewer (the feed keeps its own list in feed.lists)
+    feed.nav[tid] = ph.map(([pid]) => pid);
     // the "add a photo from today" prompt under the champion shows only while this game has none
     const cta = document.getElementById('finPhotoCta'); if (cta) cta.style.display = ph.length ? 'none' : 'flex';
     if (!ph.length) { el.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:600;">No photos yet. Add one from today 🏓</div>'; return; }
@@ -3239,7 +3240,7 @@ window.deleteTournamentPhoto = async function(tid, pid) {
     delete ph[pid];
     await update(ref(db, 'photoIdx/' + tid), { n: full ? Object.keys(ph).length : Math.max(0, (cur.n || 1) - 1), ['ph/' + pid]: null });
   } catch(e) {}
-  delete feed.th[tid + '/' + pid]; delete feed.lists[tid]; feed.idx = null;
+  delete feed.th[tid + '/' + pid]; delete feed.lists[tid]; delete feed.nav[tid]; feed.idx = null;
   const pv = document.getElementById('photoView'); if (pv) pv.remove();
   renderTournamentPhotos(tid);
   if (feedVisible()) renderPhotoFeed();
@@ -3249,7 +3250,7 @@ window.viewPhoto = async function(tid, pid) {
   try {
     const snap = await get(ref(db, 'photos/' + tid + '/' + pid)); const p = snap.val(); if (!p) return;
     window._photoView = { tid, pid, data: p.data, file: p.data ? window.photoToFile(p.data, 'pb-tourney-' + pid + '.jpg') : null };
-    const L = feed.lists[tid], pids = L ? L.list.map(x => x.pid) : [], i = pids.indexOf(pid), many = i >= 0 && pids.length > 1;
+    const L = feed.lists[tid], pids = L ? L.list.map(x => x.pid) : (feed.nav[tid] || []), i = pids.indexOf(pid), many = i >= 0 && pids.length > 1;
     const g = feed.idx && feed.idx[tid], mine = currentUser && (p.byUid === currentUser.uid || isAdmin());
     let ov = document.getElementById('photoView');
     if (!ov) {
@@ -3272,7 +3273,7 @@ window.viewPhoto = async function(tid, pid) {
 };
 window.photoStep = function(d) {
   const pv = window._photoView; if (!pv) return;
-  const L = feed.lists[pv.tid], pids = L ? L.list.map(x => x.pid) : [], j = pids.indexOf(pv.pid) + d;
+  const L = feed.lists[pv.tid], pids = L ? L.list.map(x => x.pid) : (feed.nav[pv.tid] || []), j = pids.indexOf(pv.pid) + d;
   if (pids.indexOf(pv.pid) < 0 || j < 0 || j >= pids.length) return;
   window.viewPhoto(pv.tid, pids[j]);
 };
@@ -12227,7 +12228,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-11.1';
+window.BUILD_TAG = 'v2026-12-11.2';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
