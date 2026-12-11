@@ -2100,7 +2100,6 @@ document.addEventListener('touchend',   _unlockAudio, true);
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 // ═══ EMAILJS CONFIG — fill these 3 values from your EmailJS dashboard ═══
@@ -2416,6 +2415,7 @@ function subscribeTournament(tid) {
     if(document.getElementById('syncLbl')) document.getElementById('syncLbl').textContent = 'Live';
     const d = snap.val();
     window._tOwnerUid = d && d.ownerUid || null;
+    window._tUpdatedAt = d && d.updatedAt || null;
     if (d && d.cancelled) {
       // organizer undid the start → bounce everyone back to the session sign-up page
       if (_tournamentUnsub) { try { _tournamentUnsub(); } catch(e) {} _tournamentUnsub = null; }
@@ -3089,6 +3089,7 @@ window.deleteTournamentPhoto = async function(tid, pid) {
 window.viewPhoto = async function(tid, pid) {
   try {
     const snap = await get(ref(db, 'photos/' + tid + '/' + pid)); const p = snap.val(); if (!p) return;
+    window._photoView = { tid, pid, data: p.data, file: p.data ? window.photoToFile(p.data, 'pb-tourney-' + pid + '.jpg') : null };
     let ov = document.getElementById('photoView');
     if (!ov) { ov = document.createElement('div'); ov.id = 'photoView'; ov.style.cssText = 'position:fixed;inset:0;z-index:990;background:rgba(4,6,15,0.94);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;'; ov.onclick = () => ov.remove(); document.body.appendChild(ov); }
     ov.innerHTML = '<img src="'+p.data+'" style="max-width:100%;max-height:82vh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.6);"><div style="margin-top:10px;color:var(--muted);font-size:12px;font-weight:600;">📸 ' + escInfo(p.by||'') + ' · ' + new Date(p.at||0).toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · tap to close</div>'
@@ -3105,15 +3106,16 @@ window.photoToFile = function(dataUrl, name) {
 };
 window.sharePhoto = async function(tid, pid) {
   try {
-    const p = (await get(ref(db, 'photos/' + tid + '/' + pid))).val(); if (!p || !p.data) return;
-    const file = window.photoToFile(p.data, 'pb-tourney-' + pid + '.jpg');
+    // Use the photo the viewer already loaded: the share sheet has to open inside the tap, with nothing awaited first.
+    const pv = window._photoView; let data = pv && pv.tid === tid && pv.pid === pid ? pv.data : null, file = data ? pv.file : null;
+    if (!data) { const p = (await get(ref(db, 'photos/' + tid + '/' + pid))).val(); if (!p || !p.data) return; data = p.data; file = window.photoToFile(data, 'pb-tourney-' + pid + '.jpg'); }
     const title = (cfg && cfg.name) || 'PB Tourney';
     if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
       try { await navigator.share({ files: [file], title }); return; }
       catch (e) { if (e && e.name === 'AbortError') return; }
     }
     // desktop / older browsers: real download via a blob URL
-    const url = file ? URL.createObjectURL(file) : p.data;
+    const url = file ? URL.createObjectURL(file) : data;
     const a = document.createElement('a'); a.href = url; a.download = 'pb-tourney-' + pid + '.jpg'; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
     copiedToast('⬇ Photo downloaded');
@@ -10282,27 +10284,282 @@ window.shareStatsLink = async function() {
   } catch(e) { alert('Could not create link: ' + (e.message||e)); }
 };
 
-window.saveStatsImage = async function() {
-  const btn = document.getElementById('saveStatsBtn');
-  if (btn) { btn.disabled = true; btn.textContent = '⏳ Capturing...'; }
-  try {
-    const area = document.getElementById('pageStandings');
-    const canvas = await html2canvas(area, { backgroundColor:'#04060F', scale:2 });
-    canvas.toBlob(async (blob) => {
-      const file = new File([blob], 'tournament-results.png', { type:'image/png' });
-      if (navigator.share && navigator.canShare && navigator.canShare({ files:[file] })) {
-        try { await navigator.share({ files:[file], title:'Tournament Results 🏓' }); }
-        catch(e) {}
-      } else {
-        const a = document.createElement('a');
-        a.href = URL.createObjectURL(blob); a.download = 'tournament-results.png'; a.click();
-      }
-      if (btn) { btn.disabled = false; btn.textContent = '📸 Save Image'; }
-    }, 'image/png');
-  } catch(e) {
-    alert('Could not capture image: ' + (e.message||e));
-    if (btn) { btn.disabled = false; btn.textContent = '📸 Save Image'; }
+// ── Save Image ──────────────────────────────────────────────────────────────────────────────────────────────
+// The results picture is drawn straight onto a canvas from the tournament data.
+// It used to be a screen capture of the Stats page (html2canvas), which broke three ways: on the Duo the Stats page
+// is a fixed scrolling panel, so only one screenful was captured; the folded "How rankings work" text and the
+// gradient names were painted on top of everything; and the slow capture could outlive the tap, so the iPhone
+// share sheet refused to open. Drawing it ourselves is instant, looks the same on every phone, and lets the share
+// sheet open inside the tap. If the share sheet still will not open, a preview with its own button takes over.
+function statsImageModel() {
+  if (!cfg || !cfg.players || !cfg.schedule) return null;
+  const hasFinals = cfg.schedule.some(g => g.finals && !g.deleted);
+  const rr = calcStandings({ excludeFinals: hasFinals });
+  const fin = hasFinals ? computeFinalStandings(rr.list) : null;
+  const showAll = hasFinals && window._statsInclFinals !== false;
+  const st = showAll ? calcStandings({ excludeFinals: false }) : rr;
+  const list = st.list, uneven = st.uneven, mode = st.effectiveMode;
+  const live = cfg.schedule.filter(g => !g.deleted);
+  const total = live.length, done = live.reduce((n, g) => { const s = scores[g.key]; return n + (s && s.s1 !== null ? 1 : 0); }, 0);
+  const allDone = total > 0 && done === total;
+  const sgn = v => (v >= 0 ? '+' : '') + v.toFixed(1), pl = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  const m = { title: String(cfg.name || 'Tournament'), allDone, done, total, mode, uneven, hero: null, second: null, podium: null, notes: [], rows: [], games: [] };
+  const when = new Date((activeTid && window._tUpdatedAt) || Date.now());
+  m.sub = when.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }) + ' · ' + pl(list.length, 'player') + ' · ' + (allDone ? pl(total, 'game') : done + ' of ' + total + ' games played');
+
+  if (fin && fin.scored > 0) {
+    const champs = fin.rows.filter(r => r.place === 1);
+    if (champs.length) m.hero = { icon: '🏆', label: champs.length > 1 ? 'Co-Champions' : 'Champion', name: champs.map(r => r.name).join(' & '), line: 'Won the championship game ' + champs[0].score };
+    const all = fin.rows.concat(fin.rest), count = {}; all.forEach(r => { count[r.place] = (count[r.place] || 0) + 1; });
+    const medal = p => p === 1 ? '🥇' : p === 3 ? '🥉' : p === 2 ? '🥈' : '';
+    m.podium = all.map(r => ({ place: r.place, tag: (medal(r.place) ? medal(r.place) + ' ' : '') + (count[r.place] > 1 ? 'T-' : '') + placeLabel(r.place), name: r.name, res: r.won === true ? 'W ' + r.score : r.won === false ? 'L ' + r.score : 'RR', won: r.won }));
+    if (!fin.complete) m.notes.push('🏁 Finals in progress: ' + fin.scored + ' of ' + fin.total + ' played');
+  } else if (fin) m.notes.push('🏁 Finals are set. The final standings come in with the scores.');
+
+  if (!m.hero && cfg.h2h && cfg.players.length === 2) {
+    const [A, B] = cfg.players; let wa = 0, wb = 0, pa = 0, pb = 0;
+    live.forEach(g => { const s = scores[g.key]; if (!s || s.s1 == null || s.s2 == null) return; const aOnT1 = g.t1.some(p => p === A); const sa = aOnT1 ? s.s1 : s.s2, sb = aOnT1 ? s.s2 : s.s1; pa += sa; pb += sb; if (sa > sb) wa++; else if (sb > sa) wb++; });
+    const lead = wa === wb ? null : (wa > wb ? A : B), lw = Math.max(wa, wb), ll = Math.min(wa, wb);
+    m.hero = { icon: lead ? '🏆' : '🤝', label: lead ? (allDone ? 'Winner' : 'Leading') : 'All square', name: lead || (A + ' & ' + B), line: (lead ? lw + '–' + ll : wa + '–' + wb) + ' in games · points ' + (lead === B ? pb + '–' + pa : pa + '–' + pb) };
   }
+  const champ = list[0];
+  if (allDone && champ && !(fin && fin.scored > 0) && !cfg.h2h) {
+    m.hero = { icon: '🏆', label: 'Champion', name: champ.name, line: champ.ptsFor + ' pts · ' + pl(champ.wins, 'win') + ' · ' + sgn(champ.avgDiff) + ' avg diff' };
+    const secondaryIsWins = mode !== 'wins';
+    const bySec = list.slice().sort(secondaryIsWins ? ((a, b) => b.wins - a.wins || b.avgDiff - a.avgDiff) : ((a, b) => b.avgDiff - a.avgDiff || b.wins - a.wins));
+    const secLeader = bySec[0];
+    const tiedSec = bySec.filter(p => secondaryIsWins ? p.wins === secLeader.wins : Math.abs(p.avgDiff - secLeader.avgDiff) < 1e-9);
+    if (secLeader && secLeader.name !== champ.name && mode !== 'pts') m.second = { label: secondaryIsWins ? 'Most Wins' : 'Best Avg Diff', names: tiedSec.map(p => p.name).join(' & '), line: pl(secLeader.wins, 'win') + ' · ' + sgn(secLeader.avgDiff) + ' avg diff' };
+  }
+  if (uneven) m.notes.push(mode === 'wins' ? '⚠ Uneven games (byes): ranked by Win %, Avg Diff breaks ties' : '⚠ Uneven games played (byes)');
+
+  m.tableLabel = hasFinals ? (showAll ? 'Standings' : 'Round Robin Standings') : allDone ? 'Final Standings' : 'Standings';
+  m.tableNote = hasFinals ? (showAll ? 'all games, finals included' : 'finals not included') : allDone ? '' : 'after ' + done + ' of ' + total + ' games';
+  m.rows = list.map((p, i) => ({ rank: i + 1, name: p.name, sub: p.games === 0 ? 'no games yet' : p.lowSample ? '⚠ ' + p.games + ' of ' + st.maxGames + ' games' : '', subWarn: p.games > 0,
+    w: uneven ? (p.games ? Math.round(100 * p.wins / p.games) : 0) + '%' : String(p.wins), wl: uneven ? '(' + p.wins + '-' + (p.games - p.wins) + ')' : '',
+    pts: String(p.ptsFor), ag: String(p.ptsAgainst), g: String(p.games), avg: sgn(p.avgDiff), sign: p.avgDiff > 0 ? 1 : p.avgDiff < 0 ? -1 : 0 }));
+  m.ranked = mode === 'avg' ? (uneven ? 'Avg Point Differential (Win % breaks ties)' : 'Avg Point Differential (wins break ties)') : mode === 'wins' ? (uneven ? 'Win % (Avg Diff breaks ties)' : 'Wins (Avg Diff breaks ties)') : 'Most Points';
+  if (allDone) live.forEach(g => { const s = scores[g.key]; if (!s || s.s1 === null || s.s1 === undefined) return; m.games.push({ a: g.t1.join(' & '), b: g.t2.join(' & '), s1: s.s1, s2: s.s2, finals: !!g.finals }); });
+  return m;
+}
+
+// Draws the picture and returns its height. Runs twice: once on a scratch canvas to learn the height, once for real.
+function paintStatsImage(ctx, m, W, log) {
+  const css = getComputedStyle(document.documentElement), cv = (n, d) => (css.getPropertyValue(n) || '').trim() || d;
+  const C = { surface: cv('--surface', '#080E1E'), surface2: cv('--surface2', '#0D1728'), white: '#FFFFFF', muted: cv('--muted', '#5A7A99'), cyan: cv('--cyan', '#00F0FF'),
+    pink: cv('--pink', '#FF2D78'), yellow: cv('--yellow', '#FFE000'), aqua: cv('--aqua', '#00F5C4'), danger: cv('--danger', '#FF4F6B'), border: 'rgba(0,240,255,0.15)' };
+  const RUSSO = "'Russo One',sans-serif", EXO = "'Exo 2',sans-serif", DM = "'DM Sans',sans-serif";
+  const P = 24, IW = W - 2 * P, MID = W / 2;
+  const setF = (wt, px, fam) => { ctx.font = wt + ' ' + px + 'px ' + fam; };
+  const ls = px => { try { ctx.letterSpacing = px + 'px'; } catch (e) {} };
+  const wid = s => ctx.measureText(String(s)).width;
+  const txt = (s, x, y, align, color) => { ctx.textAlign = align || 'left'; ctx.fillStyle = color; ctx.fillText(String(s), x, y); if (log) log.push(String(s)); };
+  const box = (x, y, w, h, r, fill, stroke) => {
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = 1; ctx.stroke(); }
+  };
+  // cut with an ellipsis (Array.from keeps emoji whole)
+  const clip = (s, maxW) => { s = String(s); if (wid(s) <= maxW) return s; const ch = Array.from(s); while (ch.length > 1 && wid(ch.join('') + '…') > maxW) ch.pop(); return ch.join('').trimEnd() + '…'; };
+  // shrink the font until the text fits, then cut. Leaves the chosen font set on the context.
+  const fit = (s, maxW, wt, px, minPx, fam) => { let size = px; setF(wt, size, fam); while (size > minPx && wid(s) > maxW) { size -= 0.5; setF(wt, size, fam); } return clip(s, maxW); };
+  const wrap = (s, maxW, maxLines) => {
+    const words = String(s).split(/\s+/).filter(Boolean), lines = []; let cur = '';
+    for (const w of words) { const t = cur ? cur + ' ' + w : w; if (!cur || wid(t) <= maxW) cur = t; else { lines.push(cur); cur = w; } }
+    if (cur) lines.push(cur);
+    if (lines.length > maxLines) { const keep = lines.slice(0, maxLines); keep[maxLines - 1] = clip(lines.slice(maxLines - 1).join(' '), maxW); return keep; }
+    return lines.map(l => clip(l, maxW));
+  };
+  ctx.textBaseline = 'alphabetic';
+  let y = 34;
+
+  // header
+  setF('400', 11, RUSSO); ls(3); txt('🏓 PB TOURNEY', MID, y, 'center', C.cyan); ls(0);
+  y += 8; setF('400', 24, RUSSO);
+  wrap(m.title, IW, 2).forEach(l => { y += 29; txt(l, MID, y, 'center', C.white); });
+  y += 22; setF('600', 13, DM); txt(clip(m.sub, IW), MID, y, 'center', C.muted);
+  y += 20;
+
+  // champion / leader
+  if (m.hero) {
+    const h = m.hero, maxW = IW - 40; let size = 34; setF('400', size, RUSSO); ls(1);
+    while (size > 22 && wid(h.name) > maxW) { size -= 1; setF('400', size, RUSSO); }
+    const nl = wrap(h.name, maxW, 2), bh = 20 + 46 + 24 + nl.length * (size + 6) + 26 + 22;
+    ls(0);
+    const g = ctx.createLinearGradient(P, y, P + IW, y + bh); g.addColorStop(0, 'rgba(255,45,120,0.15)'); g.addColorStop(1, 'rgba(155,93,229,0.12)');
+    box(P, y, IW, bh, 20, g, 'rgba(255,45,120,0.32)');
+    let yy = y + 20 + 42; ctx.font = '42px ' + DM; txt(h.icon, MID, yy, 'center', C.white);
+    yy += 26; setF('400', 11, RUSSO); ls(5); txt(String(h.label).toUpperCase(), MID, yy, 'center', C.yellow);
+    setF('400', size, RUSSO); ls(1);
+    nl.forEach(l => { yy += size + 6; const tw = wid(l), tg = ctx.createLinearGradient(MID - tw / 2, 0, MID + tw / 2, 0); tg.addColorStop(0, C.yellow); tg.addColorStop(0.5, C.pink); tg.addColorStop(1, C.cyan); txt(l, MID, yy, 'center', tg); });
+    ls(0); yy += 26; setF('700', 14, EXO); txt(clip(h.line, maxW), MID, yy, 'center', C.muted);
+    y += bh + 14;
+  }
+  if (m.second) {
+    const s = m.second, bh = 72; box(P, y, IW, bh, 14, 'rgba(255,224,0,0.06)', 'rgba(255,224,0,0.35)');
+    ctx.font = '26px ' + DM; txt('🥇', P + 16, y + 46, 'left', C.white);
+    setF('400', 10, RUSSO); ls(2); txt(String(s.label).toUpperCase(), P + 60, y + 23, 'left', C.yellow); ls(0);
+    txt(fit(s.names, IW - 76, '400', 17, 12, RUSSO), P + 60, y + 44, 'left', C.white);
+    setF('700', 11, DM); txt(clip(s.line, IW - 76), P + 60, y + 60, 'left', C.muted);
+    y += bh + 14;
+  }
+
+  // final standings (after finals)
+  if (m.podium) {
+    const rh = 36, bh = 14 + 14 + 18 + 10 + m.podium.length * (rh + 5) + 9;
+    box(P, y, IW, bh, 14, C.surface, 'rgba(255,224,0,0.3)');
+    let yy = y + 14 + 12; setF('400', 12, RUSSO); ls(2); txt('🏅 FINAL STANDINGS', P + 14, yy, 'left', C.yellow); ls(0);
+    yy += 18; setF('600', 11, DM); txt(clip('Decided by the finals · everyone else follows by round-robin rank', IW - 28), P + 14, yy, 'left', C.muted);
+    yy += 10;
+    m.podium.forEach(r => {
+      box(P + 14, yy, IW - 28, rh, 10, C.surface2, r.place === 1 ? 'rgba(255,224,0,0.5)' : C.border);
+      setF('400', 12, RUSSO); txt(r.tag, P + 24, yy + 23, 'left', r.place === 1 ? C.yellow : C.cyan);
+      setF('700', 11, DM); const rw = wid(r.res); txt(r.res, P + IW - 24, yy + 23, 'right', r.won === true ? C.aqua : r.won === false ? C.danger : C.muted);
+      txt(fit(r.name, IW - 48 - 80 - rw - 12, '700', 14, 10, DM), P + 24 + 80, yy + 23, 'left', C.white);
+      yy += rh + 5;
+    });
+    y += bh + 14;
+  }
+  m.notes.forEach(n => {
+    setF('600', 12, DM); const lines = wrap(n, IW - 28, 2), bh = 20 + lines.length * 16;
+    box(P, y, IW, bh, 10, C.surface, 'rgba(255,224,0,0.2)'); lines.forEach((l, i) => txt(l, P + 14, y + 23 + i * 16, 'left', C.yellow));
+    y += bh + 12;
+  });
+
+  // standings table
+  y += 6; setF('400', 12, RUSSO); ls(2); const tl = '📋 ' + String(m.tableLabel).toUpperCase(); txt(tl, P, y + 12, 'left', C.cyan); const tlw = wid(tl); ls(0);
+  if (m.tableNote) { setF('700', 10, DM); txt(clip('(' + m.tableNote + ')', IW - tlw - 8), P + tlw + 8, y + 12, 'left', C.muted); }
+  y += 22;
+  const cols = [{ k: 'w', t: m.uneven ? 'W%' : 'W', w: m.uneven ? 92 : 50 }, { k: 'pts', t: 'PTS', w: 56 }, { k: 'ag', t: 'AG', w: 54 }, { k: 'g', t: 'G', w: 38 }, { k: 'avg', t: 'AVG', w: 64 }];
+  const nameW = IW - cols.reduce((a, c) => a + c.w, 0), sortK = m.mode === 'wins' ? 'w' : m.mode === 'pts' ? 'pts' : 'avg';
+  let cx = P + nameW; cols.forEach(c => { c.x = cx; cx += c.w; });
+  // A name keeps one line while it fits at 13px or more; a longer one wraps onto two lines so its ending (often the
+  // part that tells two players apart) is not cut off. The row grows to hold it.
+  const lay = m.rows.map(r => {
+    setF('400', 20, RUSSO); const rkW = Math.max(24, wid(String(r.rank)) + 6), nx = P + 4 + rkW + 4, avail = nameW - (nx - P) - 6, up = String(r.name).toUpperCase();
+    let size = 17; setF('900', size, EXO); while (size > 13 && wid(up) > avail) { size -= 0.5; setF('900', size, EXO); }
+    const lines = wid(up) <= avail ? [up] : wrap(up, avail, 2);
+    return { nx, size, lines, h: 46 + (lines.length > 1 ? 12 : 0) + (r.sub ? (lines.length > 1 ? 14 : 12) : 0) };
+  });
+  const bodyH = lay.reduce((a, l) => a + l.h, 0), headH = 38, sc = cols.find(c => c.k === sortK);
+  ctx.fillStyle = 'rgba(0,240,255,0.07)'; ctx.fillRect(sc.x, y + headH, sc.w, bodyH);
+  setF('400', 12, RUSSO); ls(1.5);
+  txt('PLAYER', P + 4, y + 24, 'left', C.muted);
+  cols.forEach(c => txt(c.t + (c.k === sortK ? ' ▾' : ''), c.x + c.w / 2, y + 24, 'center', c.k === sortK ? C.cyan : C.muted));
+  ls(0);
+  ctx.fillStyle = C.border; ctx.fillRect(P, y + headH - 1, IW, 1); ctx.fillStyle = C.cyan; ctx.fillRect(sc.x, y + headH - 2, sc.w, 2);
+  y += headH;
+  m.rows.forEach((r, i) => {
+    const L = lay[i], h = L.h, n = L.lines.length, lh = n > 1 ? 16 : 18, top = y + (h - (n * lh + (r.sub ? 13 : 0))) / 2;
+    setF('400', 20, RUSSO);
+    let rc = C.muted; if (i === 0) { rc = ctx.createLinearGradient(P + 4, y, P + 4 + 24, y + h); rc.addColorStop(0, C.yellow); rc.addColorStop(1, C.pink); }
+    txt(String(r.rank), P + 4, y + h / 2 + 7, 'left', rc);
+    setF('900', L.size, EXO); L.lines.forEach((l, j) => txt(l, L.nx, top + lh * (j + 1) - (n > 1 ? 3.5 : 3), 'left', C.white));
+    if (r.sub) { setF('700', 9.5, DM); txt(r.sub, L.nx, top + n * lh + 10, 'left', r.subWarn ? C.yellow : C.muted); }
+    const ny = y + h / 2 + 6, col = k => cols.find(c => c.k === k), on = k => k === sortK;
+    const cW = col('w');
+    if (r.wl) { setF('700', 16, DM); const a = wid(r.w); setF('700', 10, DM); const b = wid(r.wl), x0 = cW.x + (cW.w - a - 4 - b) / 2; setF('700', 16, DM); txt(r.w, x0, ny, 'left', on('w') ? C.cyan : C.white); setF('700', 10, DM); txt(r.wl, x0 + a + 4, ny, 'left', C.muted); }
+    else { setF('700', 16, DM); txt(r.w, cW.x + cW.w / 2, ny, 'center', on('w') ? C.cyan : C.white); }
+    setF('700', 16, DM);
+    txt(r.pts, col('pts').x + col('pts').w / 2, ny, 'center', C.cyan);
+    txt(r.ag, col('ag').x + col('ag').w / 2, ny, 'center', C.white);
+    txt(r.g, col('g').x + col('g').w / 2, ny, 'center', C.muted);
+    txt(r.avg, col('avg').x + col('avg').w / 2, ny, 'center', on('avg') ? C.cyan : r.sign > 0 ? C.aqua : r.sign < 0 ? C.danger : C.white);
+    if (i < m.rows.length - 1) { ctx.fillStyle = 'rgba(255,255,255,0.05)'; ctx.fillRect(P, y + h - 1, IW, 1); }
+    y += h;
+  });
+  y += 14; box(P, y, IW, 38, 10, C.surface, C.border);
+  setF('600', 12, DM); const rp = '🏆 Ranked by: ', rpw = wid(rp); txt(rp, P + 14, y + 24, 'left', C.muted);
+  setF('700', 12, DM); txt(clip(m.ranked, IW - 28 - rpw), P + 14 + rpw, y + 24, 'left', C.cyan);
+  y += 38;
+
+  // every game, once they are all in
+  if (m.games.length) {
+    y += 26; setF('400', 12, RUSSO); ls(2); txt('⚡ ALL GAMES', P, y, 'left', C.cyan); ls(0); y += 12;
+    m.games.forEach(g => {
+      const scoreW = 86, tw = IW - 28 - scoreW, pre = g.finals ? '🏁 ' : '';
+      setF('700', 12.5, DM); const vs = ' vs ', one = wid(pre + g.a + vs + g.b) <= tw, h = one ? 40 : 56, w1 = g.s1 > g.s2;
+      box(P, y, IW, h, 10, C.surface2, g.finals ? 'rgba(255,224,0,0.35)' : C.border);
+      if (one) { let x = P + 14; const by = y + 25; txt(pre + g.a, x, by, 'left', C.white); x += wid(pre + g.a); txt(vs, x, by, 'left', C.muted); x += wid(vs); txt(g.b, x, by, 'left', C.white); }
+      else { txt(clip(pre + g.a, tw), P + 14, y + 23, 'left', C.white); const v = 'vs ', vw = wid(v); txt(v, P + 14, y + 41, 'left', C.muted); txt(clip(g.b, tw - vw), P + 14 + vw, y + 41, 'left', C.white); }
+      setF('400', 14, RUSSO); const sy = y + h / 2 + 5, X = P + IW - 14, s2 = String(g.s2), dash = ' – ', s2w = wid(s2), dw = wid(dash);
+      txt(s2, X, sy, 'right', !w1 ? C.cyan : C.white); txt(dash, X - s2w, sy, 'right', C.muted); txt(String(g.s1), X - s2w - dw, sy, 'right', w1 ? C.cyan : C.white);
+      y += h + 6;
+    });
+  }
+
+  // footer
+  y += 28; setF('400', 11, RUSSO); ls(2); txt('🏓 PB TOURNEY · MIKEK.AI/PBT', MID, y, 'center', C.muted); ls(0);
+  return y + 26;
+}
+
+window.buildStatsCanvas = function(m) {
+  m = m || statsImageModel(); if (!m) return null;
+  const W = 540, H = Math.ceil(paintStatsImage(document.createElement('canvas').getContext('2d'), m, W, null));
+  // 2x for sharp text. A very long tournament backs off so the canvas stays under the iPhone canvas size limit.
+  let S = 2; const MAXPX = 12e6; if (W * S * H * S > MAXPX) S = Math.max(1, Math.sqrt(MAXPX / (W * H)));
+  const c = document.createElement('canvas'); c.width = Math.round(W * S); c.height = Math.round(H * S);
+  const ctx = c.getContext('2d'); ctx.scale(c.width / W, c.height / H);
+  ctx.fillStyle = '#04060F'; ctx.fillRect(0, 0, W, H);
+  const glow = ctx.createRadialGradient(W / 2, -30, 0, W / 2, -30, W * 0.95); glow.addColorStop(0, 'rgba(0,144,255,0.24)'); glow.addColorStop(1, 'rgba(0,144,255,0)');
+  ctx.fillStyle = glow; ctx.fillRect(0, 0, W, Math.min(H, W));
+  const log = []; paintStatsImage(ctx, m, W, log);
+  window._statsImg = { w: c.width, h: c.height, scale: S, texts: log, model: m };
+  return c;
+};
+window.canShareFile = function(file) { try { return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) { return false; } };
+window.saveStatsImage = async function() {
+  if (!cfg) return;
+  const base = (String(cfg.name || 'tournament') + ' results').replace(/[^\w\- ]+/g, ' ').trim().replace(/\s+/g, '-').toLowerCase().slice(0, 60) || 'tournament-results';
+  let dataUrl = '', file = null;
+  try {
+    // The fonts are normally loaded already (the Stats page uses all of them). Only wait when one is missing.
+    const m = statsImageModel(); if (!m) return;
+    try {
+      const need = ["400 12px 'Russo One'", "900 17px 'Exo 2'", "600 12px 'DM Sans'", "700 12px 'DM Sans'"].concat(m.hero ? ["700 14px 'Exo 2'"] : []);
+      if (document.fonts && document.fonts.check && need.some(f => !document.fonts.check(f))) await Promise.race([Promise.all(need.map(f => document.fonts.load(f))), new Promise(r => setTimeout(r, 1500))]);
+    } catch (e) {}
+    const canvas = window.buildStatsCanvas(m); if (!canvas) return;
+    dataUrl = canvas.toDataURL('image/png');
+    file = window.photoToFile(dataUrl, base + '.png');
+    if (!file || file.size < 1000) throw new Error('the picture came out empty');
+  } catch (e) { alert('Could not make the image: ' + (e && e.message || e)); return; }
+  const title = (cfg.name || 'Tournament') + ' Results 🏓';
+  window._statsShare = { dataUrl, file, title, name: base + '.png' };
+  // Straight to the share sheet while the tap still counts (nothing slow runs before this line).
+  if (window.canShareFile(file)) {
+    try { await navigator.share({ files: [file], title }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  window.showImageSheet();
+};
+// Fallback when the share sheet is missing or refuses: show the picture with its own Share button (a fresh tap) and
+// the press-and-hold route. Computers get a Download button.
+window.showImageSheet = function() {
+  const s = window._statsShare; if (!s) return;
+  let ov = document.getElementById('imgSheet'); if (ov) ov.remove();
+  ov = document.createElement('div'); ov.id = 'imgSheet';
+  ov.style.cssText = 'position:fixed;inset:0;z-index:990;background:rgba(4,6,15,0.97);display:flex;flex-direction:column;padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);';
+  const can = window.canShareFile(s.file);
+  let dl = ''; if (!can) { try { dl = URL.createObjectURL(s.file); } catch (e) { dl = s.dataUrl; } }
+  const big = 'display:block;width:100%;box-sizing:border-box;padding:13px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;text-align:center;text-decoration:none;';
+  ov.innerHTML = '<div style="flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 16px 12px;text-align:center;">'
+    + '<img id="imgSheetPic" alt="Tournament results" src="' + s.dataUrl + '" style="width:100%;max-width:420px;height:auto;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.6);-webkit-touch-callout:default;"></div>'
+    + '<div style="flex:0 0 auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface);"><div style="max-width:420px;margin:0 auto;">'
+    + (can ? '<button id="imgSheetShare" onclick="shareStatsImageNow()" style="' + big + '">📤 Share / Save Image</button>'
+           : '<a id="imgSheetDl" href="' + dl + '" download="' + escInfo(s.name) + '" style="' + big + '">⬇ Download Image</a>')
+    + '<div style="margin-top:8px;color:var(--muted);font-size:11.5px;font-weight:600;text-align:center;line-height:1.5;">' + (can ? 'Opens your share sheet: Save Image, AirDrop, text it, post it.<br>' : '') + 'Or press and hold the picture to save it.</div>'
+    + '<button id="imgSheetClose" onclick="document.getElementById(\'imgSheet\').remove()" style="display:block;width:100%;margin-top:10px;padding:11px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Close</button>'
+    + '</div></div>';
+  document.body.appendChild(ov);
+};
+window.shareStatsImageNow = function() {
+  const s = window._statsShare; if (!s) return;
+  // called straight from the tap with nothing awaited first, so the iPhone allows the share sheet
+  try {
+    navigator.share({ files: [s.file], title: s.title }).then(() => { const ov = document.getElementById('imgSheet'); if (ov) ov.remove(); },
+      e => { if (e && e.name === 'AbortError') return; copiedToast('Press and hold the picture to save it'); });
+  } catch (e) { copiedToast('Press and hold the picture to save it'); }
 };
 
 window.toggleStatsFinals = function() { window._statsInclFinals = !window._statsInclFinals; renderStandings(); };
@@ -11630,7 +11887,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-09.5';
+window.BUILD_TAG = 'v2026-12-10.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
