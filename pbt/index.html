@@ -399,6 +399,52 @@
      sit as close to the edge as iOS lets a web app paint. dl-c is switched on by the layout script (Duo, rail showing,
      tall enough for nine icons); dl-left puts the same rail on the left edge. ── */
   .rx { display:none !important; }
+  /* Community photo feed */
+  /* four tabs share the row by the width of their words, so none is squeezed on a narrow screen */
+  #chatTabs { gap:5px; }
+  #chatTabs .rtbtn { flex:1 1 auto; min-width:0; padding:9px 3px; letter-spacing:0.6px; white-space:nowrap; overflow:hidden; }
+  @media (max-width:400px) { #chatTabs .rtbtn { font-size:9.5px; letter-spacing:0.3px; } }
+  #chatTabs .cdot { min-width:15px; height:15px; padding:0 4px; font-size:9px; vertical-align:middle; }
+  .pf-bar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+  .pf-chip { padding:8px 10px; border-radius:99px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
+  .pf-chip.on { background:rgba(0,240,255,0.1); border-color:var(--cyan); color:var(--cyan); }
+  .pf-add { margin-left:auto; padding:9px 10px; border-radius:10px; border:none; background:linear-gradient(135deg,var(--cyan),var(--blue)); color:#04060F; font-family:'Russo One',sans-serif; font-size:10px; letter-spacing:0.5px; text-transform:uppercase; cursor:pointer; white-space:nowrap; }
+  .pf-card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:13px; margin-bottom:14px; }
+  .pf-card.pf-mem { border-color:rgba(255,224,0,0.4); background:linear-gradient(135deg,rgba(255,224,0,0.07),rgba(255,45,120,0.07)); }
+  .pf-memlbl { font-family:'Russo One',sans-serif; font-size:10.5px; letter-spacing:2px; text-transform:uppercase; color:var(--yellow); margin-bottom:7px; }
+  .pf-title { font-family:'Russo One',sans-serif; font-size:14.5px; letter-spacing:0.5px; color:var(--white); line-height:1.25; overflow-wrap:anywhere; }
+  .pf-sub { font-size:11.5px; color:var(--muted); font-weight:600; margin-top:3px; line-height:1.45; }
+  .pf-there { color:var(--aqua); }
+  .pf-grid { display:grid; gap:4px; margin-top:10px; border-radius:12px; overflow:hidden; grid-template-columns:1fr; }
+  .pf-grid.n2, .pf-grid.n3 { grid-template-columns:1fr 1fr; }
+  .pf-grid.n4 { grid-template-columns:repeat(3,1fr); }
+  .pf-tile { position:relative; background:var(--surface2); aspect-ratio:1; overflow:hidden; cursor:pointer; }
+  .pf-grid.n1 .pf-tile { aspect-ratio:4/3; }
+  .pf-tile.big { grid-column:1/-1; aspect-ratio:16/10; }
+  .pf-tile img { width:100%; height:100%; object-fit:cover; display:block; }
+  .pf-tile img:not([src]) { visibility:hidden; }
+  .pf-more { position:absolute; inset:0; background:rgba(4,6,15,0.62); color:#fff; font-family:'Russo One',sans-serif; font-size:20px; display:flex; align-items:center; justify-content:center; }
+  .pf-who { margin-top:10px; font-size:12.5px; font-weight:700; color:var(--white); line-height:1.7; }
+  .pf-name { cursor:pointer; }
+  .pf-foot { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:6px; min-height:20px; }
+  .pf-by { font-size:11px; color:var(--muted); font-weight:600; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pf-acts { display:flex; gap:14px; flex:0 0 auto; }
+  .pf-act { font-size:12px; font-weight:800; color:var(--cyan); cursor:pointer; white-space:nowrap; padding:6px 0; }
+  .pf-empty { text-align:center; padding:34px 16px; color:var(--muted); font-weight:600; font-size:13px; line-height:1.6; }
+  .pf-end { text-align:center; padding:6px 0 10px; color:var(--muted); font-size:11.5px; font-weight:600; }
+  .pf-morebtn { display:block; width:100%; padding:12px; background:transparent; border:1px solid var(--border); color:var(--cyan); border-radius:12px; font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; margin-bottom:10px; }
+  .pf-sheet { width:100%; max-width:560px; max-height:86vh; overflow-y:auto; box-sizing:border-box; background:var(--surface); border:1px solid var(--border); border-radius:20px 20px 0 0; padding:18px 16px calc(16px + env(safe-area-inset-bottom)); }
+  .pf-sheet-t { font-family:'Russo One',sans-serif; font-size:15px; letter-spacing:2px; text-transform:uppercase; color:var(--white); }
+  .pf-sheet-s { font-size:12.5px; color:var(--muted); font-weight:600; margin:4px 0 12px; }
+  .pf-sheet-x { display:block; width:100%; margin-top:10px; padding:12px; background:transparent; border:1px solid var(--border); color:var(--muted); border-radius:12px; font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; cursor:pointer; }
+  .pf-game { display:flex; align-items:center; gap:10px; min-height:52px; box-sizing:border-box; padding:10px 12px; border-radius:12px; background:var(--surface2); border:1px solid var(--border); margin-bottom:6px; cursor:pointer; }
+  .pf-game-n { font-weight:800; font-size:13.5px; color:var(--white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pf-game-s { font-size:11.5px; color:var(--muted); font-weight:600; margin-top:2px; }
+  .pf-game-go { flex:0 0 auto; font-family:'Russo One',sans-serif; font-size:10.5px; letter-spacing:1px; text-transform:uppercase; color:var(--cyan); border:1px solid rgba(0,240,255,0.4); border-radius:9px; padding:7px 10px; }
+  .pf-live { display:inline-block; margin-right:6px; padding:1px 7px; border-radius:99px; background:var(--pink); color:#fff; font-size:9.5px; font-weight:800; letter-spacing:1px; text-transform:uppercase; vertical-align:middle; }
+  /* "Community" is a long word for a small tab: keep it on one line */
+  #navChat .blbl { letter-spacing:0.3px; }
+  html.rail #navChat .blbl { font-size:6.5px; letter-spacing:0; }
   /* Group text: tap a recipient to leave them out */
   .gtrow { display:flex; align-items:center; gap:10px; min-height:44px; box-sizing:border-box; padding:8px 10px; border-radius:10px; background:var(--surface2); border:1px solid rgba(0,240,255,0.28); margin-bottom:5px; cursor:pointer; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
   .gtrow:focus-visible { outline:2px solid var(--cyan); outline-offset:2px; }
@@ -1465,9 +1511,9 @@
     </div>
     <div style="color:var(--muted);font-size:14px;font-weight:600;margin-bottom:22px;">Everything PB Tourney can do — free, works on any phone, installs to your home screen. Updated with the ✨ assistant, Community and level group chats, group messages, notifications, friends, fair-fight matchups, final standings and reliability scores.</div>
 
-    <div class="guide-card"><div class="guide-icon">🧭</div><div><div class="guide-t">Getting Around</div><div class="guide-s">Bottom bar: <b>💬 Chat</b> (groups, messages, friends, assistant), <b>📅 Games</b> (upcoming sessions to join), <b>🎮 Live</b> (tonight's tournament games), <b>📊 Stats</b> (standings, podium, photos) and <b>👤 Profile</b>. The pink <b>➕ New Game</b> button up top does the three things you came for: schedule a sign-up game, start a tournament right now, or ask the assistant. 🔍 finds any player, ❤️ is your notifications, 🏆 the leaderboard, ☰ everything else.</div></div></div>
+    <div class="guide-card"><div class="guide-icon">🧭</div><div><div class="guide-t">Getting Around</div><div class="guide-s">Bottom bar: <b>💬 Community</b> (groups, messages, friends, photos), <b>📅 Games</b> (upcoming sessions to join), <b>🎮 Live</b> (tonight's tournament games), <b>📊 Stats</b> (standings, podium, photos) and <b>👤 Profile</b>. The pink <b>➕ New Game</b> button up top does the three things you came for: schedule a sign-up game, start a tournament right now, or ask the assistant. 🔍 finds any player, ❤️ is your notifications, 🏆 the leaderboard, ☰ everything else.</div></div></div>
 
-    <div class="guide-card"><div class="guide-icon">✨</div><div><div class="guide-t">The Assistant</div><div class="guide-s">Chat → <b>✨ Assistant</b>. Tell it what you want in plain English: "set up a game at Brickell Place Thursday at 7", "move Thursday to 8–10 at Dinko", "make it 6 spots", "add Tony to Saturday", "invite everyone 4.5+", "who's free Nov 8?", "Natalia is in Dallas next weekend, free after". It creates <b>and edits</b> games (players stay signed up and get told), copies a past event with its full details, manages rosters, invites by level or group or name, posts to groups, pulls stats, logs availability, and cancels games when you clearly ask. The few things it can't do (merge players, fix tournament scores, refunds) it points you to.</div></div></div>
+    <div class="guide-card"><div class="guide-icon">✨</div><div><div class="guide-t">The Assistant</div><div class="guide-s">Tap <b>✨ AI</b> in the main menu. Tell it what you want in plain English: "set up a game at Brickell Place Thursday at 7", "move Thursday to 8–10 at Dinko", "make it 6 spots", "add Tony to Saturday", "invite everyone 4.5+", "who's free Nov 8?", "Natalia is in Dallas next weekend, free after". It creates <b>and edits</b> games (players stay signed up and get told), copies a past event with its full details, manages rosters, invites by level or group or name, posts to groups, pulls stats, logs availability, and cancels games when you clearly ask. The few things it can't do (merge players, fix tournament scores, refunds) it points you to.</div></div></div>
 
     <div class="guide-card"><div class="guide-icon">📲</div><div><div class="guide-t">Install It Like an App</div><div class="guide-s">Open mikek.ai/pbt in Safari, tap <b>Share → Add to Home Screen</b> (Android: menu → Install app). You get our icon and the app opens full screen with no browser bars. The <b>📲 Install the App</b> item in the menu walks you through it. When a new build ships, a blue <b>New version available</b> pill appears — tap it once.</div></div></div>
 
@@ -1499,7 +1545,8 @@
 
     <div class="guide-card"><div class="guide-icon">💎</div><div><div class="guide-t">DPR — Our In-House DUPR</div><div class="guide-s">Every player gets a <b>DPR</b> (Diamond Performance Rating) on the familiar DUPR scale, computed from every game ever logged here. It works like the pros' rating: <b>every point counts against expectation</b> — who you played WITH, who you played AGAINST, and the score. Hang close as the underdog and your rating climbs even in a loss. Under 10 games shows <b>PROV</b> (provisional) until your number settles. Updates the moment scores go in.</div></div></div>
 
-    <div class="guide-card"><div class="guide-icon">💬</div><div><div class="guide-t">Chat, Messages &amp; Friends</div><div class="guide-s">Open <b class="glink" onclick="openChat()">Chat</b> from the menu. A <b>🌎 Community</b> group for everyone on the app, plus level groups <b>5.0+ Elite</b>, <b>4.5+ Club</b>, <b>4.0+ Crew</b> and <b>3.5+ Open</b> — each open to that level and up. Groups you haven't unlocked yet show small and grey with how far away you are. Your level is your 💎 DPR once you have 5 games, otherwise the DUPR on your profile. <b>Messages</b> are private chats: search a name or tap 💬 Message on any profile, or tap <b>👥 Group</b> to start a group thread like iMessage (name it, tick people, add more later). Group member counts only count people with accounts; "+N not on app" are players who've been in tournaments but never signed up — share the app link with them. Organizers also get <b>📱 Group Text Everyone Signed Up</b> on a session page, which opens Messages with everyone's number. <b>Follow</b> players from their profile and they land in your Friends tab with one-tap messaging. Each group shows <b>who's in it</b> (everyone at that DPR and up) — tap 👥 members. The <b>❤️ Notifications</b> button next to the trophy collects everything: new messages, group activity, new followers and game invites. From any session page you can <b>🎟 Invite Friends</b> (they get a notification) or <b>💬 Post to Chat</b>. In any chat, the <b>🎟 button</b> attaches an upcoming game to your message as a card with a <b>View &amp; Join</b> button — no links to paste. Everyone follows Mike by default and Mike follows you back; unfollow any time.</div></div></div>
+    <div class="guide-card"><div class="guide-icon">💬</div><div><div class="guide-t">Community: Groups, Messages &amp; Friends</div><div class="guide-s">Open <b class="glink" onclick="openChat()">Community</b> from the menu. A <b>🌎 Community</b> group for everyone on the app, plus level groups <b>5.0+ Elite</b>, <b>4.5+ Club</b>, <b>4.0+ Crew</b> and <b>3.5+ Open</b> — each open to that level and up. Groups you haven't unlocked yet show small and grey with how far away you are. Your level is your 💎 DPR once you have 5 games, otherwise the DUPR on your profile. <b>Messages</b> are private chats: search a name or tap 💬 Message on any profile, or tap <b>👥 Group</b> to start a group thread like iMessage (name it, tick people, add more later). Group member counts only count people with accounts; "+N not on app" are players who've been in tournaments but never signed up — share the app link with them. Organizers also get <b>📱 Group Text Everyone Signed Up</b> on a session page, which opens Messages with everyone's number. <b>Follow</b> players from their profile and they land in your Friends tab with one-tap messaging. Each group shows <b>who's in it</b> (everyone at that DPR and up) — tap 👥 members. The <b>❤️ Notifications</b> button next to the trophy collects everything: new messages, group activity, new followers and game invites. From any session page you can <b>🎟 Invite Friends</b> (they get a notification) or <b>💬 Post to Chat</b>. In any chat, the <b>🎟 button</b> attaches an upcoming game to your message as a card with a <b>View &amp; Join</b> button — no links to paste. Everyone follows Mike by default and Mike follows you back; unfollow any time.</div></div></div>
+    <div class="guide-card"><div class="guide-icon">📸</div><div><div class="guide-t">Photos</div><div class="guide-s"><b class="glink" onclick="openChat('photos')">Community → Photos</b> is everyone's photo feed: one card per game day, newest first, with who played. <b>My games</b> keeps the ones you played in, and a memory card brings back a game from this week months or years ago. Tap a photo to see it full size, swipe for the next one, and save or share it. To add yours: finish a game and tap <b>Add a photo from today</b> on its Stats page, or tap <b>＋ Add photos</b> in the feed and pick the game.</div></div></div>
 
     <div class="guide-card"><div class="guide-icon">🏅</div><div><div class="guide-t">How Winners Are Decided</div><div class="guide-s">The round robin seeds everyone. <b>Smart rule:</b> if everyone played the same number of games, rank by <b>wins</b> (Avg Diff breaks ties); if counts differ (byes, late arrivals), rank by <b>Avg Diff</b> (points scored minus allowed, per game) with Win % breaking ties, because raw wins can't be compared across unequal games. The app re-checks the counts after every score, so adding a late arrival, an injury, a cancelled game or an extra game can flip the table between wins and Avg Diff. Anyone who played fewer than half the games is flagged ⚠ and not seeded into finals; anyone with no games sits at the bottom. The Stats page says which rule is in effect and why. The <b>top 8 play finals</b>: 1&amp;4 vs 2&amp;3 for the championship and 5&amp;8 vs 6&amp;7 for 5th–8th. <b>The finals decide the podium</b>: championship winners are champions, their opponents finish 3rd, and the 5th–8th game decides 5th through 8th. Everyone else follows by round-robin rank. Finals are kept out of the round-robin table so they can never leapfrog a higher finalist. Tap <b>ℹ️ How rankings work</b> on the Stats page any time.</div></div></div>
 
@@ -1706,18 +1753,18 @@
     <button onclick="document.getElementById('groupMembersSheet').classList.add('hidden')" style="width:100%;margin-top:12px;padding:12px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:12px;font-family:'Russo One',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">Close</button>
   </div>
 </div>
-<!-- CHAT: level groups · messages · friends -->
+<!-- COMMUNITY: level groups · messages · friends · photo feed (the assistant opens here too, as its own screen) -->
 <div id="chatPage" class="hidden" style="position:fixed;inset:0;z-index:348;background:var(--bg);overflow-y:auto;padding:60px 16px 120px;overscroll-behavior:contain;overflow-x:hidden;touch-action:pan-y;">
   <div style="max-width:560px;margin:0 auto;">
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:10px;">
       <button onclick="goBack()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">← Back</button>
-      <div style="font-family:'Russo One',sans-serif;font-size:17px;letter-spacing:2px;color:var(--white);text-transform:uppercase;">💬 Chat</div>
+      <div id="chatTitle" style="font-family:'Russo One',sans-serif;font-size:17px;letter-spacing:2px;color:var(--white);text-transform:uppercase;">💬 Community</div>
     </div>
-    <div id="chatTabs" style="display:flex;gap:6px;margin-bottom:14px;">
-      <button class="rtbtn active" id="chatTabGroups" onclick="chatSetTab('groups')" style="flex:1;">Groups</button>
-      <button class="rtbtn" id="chatTabDms" onclick="chatSetTab('dms')" style="flex:1;">Messages <span id="chatDmBadge"></span></button>
-      <button class="rtbtn" id="chatTabFriends" onclick="chatSetTab('friends')" style="flex:1;">Friends</button>
-      <button class="rtbtn" id="chatTabAi" onclick="chatSetTab('ai')" style="flex:1;min-width:0;white-space:nowrap;">✨ AI</button>
+    <div id="chatTabs" style="display:flex;margin-bottom:14px;">
+      <button class="rtbtn active" id="chatTabGroups" onclick="chatSetTab('groups')">Groups</button>
+      <button class="rtbtn" id="chatTabDms" onclick="chatSetTab('dms')">Messages <span id="chatDmBadge"></span></button>
+      <button class="rtbtn" id="chatTabFriends" onclick="chatSetTab('friends')">Friends</button>
+      <button class="rtbtn" id="chatTabPhotos" onclick="chatSetTab('photos')">📸 Photos<span id="chatPhotoDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-left:5px;vertical-align:middle;"></span></button>
     </div>
     <div id="chatBody"></div>
   </div>
@@ -1949,7 +1996,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
   <button class="bbtn rx rx-new" onclick="openCreateChooser()" aria-label="New game"><span class="bicon rx-plus">＋</span><span class="blbl">New</span></button>
   <button class="bbtn rx rx-lb" onclick="openLeaderboard()" aria-label="Leaderboard"><span class="bicon">🏆</span><span class="blbl">Leaders</span></button>
   <button class="bbtn rx rx-notifs" onclick="openNotifs()" aria-label="Notifications"><span class="bicon-wrap"><span class="bicon">❤️</span><span id="notifDot2" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Alerts</span></button>
-  <button class="bbtn" id="navChat" onclick="openChat()"><span class="bicon-wrap"><span class="bicon">💬</span><span id="chatTabDot" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Chat</span></button>
+  <button class="bbtn" id="navChat" onclick="openChat()"><span class="bicon-wrap"><span class="bicon">💬</span><span id="chatTabDot" style="display:none;position:absolute;top:-4px;right:-12px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Community</span></button>
   <button class="bbtn" id="navHome" onclick="openSessions()"><span class="bicon">📅</span><span class="blbl">Events</span></button>
   <button class="bbtn" id="tabGames" onclick="closeAllOverlaysAndShow('games')"><span class="bicon-wrap"><span class="bicon">🎮</span><span id="gamesBadge" style="display:none;position:absolute;top:-4px;right:-14px;background:var(--pink);color:white;font-size:9px;border-radius:99px;padding:1px 5px;font-family:'DM Sans',sans-serif;font-weight:700;"></span></span><span class="blbl">Game</span></button>
   <button class="bbtn" id="tabStats" onclick="closeAllOverlaysAndShow('standings')"><span class="bicon">📊</span><span class="blbl">Stats</span></button>
@@ -1986,7 +2033,7 @@ document.addEventListener('touchend',   _unlockAudio, true);
     <div class="settings-title">⚙ Options</div>
     <button class="settings-item" onclick="closeSettings();openProfile();">👤 My Profile</button>
     <button class="settings-item" onclick="closeSettings();openPlayerSearch();">🔍 Find Players</button>
-    <button class="settings-item" onclick="closeSettings();openChat();">💬 Chat <span id="menuChatBadge"></span></button>
+    <button class="settings-item" onclick="closeSettings();openChat();">💬 Community <span id="menuChatBadge"></span></button>
     <button class="settings-item" onclick="closeSettings();openGuide();">✨ App Guide</button>
     <button class="settings-item" onclick="closeSettings();openSessions();">📅 Games to Join</button>
     <button class="settings-item" onclick="closeSettings();openSetup(true);">🏓 New Game / Tournament</button>
@@ -2711,6 +2758,7 @@ function updateNav() {
 
 function setActiveTab(t) {
   var nc = document.getElementById('navChat'); if (nc) nc.classList.toggle('active', t==='chat');
+  document.querySelectorAll('.rx-ai, #tabAi').forEach(function(b) { b.classList.toggle('active', t==='ai'); });
   document.getElementById('navHome').classList.toggle('active', t==='sessions');
   document.getElementById('tabGames').classList.toggle('active', t==='games');
   document.getElementById('tabStats').classList.toggle('active', t==='standings');
@@ -3045,57 +3093,188 @@ window.pickRounds = function(R) {
 };
 window.cancelRounds = function() { document.getElementById('rrRoundsSheet').classList.add('hidden'); };
 
-// ── TOURNAMENT PHOTOS ── photos/{tid}/{pid} = { data, by, byUid, at }, photoIdx/{tid} = { n, players, name, at }
+// ── PHOTOS ───────────────────────────────────────────────────────────────────────────────────────────────────
+// photos/{tid}/{pid} = { data, th, by, byUid, at }
+//   data = the full picture (1600px JPEG) for viewing, saving and posting; th = a small thumbnail for grids and the feed.
+// photoIdx/{tid} = { n, name, players, at, day, place, ph: { pid: { by, byUid, at } } }
+//   one small record per game, so the Community feed can list every game without downloading a single picture.
+//   at = last upload, day = when the game was played, ph = the photos in it.
+// Records written before the feed existed have no th / day / ph. The feed reads those the old way (one full read)
+// and, for the uploader or an admin, fills the missing pieces in so the next visit is light.
+const feed = { idx: null, idxAt: 0, th: {}, lists: {}, cards: [], games: [], shown: 6, filter: 'all' };
+const pfAtt = s => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Pictures come out of the shared database, so only a real image data URL is ever put into the page.
+const pfImg = s => (typeof s === 'string' && /^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(s)) ? s : '';
+function photoThumb(dataUrl, maxPx, q) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), timer = setTimeout(() => reject(new Error('thumbnail timed out')), 8000);
+    img.onload = () => {
+      clearTimeout(timer);
+      try {
+        const s = Math.min(1, (maxPx || 480) / Math.max(img.width, img.height, 1));
+        const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(img.width * s)); c.height = Math.max(1, Math.round(img.height * s));
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        resolve(c.toDataURL('image/jpeg', q || 0.72));
+      } catch (e) { reject(e); }
+    };
+    img.onerror = () => { clearTimeout(timer); reject(new Error('Could not read image')); };
+    img.src = dataUrl;
+  });
+}
+async function feedLoadIndex(force) {
+  if (!force && feed.idx && Date.now() - feed.idxAt < 60000) return feed.idx;
+  feed.idx = (await get(ref(db, 'photoIdx'))).val() || {}; feed.idxAt = Date.now();
+  return feed.idx;
+}
+// newest game first
+function feedEntries(idx) {
+  return Object.entries(idx || {}).filter(([tid, e]) => e && e.n > 0).map(([tid, e]) => ({ tid, name: e.name || 'Game', n: e.n || 0, at: e.at || 0, day: e.day || e.at || 0,
+    players: (Array.isArray(e.players) ? e.players : Object.values(e.players || {})).filter(Boolean).map(String), place: e.place ? String(e.place) : '', ph: e.ph || {} })).sort((a, b) => b.day - a.day);
+}
+// The photos of one game, oldest first: [{ pid, by, byUid, at, th?, data? }]
+async function feedGamePhotos(e) {
+  const hit = feed.lists[e.tid]; if (hit && hit.n === e.n) return hit.list;
+  const pids = Object.keys(e.ph || {});
+  let list;
+  if (pids.length && pids.length >= e.n) list = pids.map(pid => ({ pid, by: e.ph[pid].by || '', byUid: e.ph[pid].byUid || '', at: e.ph[pid].at || 0 }));
+  else {
+    const all = (await get(ref(db, 'photos/' + e.tid))).val() || {};
+    list = Object.entries(all).map(([pid, p]) => ({ pid, by: (p && p.by) || '', byUid: (p && p.byUid) || '', at: (p && p.at) || 0, th: (p && p.th) || '', data: (p && p.data) || '' }));
+    list.forEach(p => { if (p.th) { feed.th[e.tid + '/' + p.pid] = p.th; p.data = ''; } });
+    feedBackfill(e, list);
+  }
+  list.sort((a, b) => (a.at || 0) - (b.at || 0));
+  feed.lists[e.tid] = { n: e.n, list };
+  return list;
+}
+// Older photos: store a thumbnail (uploader or admin) and list them in the index (admin), so the next visit is light.
+async function feedBackfill(e, list) {
+  if (!currentUser) return; const admin = isAdmin(), me = currentUser.uid;
+  for (const p of list) {
+    if (p.th || !p.data || !(admin || p.byUid === me)) continue;
+    try {
+      const t = await photoThumb(p.data);
+      await set(ref(db, 'photos/' + e.tid + '/' + p.pid + '/th'), t);
+      p.th = t; p.data = ''; feed.th[e.tid + '/' + p.pid] = t;
+    } catch (err) { break; }
+  }
+  if (!admin) return;
+  try { const up = { n: list.length }; list.forEach(p => { up['ph/' + p.pid] = { by: p.by || '', byUid: p.byUid || '', at: p.at || 0 }; }); await update(ref(db, 'photoIdx/' + e.tid), up); feed.idx = null; } catch (err) {}
+}
+async function feedThumbSrc(tid, p) {
+  const k = tid + '/' + p.pid; if (feed.th[k]) return feed.th[k];
+  if (p.th) return (feed.th[k] = p.th);
+  if (p.data) return p.data;
+  let th = null; try { th = (await get(ref(db, 'photos/' + tid + '/' + p.pid + '/th'))).val(); } catch (e) {}
+  if (th) return (feed.th[k] = th);
+  // no thumbnail stored yet: show the full picture, and store a thumbnail if this viewer is allowed to
+  const data = (await get(ref(db, 'photos/' + tid + '/' + p.pid + '/data'))).val(); if (!data) return '';
+  if (currentUser && (p.byUid === currentUser.uid || isAdmin())) photoThumb(data).then(t => { feed.th[k] = t; return set(ref(db, 'photos/' + tid + '/' + p.pid + '/th'), t); }).catch(() => {});
+  return data;
+}
+// Add photos to a game: the live tournament or a past one. g = { name, players, day, fromSession, place }
+async function addPhotosToGame(tid, files, g) {
+  if (!currentUser || !tid) return 0;
+  g = g || {}; let ok = 0; const added = {};
+  for (const f of files.slice(0, 10)) {
+    try {
+      const data = await resizeImageFile(f, 1600, 0.85);   // sharp enough to save + post
+      let th = ''; try { th = await photoThumb(data); } catch (e) {}
+      const pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), at = Date.now();
+      const rec = { data, by: (userProfile && userProfile.name) || 'Player', byUid: currentUser.uid, at }; if (th) rec.th = th;
+      try { await set(ref(db, 'photos/' + tid + '/' + pid), rec); }
+      catch (e) { if (!th) throw e; delete rec.th; await set(ref(db, 'photos/' + tid + '/' + pid), rec); th = ''; }
+      added[pid] = { by: rec.by, byUid: rec.byUid, at }; if (th) feed.th[tid + '/' + pid] = th;
+      ok++;
+    } catch (e) { console.log('photo upload failed', e); }
+  }
+  if (!ok) return 0;
+  const players = (Array.isArray(g.players) ? g.players : Object.values(g.players || {})).filter(Boolean).slice(0, 40);
+  try {
+    const cur = (await get(ref(db, 'photoIdx/' + tid))).val() || {}, curPh = cur.ph || {}, known = Object.keys(curPh).length;
+    const up = { n: (known && known >= (cur.n || 0) ? known : (cur.n || 0)) + ok, name: g.name || cur.name || 'Tournament', at: Date.now() };
+    if (players.length || !cur.players) up.players = players;
+    if (!cur.day) up.day = g.day || Date.now();
+    let place = g.place ? String(g.place).trim() : '';
+    if (!place && !cur.place && g.fromSession) { try { place = String((await get(ref(db, 'sessions/' + g.fromSession + '/location'))).val() || '').trim(); } catch (e) {} }
+    if (place) up.place = place.slice(0, 60);
+    Object.keys(added).forEach(pid => { up['ph/' + pid] = added[pid]; });
+    try { await update(ref(db, 'photoIdx/' + tid), up); }
+    catch (e) { await set(ref(db, 'photoIdx/' + tid), { n: up.n, name: up.name, players: up.players || cur.players || [], at: up.at }); }
+  } catch (e) { console.log('photo index failed', e); }
+  feed.idx = null; delete feed.lists[tid];
+  try { const uids = []; for (const p of players) { const u = await window.chatUidForName(p); if (u) uids.push(u); } window.notifyMany(uids, { type: 'photos', tid, text: 'New photos from ' + (g.name || 'your game'), dedupe: 'photos:' + tid + ':' + new Date().toISOString().slice(0, 13) }).catch(() => {}); } catch (e) {}
+  return ok;
+}
 async function renderTournamentPhotos(tid) {
   const el = document.getElementById('tPhotos'); if (!el || !tid) return;
   try {
     const snap = await get(ref(db, 'photos/' + tid));
     const ph = Object.entries(snap.val() || {}).sort((a,b) => (a[1].at||0) - (b[1].at||0));
-    if (!ph.length) { el.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:600;">No photos yet — add one from tonight 🏓</div>'; return; }
+    feed.lists[tid] = { n: ph.length, list: ph.map(([pid, p]) => ({ pid, by: p.by || '', byUid: p.byUid || '', at: p.at || 0, th: p.th || '' })) };
+    // the "add a photo from today" prompt under the champion shows only while this game has none
+    const cta = document.getElementById('finPhotoCta'); if (cta) cta.style.display = ph.length ? 'none' : 'flex';
+    if (!ph.length) { el.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:600;">No photos yet. Add one from today 🏓</div>'; return; }
     el.innerHTML = ph.map(([pid, p]) => '<div style="position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--surface2);border:1px solid var(--border);">'
-      +'<img src="'+p.data+'" onclick="viewPhoto(\''+tid+'\',\''+pid+'\')" style="width:100%;height:100%;object-fit:cover;cursor:pointer;display:block;">'
-      +((currentUser && (p.byUid === currentUser.uid || isAdmin())) ? '<span onclick="deleteTournamentPhoto(\''+tid+'\',\''+pid+'\')" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(4,6,15,0.75);color:var(--danger);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;">✕</span>' : '')
+      +'<img src="'+pfImg(p.th || p.data)+'" data-t="'+pfAtt(tid)+'" data-p="'+pfAtt(pid)+'" onclick="viewPhoto(this.dataset.t,this.dataset.p)" style="width:100%;height:100%;object-fit:cover;cursor:pointer;display:block;">'
+      +((currentUser && (p.byUid === currentUser.uid || isAdmin())) ? '<span data-t="'+pfAtt(tid)+'" data-p="'+pfAtt(pid)+'" onclick="deleteTournamentPhoto(this.dataset.t,this.dataset.p)" style="position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;background:rgba(4,6,15,0.75);color:var(--danger);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;">✕</span>' : '')
       +'</div>').join('');
   } catch(e) { el.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:12px;font-weight:600;">Photos unavailable (' + (e.message||e) + ')</div>'; }
 }
 window.uploadTournamentPhotos = async function(inp) {
   const files = inp && inp.files ? [...inp.files] : []; if (!files.length || !activeTid) return;
-  const el = document.getElementById('tPhotos'); if (el) el.insertAdjacentHTML('afterbegin', '<div id="tPhotoBusy" style="grid-column:1/-1;color:var(--cyan);font-size:12px;font-weight:700;">Uploading ' + files.length + ' photo' + (files.length>1?'s':'') + '…</div>');
-  let ok = 0;
-  for (const f of files.slice(0, 10)) {
-    try {
-      const data = await resizeImageFile(f, 1600, 0.85);   // sharp enough to save + post (was 900px / 0.72)
-      const pid = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2,6);
-      await set(ref(db, 'photos/' + activeTid + '/' + pid), { data, by: userProfile?.name || 'Player', byUid: currentUser.uid, at: Date.now() });
-      ok++;
-    } catch(e) { console.log('photo upload failed', e); }
-  }
-  try {
-    const cnt = Object.keys((await get(ref(db, 'photos/' + activeTid))).val() || {}).length;
-    try { const uids = []; for (const p of (cfg && cfg.players) || []) { const u = await window.chatUidForName(p); if (u) uids.push(u); } window.notifyMany(uids, { type: 'photos', tid: activeTid, text: 'New photos from ' + ((cfg && cfg.name) || 'your game'), dedupe: 'photos:' + activeTid + ':' + new Date().toISOString().slice(0, 13) }).catch(() => {}); } catch (e) {}
-    await set(ref(db, 'photoIdx/' + activeTid), { n: cnt, name: cfg?.name || 'Tournament', players: (cfg?.players||[]).slice(0,40), at: Date.now() });
-  } catch(e) {}
+  const tid = activeTid, el = document.getElementById('tPhotos');
+  if (el) el.insertAdjacentHTML('afterbegin', '<div id="tPhotoBusy" style="grid-column:1/-1;color:var(--cyan);font-size:12px;font-weight:700;">Uploading ' + files.length + ' photo' + (files.length>1?'s':'') + '…</div>');
+  const ok = await addPhotosToGame(tid, files, { name: cfg && cfg.name, players: cfg && cfg.players, day: window._tUpdatedAt || Date.now(), fromSession: cfg && cfg.fromSession });
   try { inp.value = ''; } catch(e) {}
   const b = document.getElementById('tPhotoBusy'); if (b) b.remove();
-  renderTournamentPhotos(activeTid);
-  if (ok) copiedToast('✓ ' + ok + ' photo' + (ok>1?'s':'') + ' added'); else alert('Photo upload failed — check the Firebase rules for "photos" and "photoIdx".');
+  renderTournamentPhotos(tid);
+  if (ok) copiedToast('✓ ' + ok + ' photo' + (ok>1?'s':'') + ' added'); else alert('Photo upload failed. Check the Firebase rules for "photos" and "photoIdx".');
 };
 window.deleteTournamentPhoto = async function(tid, pid) {
   if (!confirm('Delete this photo?')) return;
-  try { await set(ref(db, 'photos/' + tid + '/' + pid), null); } catch(e) {}
-  try { const cnt = Object.keys((await get(ref(db, 'photos/' + tid))).val() || {}).length; await update(ref(db, 'photoIdx/' + tid), { n: cnt }); } catch(e) {}
+  try { await set(ref(db, 'photos/' + tid + '/' + pid), null); } catch(e) { alert('Could not delete this photo.'); return; }
+  try {
+    const cur = (await get(ref(db, 'photoIdx/' + tid))).val() || {}, ph = Object.assign({}, cur.ph || {}), known = Object.keys(ph).length, full = known > 0 && known >= (cur.n || 0);
+    delete ph[pid];
+    await update(ref(db, 'photoIdx/' + tid), { n: full ? Object.keys(ph).length : Math.max(0, (cur.n || 1) - 1), ['ph/' + pid]: null });
+  } catch(e) {}
+  delete feed.th[tid + '/' + pid]; delete feed.lists[tid]; feed.idx = null;
+  const pv = document.getElementById('photoView'); if (pv) pv.remove();
   renderTournamentPhotos(tid);
+  if (feedVisible()) renderPhotoFeed();
 };
+// Full-size viewer. When the game's photo list is known (feed card, Stats grid) it also steps to the next / previous.
 window.viewPhoto = async function(tid, pid) {
   try {
     const snap = await get(ref(db, 'photos/' + tid + '/' + pid)); const p = snap.val(); if (!p) return;
     window._photoView = { tid, pid, data: p.data, file: p.data ? window.photoToFile(p.data, 'pb-tourney-' + pid + '.jpg') : null };
+    const L = feed.lists[tid], pids = L ? L.list.map(x => x.pid) : [], i = pids.indexOf(pid), many = i >= 0 && pids.length > 1;
+    const g = feed.idx && feed.idx[tid], mine = currentUser && (p.byUid === currentUser.uid || isAdmin());
     let ov = document.getElementById('photoView');
-    if (!ov) { ov = document.createElement('div'); ov.id = 'photoView'; ov.style.cssText = 'position:fixed;inset:0;z-index:990;background:rgba(4,6,15,0.94);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;'; ov.onclick = () => ov.remove(); document.body.appendChild(ov); }
-    ov.innerHTML = '<img src="'+p.data+'" style="max-width:100%;max-height:82vh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.6);"><div style="margin-top:10px;color:var(--muted);font-size:12px;font-weight:600;">📸 ' + escInfo(p.by||'') + ' · ' + new Date(p.at||0).toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · tap to close</div>'
-      + '<button onclick="event.stopPropagation();sharePhoto(\''+tid+'\',\''+pid+'\')" style="margin-top:12px;padding:12px 24px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">📤 Share / Save Photo</button>'
-      + '<div style="margin-top:8px;color:var(--muted);font-size:11px;font-weight:600;text-align:center;">Opens your share sheet: Save Image, AirDrop, text it, post it.<br>Or press and hold the photo.</div>';
+    if (!ov) {
+      ov = document.createElement('div'); ov.id = 'photoView';
+      ov.style.cssText = 'position:fixed;inset:0;z-index:990;background:rgba(4,6,15,0.97);display:flex;align-items:center;justify-content:center;flex-direction:column;padding:16px;';
+      ov.onclick = () => { if (ov._swiped && Date.now() - ov._swiped < 500) return; ov.remove(); };
+      // swipe left / right for the next / previous photo of the same game
+      ov.addEventListener('touchstart', ev => { const t = ev.changedTouches[0]; ov._sx = t.clientX; ov._sy = t.clientY; }, { passive: true });
+      ov.addEventListener('touchend', ev => { const t = ev.changedTouches[0], dx = t.clientX - (ov._sx || 0), dy = t.clientY - (ov._sy || 0); if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) { ov._swiped = Date.now(); window.photoStep(dx < 0 ? 1 : -1); } }, { passive: true });
+      document.body.appendChild(ov);
+    }
+    const navBtn = (d, ch, on) => '<button onclick="event.stopPropagation();photoStep(' + d + ')" aria-label="' + (d < 0 ? 'Previous photo' : 'Next photo') + '" ' + (on ? '' : 'disabled ') + 'style="width:44px;height:44px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);color:' + (on ? 'var(--cyan)' : 'var(--muted)') + ';opacity:' + (on ? '1' : '0.35') + ';font-size:22px;font-weight:800;line-height:1;cursor:pointer;">' + ch + '</button>';
+    ov.innerHTML = (g ? '<div style="margin-bottom:10px;max-width:100%;text-align:center;font-family:\'Russo One\',sans-serif;font-size:13px;letter-spacing:0.5px;color:var(--white);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + escInfo(g.name || 'Game') + '</div>' : '')
+      + '<img src="'+pfImg(p.data)+'" style="max-width:100%;max-height:' + (many ? '66' : '74') + 'vh;border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,0.6);"><div style="margin-top:10px;color:var(--muted);font-size:12px;font-weight:600;">📸 ' + escInfo(p.by||'') + ' · ' + new Date(p.at||0).toLocaleDateString('en-US',{month:'short',day:'numeric'}) + ' · tap to close</div>'
+      + (many ? '<div style="margin-top:10px;display:flex;align-items:center;gap:16px;">' + navBtn(-1, '‹', i > 0) + '<span id="pvCount" style="color:var(--white);font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:1px;">' + (i + 1) + ' / ' + pids.length + '</span>' + navBtn(1, '›', i < pids.length - 1) + '</div>' : '')
+      + '<button id="pvShare" onclick="event.stopPropagation();sharePhoto(window._photoView.tid,window._photoView.pid)" style="margin-top:12px;padding:12px 24px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">📤 Share / Save Photo</button>'
+      + '<div style="margin-top:8px;color:var(--muted);font-size:11px;font-weight:600;text-align:center;">Opens your share sheet: Save Image, AirDrop, text it, post it.<br>Or press and hold the photo.</div>'
+      + (mine ? '<button id="pvDelete" onclick="event.stopPropagation();deleteTournamentPhoto(window._photoView.tid,window._photoView.pid)" style="margin-top:10px;background:transparent;border:none;color:var(--danger);font-size:12px;font-weight:700;cursor:pointer;">🗑 Delete this photo</button>' : '');
   } catch(e) {}
+};
+window.photoStep = function(d) {
+  const pv = window._photoView; if (!pv) return;
+  const L = feed.lists[pv.tid], pids = L ? L.list.map(x => x.pid) : [], j = pids.indexOf(pv.pid) + d;
+  if (pids.indexOf(pv.pid) < 0 || j < 0 || j >= pids.length) return;
+  window.viewPhoto(pv.tid, pids[j]);
 };
 // Share / save: the iPhone share sheet is the only reliable "save to camera roll" from a web app (a download link
 // is ignored by Safari). Turn the stored JPEG into a File and hand it to navigator.share; fall back to a download.
@@ -3121,18 +3300,167 @@ window.sharePhoto = async function(tid, pid) {
     copiedToast('⬇ Photo downloaded');
   } catch (e) { alert('Could not share the photo — press and hold it to save instead.'); }
 };
-// player sheet: recent tournament photos where this player appears
+// ── COMMUNITY PHOTO FEED (Community → Photos) ───────────────────────────────────────────────────────────────
+// Every game that has photos, newest first, one card per game day. "My games" keeps the ones you played in.
+// A memory card on top brings back a game from this week 1, 3 or 6 months ago, or 1+ years ago.
+function feedVisible() { const cp = document.getElementById('chatPage'); return !!cp && !cp.classList.contains('hidden') && window._chatTab === 'photos'; }
+const feedMyKey = () => String((userProfile && userProfile.name) || '').trim().toLowerCase();
+const feedMine = e => { const k = feedMyKey(); return !!k && e.players.some(p => String(p).trim().toLowerCase() === k); };
+const feedDate = ts => { const d = new Date(ts || Date.now()), o = { weekday: 'short', month: 'short', day: 'numeric' }; if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric'; return d.toLocaleDateString('en-US', o); };
+const feedShort = n => { const w = String(n).trim().split(/\s+/).filter(Boolean); if (w.length < 2) return w[0] || ''; const last = w[w.length - 1]; return w[0] + ' ' + (last.length <= 2 || /\.$/.test(last) ? last : last.charAt(0).toUpperCase() + '.'); };
+// The oldest look-back that has a game with photos within 3 days of that date wins (years first, then 6, 3, 1 months).
+function feedMemory(entries, now) {
+  const today = new Date(now || Date.now()); today.setHours(12, 0, 0, 0);
+  const back = months => { const d = new Date(today.getFullYear(), today.getMonth() - months, 1, 12), last = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate(); d.setDate(Math.min(today.getDate(), last)); return d; };
+  const dayNo = t => { const d = new Date(t); d.setHours(12, 0, 0, 0); return Math.round(d.getTime() / 86400000); };
+  const looks = []; for (let y = 5; y >= 1; y--) looks.push([12 * y, y === 1 ? '1 year ago' : y + ' years ago']);
+  looks.push([6, '6 months ago'], [3, '3 months ago'], [1, '1 month ago']);
+  for (const [months, label] of looks) {
+    const target = dayNo(back(months)), near = entries.filter(e => Math.abs(dayNo(e.day) - target) <= 3);
+    if (!near.length) continue;
+    near.sort((a, b) => (feedMine(b) - feedMine(a)) || (Math.abs(dayNo(a.day) - target) - Math.abs(dayNo(b.day) - target)) || (b.n - a.n));
+    return { e: near[0], label: label + (dayNo(near[0].day) === target ? ' today' : ' this week') };
+  }
+  return null;
+}
+window._feedMemory = feedMemory;
+function feedCardHtml(e, ci, memLabel) {
+  const mine = feedMine(e), shownNames = e.players.slice(0, 8);
+  const who = shownNames.map(n => '<span class="pf-name" data-n="' + pfAtt(n) + '" onclick="openPlayerDetail(this.dataset.n)">' + escInfo(feedShort(n)) + '</span>').join(', ')
+    + (e.players.length > 8 ? ' <span style="color:var(--muted);">+' + (e.players.length - 8) + ' more</span>' : '');
+  return '<div class="pf-card' + (memLabel ? ' pf-mem' : '') + '">'
+    + (memLabel ? '<div class="pf-memlbl">✨ ' + escInfo(memLabel) + '</div>' : '')
+    + '<div class="pf-title">' + escInfo(e.name) + '</div>'
+    + '<div class="pf-sub">' + escInfo(feedDate(e.day)) + (e.place ? ' · 📍 ' + escInfo(e.place) : '') + ' · ' + e.n + ' photo' + (e.n === 1 ? '' : 's') + (mine ? ' · <span class="pf-there">you were there</span>' : '') + '</div>'
+    + '<div class="pf-grid n' + Math.min(e.n, 4) + '" id="pfg_' + ci + '">' + Array.from({ length: Math.min(e.n, 4) }, (_, i) => '<div class="pf-tile' + (e.n >= 3 && i === 0 ? ' big' : '') + '"></div>').join('') + '</div>'
+    + (who ? '<div class="pf-who">🏓 ' + who + '</div>' : '')
+    + '<div class="pf-foot"><span class="pf-by" id="pfb_' + ci + '"></span><span class="pf-acts">'
+    + (mine ? '<label class="pf-act">＋ Add yours<input type="file" accept="image/*" multiple style="display:none;" onchange="feedUpload(this,' + ci + ')"></label><span class="pf-act" onclick="feedResults(' + ci + ')">Results ›</span>' : '')
+    + '</span></div></div>';
+}
+async function feedFill(ci) {
+  const e = feed.cards[ci], box = document.getElementById('pfg_' + ci); if (!e || !box) return;
+  let list;
+  try { list = await feedGamePhotos(e); }
+  catch (err) { box.className = ''; box.innerHTML = '<div style="color:var(--muted);font-size:12px;font-weight:600;padding:6px 0;">Photos unavailable right now.</div>'; return; }
+  if (feed.cards[ci] !== e || !document.body.contains(box)) return;
+  const n = list.length, show = list.slice(0, 4);
+  if (!n) { const card = box.closest('.pf-card'); if (card) card.remove(); return; }
+  box.className = 'pf-grid n' + Math.min(n, 4);
+  box.innerHTML = show.map((p, i) => '<div class="pf-tile' + (n >= 3 && i === 0 ? ' big' : '') + '" onclick="feedOpen(' + ci + ',' + i + ')"><img alt="Photo from ' + pfAtt(e.name) + '">' + (i === 3 && n > 4 ? '<div class="pf-more">+' + (n - 4) + '</div>' : '') + '</div>').join('');
+  const imgs = box.querySelectorAll('img');
+  show.forEach((p, i) => { feedThumbSrc(e.tid, p).then(src => { src = pfImg(src); if (src && imgs[i]) imgs[i].src = src; }).catch(() => {}); });
+  const by = [...new Set(list.map(p => p.by).filter(Boolean))], bl = document.getElementById('pfb_' + ci);
+  if (bl) bl.textContent = by.length ? '📸 ' + feedShort(by[0]) + (by.length > 1 ? ' +' + (by.length - 1) : '') : '';
+}
+async function renderPhotoFeed() {
+  const el = document.getElementById('chatBody'); if (!el || !currentUser) return;
+  let all;
+  try { all = feedEntries(await feedLoadIndex()); }
+  catch (e) { el.innerHTML = '<div style="text-align:center;padding:26px;color:var(--muted);font-weight:600;">Photos are unavailable right now (' + escInfo(e && e.message || e) + ').</div>'; return; }
+  if (!feedVisible()) return;
+  const list = feed.filter === 'mine' ? all.filter(feedMine) : all;
+  const chip = (k, t) => '<button class="pf-chip' + (feed.filter === k ? ' on' : '') + '" id="pfChip_' + k + '" onclick="feedSetFilter(\'' + k + '\')">' + t + '</button>';
+  let h = '<div class="pf-bar">' + chip('all', 'Everyone') + chip('mine', 'My games') + '<button class="pf-add" id="pfAdd" onclick="feedAddPhotos()">＋ Add photos</button></div>';
+  feed.cards = [];
+  const mem = feedMemory(list), rest = mem ? list.filter(e => e.tid !== mem.e.tid) : list;
+  if (mem) { feed.cards.push(mem.e); h += feedCardHtml(mem.e, 0, mem.label); }
+  if (!list.length) h += '<div class="pf-empty"><div style="font-size:38px;margin-bottom:8px;">📸</div>' + (feed.filter === 'mine' ? 'No photos from your games yet.<br>Add one from a game you played and it shows up here.' : 'No photos yet.<br>Add the first one from a game you played.') + '</div>';
+  rest.slice(0, feed.shown).forEach(e => { feed.cards.push(e); h += feedCardHtml(e, feed.cards.length - 1); });
+  if (rest.length > feed.shown) h += '<button class="pf-morebtn" id="pfMore" onclick="feedMore()">Show more (' + (rest.length - feed.shown) + ' more game' + (rest.length - feed.shown === 1 ? '' : 's') + ')</button>';
+  else if (list.length) h += '<div class="pf-end">That\'s every photo so far 🏓</div>';
+  el.innerHTML = h;
+  feed.cards.forEach((e, ci) => feedFill(ci));
+  // everything listed now counts as seen
+  try { const newest = all.reduce((m, e) => Math.max(m, e.at), 0); if (newest) localStorage.setItem('pbt_feedSeen', String(newest)); } catch (e) {}
+  feedDot();
+}
+// pink dot on the Photos tab when a game got photos since this person last looked
+function feedDot() {
+  const dot = document.getElementById('chatPhotoDot'); if (!dot) return;
+  let seen = 0; try { seen = +localStorage.getItem('pbt_feedSeen') || 0; } catch (e) {}
+  const newest = feedEntries(feed.idx).reduce((m, e) => Math.max(m, e.at), 0);
+  dot.style.display = (newest > seen && window._chatTab !== 'photos') ? 'inline-block' : 'none';
+}
+window.feedCheckNew = function() { feedLoadIndex().then(feedDot).catch(() => {}); };
+window.feedSetFilter = function(k) { feed.filter = k === 'mine' ? 'mine' : 'all'; feed.shown = 6; renderPhotoFeed(); };
+window.feedMore = function() { feed.shown += 6; renderPhotoFeed(); };
+window.feedOpen = function(ci, i) { const e = feed.cards[ci], L = e && feed.lists[e.tid]; if (!L || !L.list[i]) return; window.viewPhoto(e.tid, L.list[i].pid); };
+window.feedResults = function(ci) {
+  const e = feed.cards[ci]; if (!e) return;
+  if (e.tid === activeTid) { window.closeAllOverlaysAndShow('standings'); return; }
+  window.openHistory();
+  let tries = 0;
+  const t = setInterval(() => {
+    tries++;
+    if (window._historyData && window._historyData[e.tid]) { clearInterval(t); window.viewHistoryDetail(e.tid); }
+    else if (tries > 16) { clearInterval(t); copiedToast('That game is not in your Past Games'); }
+  }, 250);
+};
+async function feedDoUpload(tid, files, g) {
+  let pill = document.getElementById('feedBusy'); if (pill) pill.remove();
+  pill = document.createElement('div'); pill.id = 'feedBusy';
+  pill.textContent = 'Uploading ' + files.length + ' photo' + (files.length > 1 ? 's' : '') + '…';
+  pill.style.cssText = 'position:fixed;top:64px;left:50%;transform:translateX(-50%);z-index:900;background:var(--surface);border:1px solid var(--cyan);color:var(--cyan);padding:10px 22px;border-radius:99px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:1px;white-space:nowrap;box-shadow:0 8px 30px rgba(0,0,0,0.7);';
+  document.body.appendChild(pill);
+  let ok = 0; try { ok = await addPhotosToGame(tid, files, g); } catch (e) { console.log('feed upload', e); }
+  pill.remove();
+  if (ok) copiedToast('✓ ' + ok + ' photo' + (ok > 1 ? 's' : '') + ' added'); else alert('Photo upload failed. Please try again.');
+  if (ok && tid === activeTid) renderTournamentPhotos(tid);
+  if (ok && feedVisible()) renderPhotoFeed();
+  return ok;
+}
+window.feedUpload = async function(inp, ci) {
+  const files = inp && inp.files ? [...inp.files] : [], e = feed.cards[ci]; if (!files.length || !e) return;
+  await feedDoUpload(e.tid, files, { name: e.name, players: e.players, day: e.day });
+  try { inp.value = ''; } catch (err) {}
+};
+// "＋ Add photos": pick which of your games they belong to (the one being played now, then your recent past games)
+window.feedAddPhotos = async function() {
+  if (!currentUser) return;
+  let sh = document.getElementById('feedAddSheet'); if (sh) sh.remove();
+  sh = document.createElement('div'); sh.id = 'feedAddSheet';
+  sh.style.cssText = 'position:fixed;inset:0;z-index:700;background:rgba(4,6,15,0.9);display:flex;align-items:flex-end;justify-content:center;';
+  sh.onclick = ev => { if (ev.target === sh) sh.remove(); };
+  sh.innerHTML = '<div class="pf-sheet"><div class="pf-sheet-t">📸 Add photos</div><div class="pf-sheet-s">Which game are they from?</div>'
+    + '<div id="feedGames"><div style="text-align:center;padding:22px;color:var(--muted);font-weight:600;">Loading your games…</div></div>'
+    + '<button class="pf-sheet-x" onclick="document.getElementById(\'feedAddSheet\').remove()">Close</button></div>';
+  document.body.appendChild(sh);
+  const games = [], arr = x => (Array.isArray(x) ? x : Object.values(x || {})).filter(Boolean);
+  if (activeTid && cfg && cfg.players) games.push({ tid: activeTid, name: cfg.name || 'Tournament', players: arr(cfg.players), day: window._tUpdatedAt || Date.now(), fromSession: cfg.fromSession || null, live: true });
+  let hist = window._historyData;
+  if (!hist) { try { hist = (await get(ref(db, 'users/' + currentUser.uid + '/history'))).val() || {}; } catch (e) { hist = {}; } }
+  Object.entries(hist || {}).filter(([tid, t]) => t && t.cfg && tid !== activeTid).sort((a, b) => (b[1].finishedAt || 0) - (a[1].finishedAt || 0)).slice(0, 12)
+    .forEach(([tid, t]) => games.push({ tid, name: t.cfg.name || 'Tournament', players: arr(t.cfg.players), day: t.finishedAt || 0, fromSession: t.cfg.fromSession || null }));
+  feed.games = games;
+  let idx = {}; try { idx = await feedLoadIndex(); } catch (e) {}
+  const box = document.getElementById('feedGames'); if (!box) return;
+  if (!games.length) { box.innerHTML = '<div style="padding:16px 4px;color:var(--muted);font-weight:600;font-size:13px;line-height:1.6;">Photos go with a game you played. Finish a game, then add your photos here or from its Stats page.</div>'; return; }
+  box.innerHTML = '<input class="finput" id="feedPlace" placeholder="Where was this? (optional)" maxlength="60" autocomplete="off" style="margin:0 0 10px;">'
+    + games.map((g, gi) => { const n = (idx[g.tid] && idx[g.tid].n) || 0;
+        return '<label class="pf-game"><div style="min-width:0;flex:1;"><div class="pf-game-n">' + (g.live ? '<span class="pf-live">Now</span>' : '') + escInfo(g.name) + '</div>'
+          + '<div class="pf-game-s">' + escInfo(feedDate(g.day)) + ' · ' + g.players.length + ' player' + (g.players.length === 1 ? '' : 's') + (n ? ' · ' + n + ' photo' + (n === 1 ? '' : 's') : '') + '</div></div>'
+          + '<span class="pf-game-go">＋ Add</span><input type="file" accept="image/*" multiple style="display:none;" onchange="feedPickUpload(this,' + gi + ')"></label>'; }).join('');
+};
+window.feedPickUpload = async function(inp, gi) {
+  const files = inp && inp.files ? [...inp.files] : [], g = feed.games[gi]; if (!files.length || !g) return;
+  const place = ((document.getElementById('feedPlace') || {}).value || '').trim();
+  const sh = document.getElementById('feedAddSheet'); if (sh) sh.remove();
+  await feedDoUpload(g.tid, files, { name: g.name, players: g.players, day: g.day, fromSession: g.fromSession, place });
+};
+// player sheet: recent photos from games this player was in (thumbnails)
 async function playerPhotosHtml(name) {
   try {
-    const idx = (await get(ref(db, 'photoIdx'))).val() || {};
-    const tids = Object.entries(idx).filter(([t,i]) => i && (i.players||[]).some(p => String(p).toLowerCase() === String(name).toLowerCase()) && i.n > 0).sort((a,b) => (b[1].at||0)-(a[1].at||0)).slice(0,3);
-    if (!tids.length) return '';
-    let h = '<div style="font-family:\'Russo One\',sans-serif;font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin:12px 0 6px;">📸 Photos</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">';
-    for (const [t] of tids) {
-      const ph = Object.entries((await get(ref(db, 'photos/' + t))).val() || {}).slice(0, 4);
-      ph.forEach(([pid, p]) => { h += '<img src="'+p.data+'" onclick="viewPhoto(\''+t+'\',\''+pid+'\')" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;">'; });
+    const key = String(name).trim().toLowerCase();
+    const games = feedEntries(await feedLoadIndex()).filter(e => e.players.some(p => String(p).trim().toLowerCase() === key)).slice(0, 3);
+    if (!games.length) return '';
+    let h = '', k = 0;
+    for (const e of games) {
+      const list = (await feedGamePhotos(e)).slice(0, 4);
+      for (const p of list) { const src = pfImg(await feedThumbSrc(e.tid, p)); if (!src) continue; k++; h += '<img src="' + src + '" data-t="' + pfAtt(e.tid) + '" data-p="' + pfAtt(p.pid) + '" onclick="viewPhoto(this.dataset.t,this.dataset.p)" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px;cursor:pointer;">'; }
     }
-    return h + '</div>';
+    if (!k) return '';
+    return '<div style="font-family:\'Russo One\',sans-serif;font-size:10px;letter-spacing:2px;color:var(--cyan);text-transform:uppercase;margin:12px 0 6px;">📸 Photos</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;">' + h + '</div>';
   } catch(e) { return ''; }
 }
 
@@ -5610,10 +5938,15 @@ window.openChat = async function(tab) {
   if (window.resetBars) resetBars();
   var pp = document.getElementById('pageProfile'); if (pp) pp.style.display = 'none';
   document.getElementById('chatPage').classList.remove('hidden');
-  try { setActiveTab('chat'); } catch (e) {}
   window.startChatBadges();
-  window._chatTab = tab || window._chatTab || 'groups';
-  ['groups','dms','friends','ai'].forEach(t => document.getElementById('chatTab' + (t === 'groups' ? 'Groups' : t === 'dms' ? 'Dms' : t === 'friends' ? 'Friends' : 'Ai')).classList.toggle('active', t === window._chatTab));
+  // The Community icon never lands on the assistant: that has its own button in the main menu and opens as its own screen.
+  window._chatTab = tab || (window._chatTab && window._chatTab !== 'ai' ? window._chatTab : 'groups');
+  const ai = window._chatTab === 'ai';
+  try { setActiveTab(ai ? 'ai' : 'chat'); } catch (e) {}
+  document.getElementById('chatTabs').style.display = ai ? 'none' : 'flex';
+  document.getElementById('chatTitle').textContent = ai ? '✨ AI Assistant' : '💬 Community';
+  [['groups','Groups'],['dms','Dms'],['friends','Friends'],['photos','Photos']].forEach(([t, id]) => document.getElementById('chatTab' + id).classList.toggle('active', t === window._chatTab));
+  if (!ai) window.feedCheckNew();
   document.getElementById('chatBody').innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-weight:600;">Loading…</div>';
   await renderChatBody();
   try { window.scrollTo(0, 0); } catch (e) {}
@@ -5670,6 +6003,7 @@ async function renderChatBody() {
     el.innerHTML = h; return;
   }
   if (window._chatTab === 'ai') { renderAssistant(); return; }
+  if (window._chatTab === 'photos') { await renderPhotoFeed(); return; }
   // friends
   const dir = await loadChatDir();
   const fl = Object.entries(myFollows).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''));
@@ -6131,7 +6465,7 @@ function renderNotifs() {
     else if (n.type === 'result' || n.type === 'highlight') items.push({ at: n.at, unread: !n.read, icon: n.type === 'result' ? '🏆' : '✨', title: n.type === 'result' ? 'Final standings' : 'Your highlight', text: escInfo(n.text || ''), go: "openPlayerDetail('" + escInfo(userProfile && userProfile.name || '').replace(/'/g, "\\'") + "')" });
     else if (n.type === 'friendAvail') items.push({ at: n.at, unread: !n.read, icon: '📅', title: escInfo(n.name || n.fromName || 'A friend'), text: escInfo(n.text || ''), go: "openPlayerDetail('" + escInfo(n.name || n.fromName || '').replace(/'/g, "\\'") + "')" });
     else if (n.type === 'recap' || n.type === 'lbMove') items.push({ at: n.at, unread: !n.read, icon: '📈', title: n.type === 'recap' ? 'Your week' : 'Leaderboard', text: escInfo(n.text || ''), go: "openLeaderboard()" });
-    else if (n.type === 'photos') items.push({ at: n.at, unread: !n.read, icon: '📸', title: escInfo(n.fromName || 'Someone') + ' added photos', text: escInfo(n.text || ''), go: "openHistory()" });
+    else if (n.type === 'photos') items.push({ at: n.at, unread: !n.read, icon: '📸', title: escInfo(n.fromName || 'Someone') + ' added photos', text: escInfo(n.text || ''), go: "openChat('photos')" });
     else if (n.type === 'mention') items.push({ at: n.at, unread: !n.read, icon: '💬', title: 'You were mentioned', text: escInfo(n.text || ''), go: n.gid ? "openGroupChat('" + n.gid + "')" : "openChat()" });
     else if (n.type === 'admin') items.push({ at: n.at, unread: !n.read, icon: '📣', title: 'From ' + escInfo(n.fromName || 'PB Tourney'), text: escInfo(n.text || ''), go: n.sid ? "openSessionDetail('" + n.sid + "')" : "openSessions()" });
     else items.push({ at: n.at, unread: !n.read, icon: n.go === 'profile' ? '🛠' : n.go === 'admin' ? '📇' : '🔔', title: escInfo(n.fromName || ''), text: escInfo(n.text || ''), go: n.go === 'profile' ? "openProfile()" : n.go === 'admin' ? "openAdminDash()" : "openChat()" }); });
@@ -10179,6 +10513,12 @@ function renderStandings() {
     }
   }
 
+  // Finished and no photos yet: ask for one right under the champion. It hides itself once this game has a photo.
+  if (allDone && activeTid) html += '<label id="finPhotoCta" style="display:none;align-items:center;gap:12px;margin:0 0 14px;padding:14px 16px;background:linear-gradient(135deg,rgba(0,240,255,0.10),rgba(0,144,255,0.10));border:1px solid rgba(0,240,255,0.45);border-radius:14px;cursor:pointer;">'
+    + '<span style="font-size:28px;line-height:1;">📸</span><span style="flex:1;min-width:0;"><span style="display:block;font-family:\'Russo One\',sans-serif;font-size:13px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">Add a photo from today</span>'
+    + '<span style="display:block;margin-top:3px;font-size:11.5px;color:var(--muted);font-weight:600;">It goes in the Community photo feed for everyone who played.</span></span>'
+    + '<span style="font-family:\'Russo One\',sans-serif;font-size:18px;color:var(--cyan);">＋</span><input type="file" accept="image/*" multiple style="display:none;" onchange="uploadTournamentPhotos(this)"></label>';
+
   if (uneven && effectiveMode === 'wins') {
     html += '<div class="tieinfo" style="margin-bottom:12px;border-color:rgba(255,224,0,0.2);color:var(--yellow);">⚠ Uneven games (byes) — ranking by <b>Win %</b>, Avg Diff breaks ties</div>';
   } else if (uneven) {
@@ -11887,7 +12227,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-10.1';
+window.BUILD_TAG = 'v2026-12-11.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
