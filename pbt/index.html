@@ -544,6 +544,18 @@
   .tf-as { display:none; }
   @media (max-width:379px) { .tf-al { display:none; } .tf-as { display:inline; } }
   html.rail .tf-al { display:none; } html.rail .tf-as { display:inline; }
+  .tf-capnote { margin-top:6px; font-size:11px; font-weight:600; color:var(--muted); line-height:1.45; }
+  .tf-clink { color:var(--cyan); font-weight:800; text-decoration:none; white-space:nowrap; }
+  .tf-atc { display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:9px 12px; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.35); border-radius:12px; font-size:12.5px; font-weight:600; color:var(--white); }
+  .tf-atc span { flex:1; min-width:0; } .tf-atc b { color:var(--cyan); }
+  .ct-tag { display:inline-block; vertical-align:middle; margin-left:4px; padding:2px 7px; border-radius:99px; background:rgba(255,224,0,0.10); border:1px solid rgba(255,224,0,0.4); color:var(--yellow); font-family:'DM Sans',sans-serif; font-size:10px; font-weight:800; letter-spacing:0; white-space:nowrap; }
+  .ct-tour { display:block; width:100%; text-align:left; margin-top:9px; padding:9px 11px; background:rgba(255,224,0,0.06); border:1px solid rgba(255,224,0,0.38); border-radius:10px; color:var(--yellow); font-family:'DM Sans',sans-serif; font-size:12.5px; font-weight:800; cursor:pointer; }
+  .ct-tour span { display:block; margin-top:2px; font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ct-card.ct-hit { border-color:var(--cyan) !important; box-shadow:0 0 0 3px rgba(0,240,255,0.18); transition:box-shadow .3s; }
+  .ai-tl { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
+  .ai-tc { display:block; padding:9px 11px; background:var(--surface); border:1px solid var(--border); border-radius:12px; text-decoration:none; color:var(--white); }
+  .ai-tc b { display:block; font-size:13px; font-weight:800; } .ai-tc span { display:block; margin-top:1px; font-size:11.5px; font-weight:600; color:var(--muted); }
+  .ai-tb { align-self:flex-start; padding:7px 11px; border-radius:99px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.35); color:var(--cyan); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:800; cursor:pointer; }
   .tf-empty { text-align:center; padding:34px 16px; color:var(--muted); font-weight:600; font-size:13px; line-height:1.6; }
   .tf-foot { margin:14px 0 6px; font-size:11px; font-weight:600; color:var(--muted); line-height:1.5; text-align:center; }
   /* Community photo feed */
@@ -5305,13 +5317,28 @@ const COURTS = [
 {n:"Keystone Park",u:"https://www.pickleheads.com/courts/us/florida/miami/keystone-park",a:"13050 Ixora Ct",c:"Miami",z:"33181",ct:"2 courts",h:"Daily 6am-10pm",io:"Outdoor",l:"Lights",p:"Free",lat:25.8942,lng:-80.1655},
 {n:"Coral Reef Tennis Center",u:"https://www.pickleheads.com/courts/us/florida/palmetto-bay/coral-reef-tennis-center",a:"7895 SW 152nd St",c:"Palmetto Bay",z:"33157",ct:"2 courts",h:"M-F 8-12 & 3-10 · Sa-Su 8-8",io:"Outdoor",l:"Lights",p:"Free",lat:25.6234,lng:-80.3210},
 {n:"Suniland Park",u:"https://www.pickleheads.com/courts/us/florida/pinecrest/suniland-park",a:"12855 Pinecrest Pkwy",c:"Pinecrest",z:"33156",ct:"4 courts",h:"M-F 8am-12pm · weekends 2 courts",io:"Outdoor",l:"Lights",p:"Free",lat:25.6478,lng:-80.3103},
-{n:"305 Pickleball Series",u:"https://www.pickleheads.com/courts/us/florida/miami/305-pickleball-series",a:"6401 Kendale Lakes Drive",c:"Miami",z:"33183",ct:"8 courts",h:"M-F 7am-10pm · Sa-Su 7am-6pm",io:"Outdoor",l:"Lights",p:"Membership · $15/hr",lat:25.7080,lng:-80.4098},
+{n:"DETA Pickleball Club",u:"https://detapickleballclub.com/",a:"6401 Kendale Lakes Drive",c:"Miami",z:"33183",ct:"17 courts",h:"M-F 7am-10pm · Sa-Su 7am-6pm",io:"Outdoor",l:"Lights",p:"$10 to $15/hr · home of the 305 Pickleball Series",lat:25.7080,lng:-80.4098,t:1},
 {n:"Aventura Community Center",u:"https://www.pickleheads.com/courts/us/florida/miami/aventura-community-center",a:"3375 NE 188th St",c:"Aventura",z:"33180",ct:"4 courts",h:"M-F 7am-9:30pm · Sa-Su 7am-3pm",io:"Indoor",l:"Lights",p:"Membership required",lat:25.9469,lng:-80.1442},
 {n:"Palmetto Bay Park",u:"https://www.palmettobay-fl.gov/1468/Court-Rentals",a:"17535 SW 95th Ave",c:"Palmetto Bay",z:"33157",ct:"2 courts",h:"M-F 8am-12pm",io:"Outdoor",l:"Lights",p:"Free",lat:25.5924,lng:-80.3444},
 {n:"Christ Fellowship Church",u:"https://www.places2play.org/place/1108-christ-fellowship-church-homestead-fl",a:"16390 SW 248th St",c:"Homestead",z:"33031",ct:"1 court",h:"Thu 9am-12pm",io:"Outdoor",l:"Not specified",p:"Free (membership)",lat:25.5251,lng:-80.4570},
 {n:"Woodside Park",u:"",a:"Woodside",c:"Miami",z:"",ct:"Courts",h:"",io:"Outdoor",l:"Lights",p:"Free",lat:25.7420,lng:-80.2790},
-{n:"The Fort",u:"",a:"Fort Lauderdale",c:"Fort Lauderdale",z:"",ct:"Courts",h:"",io:"Outdoor & Covered",l:"",p:"",lat:26.1224,lng:-80.1373}
+{n:"The Fort",u:"https://playthefort.com/",a:"891 SW 34th St",c:"Fort Lauderdale",z:"33315",ct:"43 courts",h:"",io:"Outdoor & Covered",l:"Lights",p:"Play Pass or membership",lat:26.0817,lng:-80.1525,t:1},
+{n:"Dinko Pickleball Complex",u:"https://dinkocomplex.com/",a:"6301 NE 4th Ave",c:"Miami",z:"33138",ct:"Pickleball courts",h:"Daily 7am-12am",io:"Indoor",l:"Lights",p:"Court bookings, open play and memberships",lat:25.8340,lng:-80.1885,t:1},
+{n:"The Palms Indoor Pickleball",u:"",a:"4660 Communication Ave",c:"Boca Raton",z:"33431",ct:"Pickleball courts",h:"",io:"Indoor",l:"Lights",p:"",lat:26.3918,lng:-80.1116,t:1},
+{n:"Patch Reef Park",u:"",a:"2000 W Yamato Rd",c:"Boca Raton",z:"33431",ct:"18 covered courts",h:"",io:"Covered",l:"",p:"",lat:26.3920,lng:-80.1277,t:1},
+{n:"Country Club of Coral Springs",u:"https://paddletappickleball.com/pages/paddle-tap-at-coral-springs",a:"10800 W Sample Rd",c:"Coral Springs",z:"33065",ct:"Courts",h:"",io:"Outdoor",l:"",p:"",lat:26.2659,lng:-80.2774,t:1},
+{n:"Epic Pickleball & Padel Athletic Club",u:"",a:"12801 W Sunrise Blvd",c:"Sunrise",z:"33323",ct:"Courts",h:"",io:"Indoor",l:"Lights",p:"",lat:26.1490,lng:-80.3220,t:1},
+{n:"Pick a Ball",u:"",a:"3650 SW 10th St",c:"Deerfield Beach",z:"33442",ct:"Courts",h:"",io:"Indoor",l:"Lights",p:"",lat:26.3045,lng:-80.1537,t:1},
+{n:"Big Five Club",u:"https://www.bigfiveclub.org/",a:"600 SW 92nd Ave",c:"Miami",z:"33174",ct:"Courts",h:"",io:"Outdoor",l:"",p:"Private club",lat:25.7640,lng:-80.3456,t:1},
+{n:"OLA Padel Club by Nox",u:"https://playtomic.com/clubs/ola-padel-club-nox",a:"8135 NW 56th St",c:"Doral",z:"33166",ct:"Padel and pickleball courts",h:"",io:"Outdoor & Covered",l:"Lights",p:"Pickleball open play from $10",lat:25.8245,lng:-80.3288,t:1},
+{n:"The Lab Pickleball",u:"",a:"1255 NW 135th St",c:"North Miami",z:"33167",ct:"Courts",h:"",io:"Indoor",l:"Lights",p:"",lat:25.8987,lng:-80.2214,t:1},
+{n:"Dink Club at the JCC",u:"",a:"10911 SW 112th Ave",c:"Miami",z:"33176",ct:"Courts",h:"",io:"Outdoor",l:"",p:"",lat:25.6663,lng:-80.3733,t:1},
+{n:"Boca Paddle by CityPickle",u:"https://www.city-pickle.com/locations/boca",a:"50 W Jeffery St",c:"Boca Raton",z:"33487",ct:"19 pickleball courts, 6 padel",h:"Daily 7am-10pm",io:"Indoor & Outdoor",l:"Lights",p:"Memberships and court bookings",lat:26.4026,lng:-80.0710,t:1},
+{n:"Palm Beach Gardens Tennis & Pickleball Center",u:"https://pbgfl.gov/513/Tennis",a:"5110 117th Ct N",c:"Palm Beach Gardens",z:"33418",ct:"10 courts",h:"",io:"Outdoor",l:"Lights",p:"City facility",lat:26.8492,lng:-80.1157,t:1},
+{n:"The Replay Club",u:"https://www.replayclub.com/",a:"6600 High Ridge Rd",c:"Boynton Beach",z:"33426",ct:"7 courts",h:"",io:"Indoor",l:"Lights",p:"Memberships, programs from $25",lat:26.5425,lng:-80.0747,t:1}
 ];
+// Venues above marked t:1 host tournaments; so do these two that were already listed.
+['The Yards', 'Diadem Pickleball Complex'].forEach(n => { const c = COURTS.find(x => x.n === n); if (c) c.t = 1; });
 
 let courtUserLoc = null, courtMapObj = null, courtMarkers = [];
 
@@ -5380,6 +5407,8 @@ window.openCourts = async function() {
   // merge community-approved courts
   const merged = await mergeCommunityCourts(true);
   if (merged) { renderCourtsList(); refreshCourtMarkers(); }
+  // tournament venues show what is coming up there
+  if (currentUser) { try { await tfLoad(); renderCourtsList(); refreshCourtMarkers(); } catch (e) {} }
 };
 
 function courtDist(c) {
@@ -5419,18 +5448,21 @@ function renderCourtsList() {
   if (!list) return;
   let courts = COURTS.slice();
   if (courtUserLoc) courts.sort((a,b) => (courtDist(a) ?? 999) - (courtDist(b) ?? 999));
+  const _ctToday = tfYmd(new Date());
   list.innerHTML = courts.map(c => {
     const d = courtDist(c);
     const gmaps = 'https://maps.google.com/?q=' + encodeURIComponent((c.a?c.a+', ':'') + c.c + ', FL ' + (c.z||''));
-    return '<div style="padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;">'
+    const ups = tf.data ? tfAtCourt(c, _ctToday) : [];
+    return '<div class="ct-card" data-court="'+pfAtt(c.n)+'" style="padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
-      +'<div style="font-family:\'Russo One\',sans-serif;font-size:14px;color:var(--white);min-width:0;">'+c.n+'</div>'
+      +'<div style="font-family:\'Russo One\',sans-serif;font-size:14px;color:var(--white);min-width:0;">'+c.n+(c.t ? ' <span class="ct-tag">🏆 Tournaments</span>' : '')+'</div>'
       +(d !== null ? '<div style="flex-shrink:0;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:rgba(0,245,196,0.12);color:var(--aqua);">'+d.toFixed(1)+' mi</div>' : '')
       +'</div>'
       +'<div style="font-size:12px;color:var(--muted);font-weight:600;margin-top:3px;">📍 '+(c.a?c.a+' · ':'')+c.c+'</div>'
       +'<div style="font-size:12px;color:var(--white);font-weight:600;margin-top:6px;">🏟 '+c.ct+' · '+c.io+(c.l && c.l !== 'Not specified' ? ' · 💡 '+c.l : '')+'</div>'
       +(c.p ? '<div style="font-size:12px;font-weight:700;margin-top:3px;color:'+(String(c.p).toLowerCase().startsWith('free')?'var(--aqua)':'var(--yellow)')+';">💵 '+c.p+'</div>' : '')
       +(c.h ? '<div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;">🕐 '+c.h+'</div>' : '')
+      +(ups.length ? '<button class="ct-tour" data-n="'+pfAtt(c.n)+'" onclick="courtTourneys(this.dataset.n)">🏆 '+ups.length+' upcoming tournament'+(ups.length===1?'':'s')+' here<span>Next: '+escInfo(ups[0].name)+', '+tfDate(ups[0].start).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ›</span></button>' : '')
       +'<div style="display:flex;gap:8px;margin-top:10px;">'
       +'<a href="'+gmaps+'" target="_blank" style="flex:1;text-align:center;padding:9px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:9px;font-size:11px;font-weight:800;text-decoration:none;letter-spacing:0.5px;">🧭 DIRECTIONS</a>'
       +(c.u ? '<a href="'+(c.u.startsWith('http')?c.u:'https://'+c.u)+'" target="_blank" style="flex:1;text-align:center;padding:9px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:9px;font-size:11px;font-weight:800;text-decoration:none;letter-spacing:0.5px;">ℹ️ INFO</a>' : '')
@@ -5463,7 +5495,7 @@ function refreshCourtMarkers() {
     if (!c.lat) return;
     const mk = L.circleMarker([c.lat, c.lng], { radius:7, color:'#FF2D78', fillColor:'#FF2D78', fillOpacity:0.85, weight:2 })
       .addTo(courtMapObj)
-      .bindPopup('<b>'+c.n+'</b><br>'+c.ct+' · '+(c.p||'')+'<br><a href="https://maps.google.com/?q='+encodeURIComponent((c.a?c.a+', ':'')+c.c+', FL')+'" target="_blank">Directions →</a>');
+      .bindPopup('<b>'+c.n+'</b><br>'+[c.ct, c.p, c.t ? '🏆 hosts tournaments' : ''].filter(Boolean).join(' · ')+'<br><a href="https://maps.google.com/?q='+encodeURIComponent((c.a?c.a+', ':'')+c.c+', FL')+'" target="_blank">Directions →</a>');
     courtMarkers.push(mk);
   });
 }
@@ -6655,8 +6687,8 @@ window.sendInvite = async function(sid, uid, title) {
 // Plain-English control of the app. The conversation goes to a tiny worker (pbt-assistant-worker.js) that asks
 // Claude what to do; the tools Claude picks are executed HERE, in the user's own session, so Firebase rules apply.
 let aiMsgs = [], aiLog = [], aiBusy = false, aiUrl = null;
-const AI_SUGS = [['📅', 'Set up a game', 'Set up a game at Brickell Place Thursday 7pm'], ['🎟', 'Invite players', 'Invite everyone 4.5+ to my next game'], ['🏆', 'Check the leaderboard', 'Who are the top 5 doubles players?'],
-  ['📣', 'Post to a group', 'Post tomorrow\'s game to the 4.0+ Crew'], ['📈', 'Track my rating', 'How is my DPR trending?']];
+const AI_SUGS = [['📅', 'Set up a game', 'Set up a game at Brickell Place Thursday 7pm'], ['🏆', 'Find a tournament', 'What tournaments can I play in the next month?'], ['🎟', 'Invite players', 'Invite everyone 4.5+ to my next game'],
+  ['🥇', 'Check the leaderboard', 'Who are the top 5 doubles players?'], ['📈', 'Track my rating', 'How is my DPR trending?']];
 const AI_CHIPS = AI_SUGS.map(x => x[2]);
 let aiCfgOpen = false;
 async function aiEndpoint() {
@@ -6721,7 +6753,7 @@ async function aiContext() {
   let recent = ''; try { const all = (await get(ref(db, 'sessions'))).val() || {}; const mine = Object.values(all).filter(s => s && s.ownerUid === currentUser.uid).sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 3);
     recent = mine.map(s => (s.title || 'Session') + ' @ ' + (s.location || '?') + ' ' + (s.startTime || '') + '–' + (s.endTime || '') + ', ' + (s.spots || '?') + ' spots' + (s.level ? ', ' + s.level : '')).join(' | '); } catch (e) {}
   const me = chatName(); let dpr = null; try { const r = window.pbtRatingsFor('doubles')[me.trim().toLowerCase()]; if (r) dpr = r.rating.toFixed(2) + ' (' + r.games + ' games)'; } catch (e) {}
-  return { today: now.toISOString().slice(0, 10), weekday: now.toLocaleDateString('en-US', { weekday: 'long' }), userName: me, isAdmin: isAdmin(), myDpr: dpr, courts, recentSessions: recent };
+  return { today: now.toISOString().slice(0, 10), weekday: now.toLocaleDateString('en-US', { weekday: 'long' }), userName: me, isAdmin: isAdmin(), myDpr: dpr, myDupr: (userProfile && parseFloat(userProfile.dupr) > 0) ? parseFloat(userProfile.dupr) : null, courts, recentSessions: recent };
 }
 async function aiToken() { try { if (currentUser && currentUser.getIdToken) return await currentUser.getIdToken(); } catch (e) {} return 'no-token'; }
 window.aiAsk = async function(text) {
@@ -6747,7 +6779,7 @@ window.aiAsk = async function(text) {
           let out, html = '';
           try { const res = await window.aiRunTool(b.name, b.input || {}); out = res.result; html = res.html || ''; aiPush('tool', res.label || ('✓ ' + b.name), html); }
           catch (e) { out = { error: String(e && e.message || e) }; aiPush('tool', '✗ ' + b.name + ': ' + out.error); }
-          results.push({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(out).slice(0, 6000) });
+          results.push({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(out).slice(0, b.name === 'find_tournaments' ? 12000 : 6000) });
           renderAssistant();
         }
       }
@@ -7057,9 +7089,32 @@ window.aiRunTool = async function(name, a) {
   if (name === 'update_roster') return await window.aiRosterChange(a);
   if (name === 'get_session') return await window.aiGetSession(a);
   if (name === 'availability') return await window.aiAvailability(a);
+  if (name === 'find_tournaments') {
+    await tfLoad();
+    const AREA = { south_florida: 'sofl', miami_dade: 'Miami-Dade', broward: 'Broward', palm_beach: 'Palm Beach', within_a_drive: 'near', all: 'all' }, g = [].concat(a.gender || []).map(x => String(x).toLowerCase());
+    const f = { q: String(a.query || ''), area: AREA[a.area] || 'all', court: '', men: g.includes('men'), women: g.includes('women'), mixed: g.includes('mixed'), money: a.prize_money === true ? 'yes' : a.prize_money === false ? 'no' : 'any', minPrize: Number(a.min_prize) > 0 ? Number(a.min_prize) : 0, level: Number(a.dupr) > 0 ? String(a.dupr) : '' };
+    const ymd = v => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)) ? v : '', today = tfYmd(new Date()), from = ymd(a.from), to = ymd(a.to), lim = Math.max(1, Math.min(15, parseInt(a.limit) || 8));
+    const cut = (list, max) => { while (list.length > 1 && JSON.stringify(list).length > max) list.pop(); return list; };
+    const words = f.q.toLowerCase().split(/[^a-z0-9.']+/).filter(w => w.length > 1); f.q = '';
+    let res = tfFilter(tfEvents(), f, today); if (from) res = res.filter(r => (r.e.end || r.e.start) >= from); if (to) res = res.filter(r => r.e.start <= to);
+    if (words.length) res = res.filter(r => { const hay = [r.e.name, r.e.venue, r.e.city, r.e.area, r.e.org, r.e.format].join(' ').toLowerCase(); return words.every(w => hay.includes(w)); });
+    const one = r => { const e = r.e, L = parseFloat(f.level);
+      const o = { name: e.name, start: e.start, end: e.end || e.start, city: e.city, area: e.area, venue: e.venue, fee: e.fee, dupr_rated: e.dupr === true ? true : undefined, prize_money: !!e.money, top_prize: e.prizeTop, prize_note: e.prizeNote ? String(e.prizeNote).slice(0, 160) : '',
+        status: e.status || 'open', registration_closes: e.regEnds, format: e.format, sign_up_link: tfUrl(e.url),
+        divisions: (r.fits && r.fits.length ? r.fits : (e.divs || [])).slice(0, 8).map(d => { const x = { name: d.label }; if (d.cap != null) { x.team_cap_combined_dupr = d.cap; x.players_per_team = d.n > 1 ? d.n : 2; if (d.imax != null) x.max_per_player = d.imax; if (L > 0) x.room_left_for_teammates = Math.round((d.cap - L) * 100) / 100; } else { if (d.lo != null) x.min_rating = d.lo; if (d.hi != null) x.max_rating = d.hi; } if (d.mb) x.prize_division = true; if (d.p1 != null) x.first_place = d.p1; if (d.fee != null) x.fee_per_player = d.fee; return x; }),
+        divisions_not_listed: (!!r.unknown || !(e.divs || []).length) ? true : undefined, notes: e.notes ? String(e.notes).slice(0, 160) : '' };
+      Object.keys(o).forEach(k => { if (o[k] == null || o[k] === '') delete o[k]; }); return o; };
+    const out = cut(res.slice(0, lim).map(one), 10500), fmt = d => tfDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const html = out.length ? '<div class="ai-tl">' + res.slice(0, Math.min(lim, 5)).map(r => { const e = r.e, u = tfUrl(e.url);
+      return '<a class="ai-tc"' + (u ? ' href="' + pfAtt(u) + '" target="_blank" rel="noopener"' : '') + '><b>' + escInfo(e.name) + '</b><span>' + escInfo([fmt(e.start) + ((e.end || e.start) !== e.start ? ' to ' + fmt(e.end) : ''), e.city, e.money ? (e.prizeTop ? '$' + Number(e.prizeTop).toLocaleString('en-US') + ' top prize' : 'prize money') : ''].filter(Boolean).join(' · ')) + '</span></a>'; }).join('')
+      + '<button class="ai-tb" onclick="openTourneys()">Open the Tournament Finder ›</button></div>' : '';
+    return { result: { total_matching: res.length, shown: out.length, list_updated: tf.data.updated, tournaments: out,
+        how_team_caps_work: 'team_cap_combined_dupr is the teammates\' DUPR ratings ADDED together (2 players unless players_per_team says 4). Team 8.0 for two = two 4.0s, or a 4.5 with a 3.5. 16.0 for four = 4.0 average. room_left_for_teammates = cap minus the rating searched for.' },
+      label: '🏆 Found ' + res.length + ' tournament' + (res.length === 1 ? '' : 's'), html };
+  }
   if (name === 'open_screen') {
     const s = a.screen; setTimeout(() => { try {
-      if (s === 'sessions') openSessions(); else if (s === 'session' && a.sid) openSessionDetail(a.sid); else if (s === 'leaderboard') openLeaderboard(); else if (s === 'chat') openChat('groups'); else if (s === 'group' && a.group) openGroupChat(a.group); else if (s === 'profile' && a.name) openPlayerDetail(a.name); else if (s === 'notifications') openNotifs(); else if (s === 'history') openHistory(); } catch (e) {} }, 600);
+      if (s === 'tournaments') openTourneys(); else if (s === 'courts') openCourts(); else if (s === 'sessions') openSessions(); else if (s === 'session' && a.sid) openSessionDetail(a.sid); else if (s === 'leaderboard') openLeaderboard(); else if (s === 'chat') openChat('groups'); else if (s === 'group' && a.group) openGroupChat(a.group); else if (s === 'profile' && a.name) openPlayerDetail(a.name); else if (s === 'notifications') openNotifs(); else if (s === 'history') openHistory(); } catch (e) {} }, 600);
     return { result: { opened: s }, label: '↗ Opening ' + s };
   }
   throw new Error('unknown tool ' + name);
@@ -7430,7 +7485,7 @@ async function renderTravelersStrip() {
 // Outside tournaments around South Florida, read from tournaments.json next to this page. That file is data only,
 // so the list can be refreshed every day without redeploying the app. Shown to admins while it is being proven out.
 // Everything in the file is treated as untrusted text: it is escaped on the way in and only https links are used.
-const tf = { data: null, at: 0, open: {}, extra: [], subs: [], view: 'list', form: null, f: { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' } };
+const tf = { data: null, at: 0, open: {}, extra: [], subs: [], view: 'list', form: null, f: { q: '', area: 'sofl', court: '', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' } };
 // Open to every signed-in member. Organizers add their own events; nothing they send shows until an admin approves it.
 function tfEnabled() { return !!currentUser; }
 const tfYmd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -7442,8 +7497,24 @@ async function tfLoad(force) {
   if (!r.ok) throw new Error('error ' + r.status);
   const d = await r.json(); if (!d || !Array.isArray(d.events)) throw new Error('the file is not readable');
   tf.data = d; tf.at = Date.now();
+  tfMergeVenues(d.venues);
   await tfLoadExtra();
   return d;
+}
+// The daily list also carries the venues that host tournaments. Any the Court Finder does not know yet are added to it,
+// so a venue found by the daily check shows up on the map without waiting for an app update.
+function tfMergeVenues(list) {
+  const ok = (v, n) => typeof v === 'string' && v.length <= (n || 80) && !/[<>"]/.test(v);
+  let n = 0;
+  (Array.isArray(list) ? list : []).slice(0, 300).forEach(v => {
+    if (!v || !ok(v.n, 70) || v.n.trim().length < 3 || !ok(v.c, 40) || !v.c.trim()) return;
+    const lat = Number(v.lat), lng = Number(v.lng); if (!(lat > 24 && lat < 31.5 && lng > -88 && lng < -79.5)) return;
+    const have = COURTS.find(c => tfNorm(c.n) === tfNorm(v.n));
+    if (have) { if (!have.t) { have.t = 1; n++; } return; }
+    COURTS.push({ n: v.n.trim(), u: tfUrl(v.u) || '', a: ok(v.a, 80) ? v.a : '', c: v.c.trim(), z: ok(v.z, 10) ? v.z : '', ct: ok(v.ct, 40) && v.ct ? v.ct : 'Courts', h: ok(v.h, 70) ? v.h : '',
+      io: ok(v.io, 30) && v.io ? v.io : 'Courts', l: ok(v.l, 20) ? v.l : '', p: ok(v.p, 60) ? v.p : '', lat, lng, t: 1 }); n++;
+  });
+  return n;
 }
 // Organizer-added tournaments live in the database, beside the curated file:
 //   feedback/tsub…  = { type:'tournament', raw, th, flyer, name, contact, uid, submittedAt }   waiting for review (only admins can read)
@@ -7457,7 +7528,7 @@ function tfClean(e, id) {
   const out = { id: String(id), name: s(e.name, 120), start, end: ymd(e.end) >= start ? ymd(e.end) : start, city: s(e.city, 60), area, region: ['Miami-Dade', 'Broward', 'Palm Beach'].includes(area) ? 'sofl' : 'near', url: tfUrl(e.url),
     venue: s(e.venue, 100), address: s(e.address, 160), time: s(e.time, 80), org: s(e.org, 80), fee: s(e.fee, 140), status: 'open', regEnds: ymd(e.regEnds), dupr: !!e.dupr, money: !!e.money,
     prizeTop: Number(e.prizeTop) > 0 ? Math.round(Number(e.prizeTop)) : null, prizeNote: s(e.prizeNote, 240), format: s(e.format, 140),
-    divs: (Array.isArray(e.divs) ? e.divs : []).slice(0, 12).filter(d => d && ['men', 'women', 'mixed', 'open'].includes(d.g)).map(d => { const x = { g: d.g, t: d.t === 'singles' ? 'singles' : 'doubles', label: s(d.label, 80) }; if (Number(d.lo) > 0) x.lo = Number(d.lo); if (Number(d.hi) > 0) x.hi = Number(d.hi); return x; }),
+    divs: (Array.isArray(e.divs) ? e.divs : []).slice(0, 12).filter(d => d && ['men', 'women', 'mixed', 'open'].includes(d.g)).map(d => { const x = { g: d.g, t: d.t === 'singles' ? 'singles' : 'doubles', label: s(d.label, 80) }; if (Number(d.lo) > 0) x.lo = Number(d.lo); if (Number(d.hi) > 0) x.hi = Number(d.hi); if (Number(d.cap) > 0) x.cap = Number(d.cap); if (Number(d.imax) > 0) x.imax = Number(d.imax); if (Number(d.n) > 2) x.n = Math.round(Number(d.n)); if (d.mb) x.mb = true; return x; }),
     notes: s(e.notes), src: 'Added by the organizer', checked: ymd(e.checked), th: pfImg(e.th), hasFlyer: !!e.hasFlyer, sub: true };
   if (isAdmin() && e.raw && typeof e.raw === 'object') out.raw = e.raw;
   return out;
@@ -7470,11 +7541,19 @@ async function tfLoadExtra() {
   tf.extra = extra; tf.subs = subs;
 }
 function tfEvents() { return ((tf.data && tf.data.events) || []).concat(tf.extra || []); }
+// Which Court Finder entry is a tournament's venue? The list can name it (e.court); otherwise the two names have to contain one another.
+const tfNorm = t => String(t || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '');
+function tfCourtFor(e) {
+  if (!e) return null; const want = tfNorm(e.court || e.venue); if (want.length < 5) return null;
+  return COURTS.find(c => tfNorm(c.n) === want) || (e.court ? null : COURTS.find(c => { const n = tfNorm(c.n); return n.length >= 7 && (want.includes(n) || n.includes(want)); })) || null;
+}
+function tfAtCourt(c, today) { return tfEvents().filter(e => (e.end || e.start) >= today && e.status !== 'cancelled' && tfCourtFor(e) === c).sort((a, b) => a.start < b.start ? -1 : 1); }
 const tfFly = e => (e && (e.th ? pfImg(e.th) : tfUrl(e.flyer))) || '';
-// Does one division suit a player rated L? A "Team 8.5" moneyball caps the two partners' combined DUPR, so a player
-// fits when they are no more than 0.75 above half the cap (or under the stated per-player max) and not far below it.
+// Does one division suit a player rated L? A team cap is the teammates' DUPR ratings ADDED together: "Team 8.5" for two
+// partners, "16.0 combined" for a four-player team (d.n = team size, 2 when not given). A player fits when they are no more
+// than 0.75 above their even share of the cap (or under the stated per-player max) and not more than 1.25 below it.
 function tfDivFits(d, L) {
-  if (d.cap != null) { const top = d.imax != null ? d.imax : d.cap / 2 + 0.75; return L <= top + 1e-9 && L >= d.cap / 2 - 1.25 - 1e-9; }
+  if (d.cap != null) { const share = d.cap / (d.n > 1 ? d.n : 2), top = d.imax != null ? d.imax : share + 0.75; return L <= top + 1e-9 && L >= share - 1.25 - 1e-9; }
   return L >= (d.lo != null ? d.lo : 0) - 1e-9 && L <= (d.hi != null ? d.hi : 9) + 1e-9;
 }
 // Filters only drop an event when its listing says it does not match. An event whose divisions or prize amount are
@@ -7483,7 +7562,8 @@ function tfFilter(events, f, today) {
   const q = (f.q || '').trim().toLowerCase(), L = parseFloat(f.level), hasL = L > 0, gs = ['men', 'women', 'mixed'].filter(g => f[g]), out = [];
   for (const e of events || []) {
     if (!e || !e.start || (e.end || e.start) < today) continue;
-    if (f.area === 'sofl' ? e.region !== 'sofl' : f.area === 'near' ? e.region !== 'near' : (f.area !== 'all' && e.area !== f.area)) continue;
+    if (f.court) { const c = tfCourtFor(e); if (!c || c.n !== f.court) continue; }
+    else if (f.area === 'sofl' ? e.region !== 'sofl' : f.area === 'near' ? e.region !== 'near' : (f.area !== 'all' && e.area !== f.area)) continue;
     if (q && ![e.name, e.venue, e.city, e.area, e.org].join(' ').toLowerCase().includes(q)) continue;
     if (f.money === 'yes' && !e.money) continue;
     if (f.money === 'no' && e.money) continue;
@@ -7533,9 +7613,11 @@ function tfCardHtml(r, today) {
     const place = [e.venue, e.address || (e.city ? e.city + ', FL' : '')].filter(Boolean).join(', ');
     more = '<div class="tf-more">'
       + row('When', escInfo(e.time || ''))
-      + row('Where', place ? escInfo(place) + ' · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) + '" target="_blank" rel="noopener">Map ↗</a>' : '')
+      + row('Where', place ? escInfo(place) + ' · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) + '" target="_blank" rel="noopener">Map ↗</a>'
+        + (tfCourtFor(e) ? ' · <a href="#" class="tf-clink" data-n="' + pfAtt(tfCourtFor(e).n) + '" onclick="courtFocus(this.dataset.n);return false;">Court info ›</a>' : '') : '')
       + row('Format', escInfo(e.format || ''))
-      + row('Divisions', divs.map(d => '<div class="tf-dl">' + (d.mb ? '💰 ' : '') + escInfo(d.label) + (money(d) ? '<span> · ' + escInfo(money(d)) + '</span>' : '') + '</div>').join(''))
+      + row('Divisions', divs.map(d => '<div class="tf-dl">' + (d.mb ? '💰 ' : '') + escInfo(d.label) + (money(d) ? '<span> · ' + escInfo(money(d)) + '</span>' : '') + '</div>').join('')
+        + (divs.some(d => d.cap) ? '<div class="tf-capnote">A team cap is the teammates\' DUPR ratings added together. ' + (divs.some(d => d.n === 4) ? '16.0 for a team of four averages 4.0 each.' : '8.0 for two partners could be two 4.0s, or a 4.5 with a 3.5.') + '</div>' : ''))
       + row('Prizes', escInfo(e.prizeNote || ''))
       + row('Sign-up', e.regEnds ? 'Registration ' + (left != null && left < 0 ? 'closed ' : 'closes ') + escInfo(tfDate(e.regEnds).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) : '')
       + row('Notes', escInfo(e.notes || ''))
@@ -7563,6 +7645,10 @@ function tfGridHtml(res) {
     + (res.length > withF.length ? '<div class="tf-foot" style="margin-top:4px;">' + (res.length - withF.length) + ' more without a flyer are in the List view.</div>' : '');
 }
 function tfPendHtml() {
+  if (tf.f.court) return '<div class="tf-atc"><span>📍 Tournaments at <b>' + escInfo(tf.f.court) + '</b></span><button class="tf-chip on" id="tfCourtOff" onclick="tfSet(\'court\',\'\')">Show all</button></div>' + tfPendRest();
+  return tfPendRest();
+}
+function tfPendRest() {
   if (!isAdmin() && tf.sent) return '<div class="tf-sent">✓ <b>' + escInfo(tf.sent) + '</b> was sent for review. It shows up here once it is approved.</div>';
   if (!isAdmin() || !tf.subs.length) return '';
   return '<div class="tf-pend"><div class="tf-pend-h">📥 ' + tf.subs.length + ' waiting for your review</div>' + tf.subs.map(s => { const r = s.raw || {};
@@ -7571,7 +7657,7 @@ function tfPendHtml() {
 function tfPaint() {
   const list = document.getElementById('tfList'); if (!list || !tf.data) return;
   const today = tfYmd(new Date()), f = tf.f, res = tfFilter(tfEvents(), f, today);
-  TF_AREAS.forEach(([k], i) => { const b = document.getElementById('tfA' + i); if (b) b.classList.toggle('on', f.area === k); });
+  TF_AREAS.forEach(([k], i) => { const b = document.getElementById('tfA' + i); if (b) b.classList.toggle('on', !f.court && f.area === k); });
   ['men', 'women', 'mixed'].forEach(g => { const b = document.getElementById('tfG_' + g); if (b) b.classList.toggle('on', !!f[g]); });
   [['yes', 'tfM_yes'], ['no', 'tfM_no']].forEach(([v, id]) => { const b = document.getElementById(id); if (b) b.classList.toggle('on', f.money === v); });
   [['list', 'tfV_list'], ['fly', 'tfV_fly']].forEach(([v, id]) => { const b = document.getElementById(id); if (b) b.classList.toggle('on', tf.view === v); });
@@ -7596,10 +7682,18 @@ async function renderTourneyFinder() {
   tfPaint();
 }
 window.tfRetry = function() { tf.data = null; tf.force = true; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = ''; renderTourneyFinder(); };
-window.tfSet = function(k, v) { if (!(k in tf.f)) return; tf.f[k] = v; tfPaint(); };
+window.tfSet = function(k, v) { if (!(k in tf.f)) return; tf.f[k] = v; if (k === 'area') tf.f.court = ''; tfPaint(); };
+// From the Court Finder: show only the tournaments at one venue.
+window.courtTourneys = function(name) { tf.f = { q: '', area: 'sofl', court: String(name || ''), men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' }; tf.view = 'list'; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = ''; return window.openTourneys(); };
+// From a tournament: open the Court Finder on that venue.
+window.courtFocus = async function(name) {
+  await window.openCourts();
+  const card = [...document.querySelectorAll('#courtsList [data-court]')].find(x => x.dataset.court === name), pg = document.getElementById('courtsPage');
+  if (card && pg) { try { pg.scrollTop += card.getBoundingClientRect().top - pg.getBoundingClientRect().top - 76; } catch (e) {} card.classList.add('ct-hit'); setTimeout(() => card.classList.remove('ct-hit'), 2600); }
+};
 window.tfFlip = function(g) { tf.f[g] = !tf.f[g]; tfPaint(); };
 window.tfUseMine = function() { const m = parseFloat(userProfile && userProfile.dupr); if (!(m > 0)) return; tf.f.level = String(m); const i = document.getElementById('tfLevel'); if (i) i.value = m; tfPaint(); };
-window.tfReset = function() { tf.f = { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' }; tf.open = {}; tf.view = 'list'; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = tfBarHtml(); tfPaint(); };
+window.tfReset = function() { tf.f = { q: '', area: 'sofl', court: '', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' }; tf.open = {}; tf.view = 'list'; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = tfBarHtml(); tfPaint(); };
 window.tfToggle = function(id) { tf.open[id] = !tf.open[id]; tfPaint(); };
 window.tfView = function(v) { tf.view = v === 'fly' ? 'fly' : 'list'; tfPaint(); };
 window.tfEnabled = tfEnabled;
@@ -7631,10 +7725,14 @@ window.tfFlyerDetails = function(id) {
 const tfSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 function tfEvFromRaw(r) {
   const lo = parseFloat(r.lo) > 0 ? parseFloat(r.lo) : null, hi = parseFloat(r.hi) > 0 ? parseFloat(r.hi) : null, n1 = x => Number.isInteger(x) ? x.toFixed(1) : String(Math.round(x * 100) / 100);
-  const rng = lo && hi ? ' ' + n1(lo) + ' to ' + n1(hi) : lo ? ' ' + n1(lo) + '+' : hi ? ' up to ' + n1(hi) : '';
-  const mk = (g, t, label) => { const x = { g, t, label: label + rng }; if (lo) x.lo = lo; if (hi) x.hi = hi; return x; };
+  const cap = parseFloat(r.cap) > 0 ? parseFloat(r.cap) : null, size = parseInt(r.teamSize) === 4 ? 4 : 2;
+  const rng = cap ? ', team ' + n1(cap) + ' combined' : lo && hi ? ' ' + n1(lo) + ' to ' + n1(hi) : lo ? ' ' + n1(lo) + '+' : hi ? ' up to ' + n1(hi) : '';
+  const mk = (g, t, label) => { const x = { g, t, label: label + rng }; if (lo) x.lo = lo; if (hi) x.hi = hi; if (cap && t !== 'singles') { x.cap = cap; if (size === 4) x.n = 4; if (r.money) x.mb = true; } return x; };
   const divs = []; if (r.men) divs.push(mk('men', 'doubles', "Men's doubles")); if (r.women) divs.push(mk('women', 'doubles', "Women's doubles")); if (r.mixed) divs.push(mk('mixed', 'doubles', 'Mixed doubles'));
-  if (r.singles) divs.push(mk('open', 'singles', 'Singles')); if (r.open) divs.push(mk('open', 'doubles', 'Open doubles, any pairing'));
+  if (r.singles) { const x = { g: 'open', t: 'singles', label: 'Singles' + (lo && hi ? ' ' + n1(lo) + ' to ' + n1(hi) : lo ? ' ' + n1(lo) + '+' : hi ? ' up to ' + n1(hi) : '') }; if (lo) x.lo = lo; if (hi) x.hi = hi; divs.push(x); }
+  if (r.open) divs.push(mk('open', 'doubles', 'Open doubles, any pairing'));
+  if (cap && size === 4 && !divs.some(d => d.cap)) divs.push(mk('open', 'doubles', 'Teams of 4'));
+  divs.forEach(d => { if (d.cap && d.n === 4 && !/Teams of 4/.test(d.label)) d.label = d.label.replace(', team ', ', 4 player team '); });
   const t = v => String(v == null ? '' : v).trim();
   return { name: t(r.name), start: t(r.start), end: t(r.end) >= t(r.start) ? t(r.end) : t(r.start), city: t(r.city), area: t(r.area), url: t(r.url), venue: t(r.venue), address: t(r.address), time: t(r.time), org: t(r.org), fee: t(r.fee), regEnds: t(r.regEnds),
     dupr: !!r.dupr, money: !!r.money, prizeTop: r.money && parseFloat(r.prizeTop) > 0 ? Math.round(parseFloat(r.prizeTop)) : null, prizeNote: r.money ? t(r.prizeNote) : '', format: t(r.format), divs, notes: t(r.notes) };
@@ -7663,6 +7761,8 @@ function tfFormHtml() {
     + '<div class="tfx-sec">Divisions</div>'
     + '<div class="tfx-cks">' + box('men', "Men's doubles") + box('women', "Women's doubles") + box('mixed', 'Mixed doubles') + box('singles', 'Singles') + box('open', 'Open, any pairing') + '</div>'
     + '<div class="tfx-2">' + fld('Lowest level', inp('lo', 'number', '3.0', ' step="0.01" min="1" max="8" inputmode="decimal"')) + fld('Highest level', inp('hi', 'number', '4.5', ' step="0.01" min="1" max="8" inputmode="decimal"')) + '</div>'
+    + '<div class="tfx-2">' + fld('Team cap (combined DUPR)', inp('cap', 'number', '8.0', ' step="0.01" min="2" max="40" inputmode="decimal"'), 'The teammates added together. Leave blank if there is none')
+    + fld('Players per team', '<select class="finput" id="tfx_teamSize"><option value="2"' + (String(r.teamSize) === '4' ? '' : ' selected') + '>2 (doubles)</option><option value="4"' + (String(r.teamSize) === '4' ? ' selected' : '') + '>4 (team event)</option></select>') + '</div>'
     + fld('Format', inp('format', 'text', 'Round robin, then playoffs', ' maxlength="140"'))
     + '<div class="tfx-cks">' + box('dupr', 'DUPR rated') + '<label class="tfx-ck"><input type="checkbox" id="tfx_money"' + ck('money') + ' onchange="document.getElementById(\'tfxPrize\').style.display=this.checked?\'\':\'none\'"><span>💰 Prize money</span></label></div>'
     + '<div id="tfxPrize" class="tfx-2" style="' + (r.money ? '' : 'display:none;') + '">' + fld('Top prize ($)', inp('prizeTop', 'number', '400', ' min="0" step="1" inputmode="numeric"')) + fld('Payout details', inp('prizeNote', 'text', '1st $400, 2nd $200', ' maxlength="240"')) + '</div>'
@@ -7704,7 +7804,7 @@ function tfFormRead() {
   const v = k => { const el = document.getElementById('tfx_' + k); return el ? (el.type === 'checkbox' ? el.checked : String(el.value || '').trim()) : ''; };
   let url = v('url'); if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url; url = url.replace(/^http:\/\//i, 'https://');
   return { name: v('name'), start: v('start'), end: v('end'), time: v('time'), venue: v('venue'), address: v('address'), city: v('city'), area: v('area'), url, fee: v('fee'), regEnds: v('regEnds'), dupr: v('dupr'), money: v('money'),
-    prizeTop: v('prizeTop'), prizeNote: v('prizeNote'), men: v('men'), women: v('women'), mixed: v('mixed'), singles: v('singles'), open: v('open'), lo: v('lo'), hi: v('hi'), format: v('format'), notes: v('notes'), org: v('org'), contact: v('contact') };
+    prizeTop: v('prizeTop'), prizeNote: v('prizeNote'), men: v('men'), women: v('women'), mixed: v('mixed'), singles: v('singles'), open: v('open'), lo: v('lo'), hi: v('hi'), cap: v('cap'), teamSize: v('teamSize'), format: v('format'), notes: v('notes'), org: v('org'), contact: v('contact') };
 }
 function tfFormCheck(r) {
   const ymd = x => /^\d{4}-\d\d-\d\d$/.test(x || '');
@@ -7714,6 +7814,7 @@ function tfFormCheck(r) {
   if (!r.city) return ['city', 'Add the city.'];
   if (!tfUrl(r.url) || !/^https:\/\/[^\/\s]+\.[^\/\s]+/.test(r.url)) return ['url', 'Add the link where players sign up (it should start with https://).'];
   if (parseFloat(r.lo) > 0 && parseFloat(r.hi) > 0 && parseFloat(r.hi) < parseFloat(r.lo)) return ['hi', 'The highest level is below the lowest level.'];
+  if (r.cap && !(parseFloat(r.cap) >= 2 && parseFloat(r.cap) <= 40)) return ['cap', 'The team cap should be the teammates added together, like 8.0 for two players or 16.0 for four.'];
   return null;
 }
 window.tfFormSubmit = async function() {
@@ -12750,7 +12851,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-11.5';
+window.BUILD_TAG = 'v2026-12-11.6';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){

@@ -113,7 +113,8 @@
    "notes": "Singles and doubles, skill-based divisions. Division list is on the event page.",
    "src": "Swish event page",
    "checked": "2026-12-11",
-   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/Pickleball-Tournament-Event-Poster.png"
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/Pickleball-Tournament-Event-Poster.png",
+   "court": "Diadem Pickleball Complex"
   },
   {
    "id": "2026-12-12-riverland-invitational",
@@ -1853,6 +1854,183 @@
    "src": "My Pickleball Connect (Florida listings)",
    "checked": "2026-12-11",
    "flyer": ""
+  }
+ ],
+ "venues": [
+  {
+   "n": "The Fort",
+   "a": "891 SW 34th St",
+   "c": "Fort Lauderdale",
+   "z": "33315",
+   "lat": 26.0817,
+   "lng": -80.1525,
+   "u": "https://playthefort.com/",
+   "ct": "43 courts",
+   "io": "Outdoor & Covered"
+  },
+  {
+   "n": "Dinko Pickleball Complex",
+   "a": "6301 NE 4th Ave",
+   "c": "Miami",
+   "z": "33138",
+   "lat": 25.834,
+   "lng": -80.1885,
+   "u": "https://dinkocomplex.com/",
+   "ct": "Pickleball courts",
+   "io": "Indoor"
+  },
+  {
+   "n": "The Palms Indoor Pickleball",
+   "a": "4660 Communication Ave",
+   "c": "Boca Raton",
+   "z": "33431",
+   "lat": 26.3918,
+   "lng": -80.1116,
+   "ct": "Pickleball courts",
+   "io": "Indoor"
+  },
+  {
+   "n": "Patch Reef Park",
+   "a": "2000 W Yamato Rd",
+   "c": "Boca Raton",
+   "z": "33431",
+   "lat": 26.392,
+   "lng": -80.1277,
+   "ct": "18 covered courts",
+   "io": "Covered"
+  },
+  {
+   "n": "Country Club of Coral Springs",
+   "a": "10800 W Sample Rd",
+   "c": "Coral Springs",
+   "z": "33065",
+   "lat": 26.2659,
+   "lng": -80.2774,
+   "u": "https://paddletappickleball.com/pages/paddle-tap-at-coral-springs"
+  },
+  {
+   "n": "Epic Pickleball & Padel Athletic Club",
+   "a": "12801 W Sunrise Blvd",
+   "c": "Sunrise",
+   "z": "33323",
+   "lat": 26.149,
+   "lng": -80.322,
+   "io": "Indoor"
+  },
+  {
+   "n": "Pick a Ball",
+   "a": "3650 SW 10th St",
+   "c": "Deerfield Beach",
+   "z": "33442",
+   "lat": 26.3045,
+   "lng": -80.1537,
+   "io": "Indoor"
+  },
+  {
+   "n": "Diadem Pickleball Complex",
+   "a": "1000 Coconut Creek Blvd",
+   "c": "Coconut Creek",
+   "z": "33066",
+   "lat": 26.2517,
+   "lng": -80.1854,
+   "u": "https://www.diadempickleballcomplex.com/",
+   "ct": "9 courts",
+   "io": "Indoor"
+  },
+  {
+   "n": "The Yards",
+   "a": "7551 W 4th Ave",
+   "c": "Hialeah",
+   "z": "33014",
+   "lat": 25.8887,
+   "lng": -80.3327,
+   "u": "https://www.playtheyards.com/play-pickleball",
+   "ct": "3 courts",
+   "io": "Indoor"
+  },
+  {
+   "n": "Big Five Club",
+   "a": "600 SW 92nd Ave",
+   "c": "Miami",
+   "z": "33174",
+   "lat": 25.764,
+   "lng": -80.3456,
+   "u": "https://www.bigfiveclub.org/",
+   "io": "Outdoor"
+  },
+  {
+   "n": "OLA Padel Club by Nox",
+   "a": "8135 NW 56th St",
+   "c": "Doral",
+   "z": "33166",
+   "lat": 25.8245,
+   "lng": -80.3288,
+   "u": "https://playtomic.com/clubs/ola-padel-club-nox",
+   "ct": "Padel and pickleball courts",
+   "io": "Outdoor & Covered"
+  },
+  {
+   "n": "The Lab Pickleball",
+   "a": "1255 NW 135th St",
+   "c": "North Miami",
+   "z": "33167",
+   "lat": 25.8987,
+   "lng": -80.2214,
+   "io": "Indoor"
+  },
+  {
+   "n": "Dink Club at the JCC",
+   "a": "10911 SW 112th Ave",
+   "c": "Miami",
+   "z": "33176",
+   "lat": 25.6663,
+   "lng": -80.3733,
+   "io": "Outdoor"
+  },
+  {
+   "n": "DETA Pickleball Club",
+   "a": "6401 Kendale Lakes Drive",
+   "c": "Miami",
+   "z": "33183",
+   "lat": 25.708,
+   "lng": -80.4098,
+   "u": "https://detapickleballclub.com/",
+   "ct": "17 courts",
+   "io": "Outdoor"
+  },
+  {
+   "n": "Boca Paddle by CityPickle",
+   "a": "50 W Jeffery St",
+   "c": "Boca Raton",
+   "z": "33487",
+   "lat": 26.4026,
+   "lng": -80.071,
+   "u": "https://www.city-pickle.com/locations/boca",
+   "ct": "19 pickleball courts, 6 padel",
+   "io": "Indoor & Outdoor",
+   "h": "Daily 7am-10pm"
+  },
+  {
+   "n": "Palm Beach Gardens Tennis & Pickleball Center",
+   "a": "5110 117th Ct N",
+   "c": "Palm Beach Gardens",
+   "z": "33418",
+   "lat": 26.8492,
+   "lng": -80.1157,
+   "u": "https://pbgfl.gov/513/Tennis",
+   "ct": "10 courts",
+   "io": "Outdoor"
+  },
+  {
+   "n": "The Replay Club",
+   "a": "6600 High Ridge Rd",
+   "c": "Boynton Beach",
+   "z": "33426",
+   "lat": 26.5425,
+   "lng": -80.0747,
+   "u": "https://www.replayclub.com/",
+   "ct": "7 courts",
+   "io": "Indoor"
   }
  ]
 }
