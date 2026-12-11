@@ -28,7 +28,8 @@
    "divs": [],
    "notes": "USA Pickleball sanctioned, membership required. Three events over three days with a cumulative points list.",
    "src": "Pickleball Den event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2026-12-11-winter-classic-picklerage-fort-myers",
@@ -55,7 +56,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/41d81978-9723-4b7d-b1c0-571c36864e5e/c27c4e51-7a08-43f1-a9c1-228a6c0c4fd5_1791212497_Logo.png"
   },
   {
    "id": "2026-12-12-2nd-annual-whispering-pines-championship",
@@ -82,7 +84,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/e31b745d-1a7a-4579-aca8-6899c6fe7b36/04dc3ffb-97ec-487b-8c20-9138d375c990_1785095972_Logo.png"
   },
   {
    "id": "2026-12-12-kitchen-club",
@@ -109,7 +112,8 @@
    "divs": [],
    "notes": "Singles and doubles, skill-based divisions. Division list is on the event page.",
    "src": "Swish event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/Pickleball-Tournament-Event-Poster.png"
   },
   {
    "id": "2026-12-12-riverland-invitational",
@@ -136,7 +140,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2026-12-12-royal-dynasty-showdown",
@@ -185,7 +190,36 @@
    ],
    "notes": "",
    "src": "Swish event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/11/IMG_2007.png"
+  },
+  {
+   "id": "2026-12-13-pickleball-with-a-purpose-community-voice-champi",
+   "name": "Pickleball With a Purpose, Community Voice Championship",
+   "start": "2026-12-13",
+   "end": "2026-12-13",
+   "city": "Fort Lauderdale",
+   "area": "Broward",
+   "region": "sofl",
+   "url": "https://www.eventbrite.com/e/2026-inaugural-community-voice-pickelball-tourname-tickets-2003788219505",
+   "venue": "The Fort",
+   "address": "891 SW 34th St, Fort Lauderdale, FL 33315",
+   "time": "12:00 PM to 6:00 PM",
+   "org": "South Florida Community Voice",
+   "fee": "Admission $15 adults, $9 children. Tournament entry is separate.",
+   "feeMin": 15,
+   "status": "open",
+   "regEnds": "",
+   "dupr": null,
+   "money": false,
+   "prizeTop": null,
+   "prizeNote": "",
+   "format": "",
+   "divs": [],
+   "notes": "Charity family day with a pickleball championship. Tournament registration and its fundraising requirement are separate from admission. Prizes for the winners.",
+   "src": "Eventbrite event page",
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2026-12-15-dinko-women-s-winter-moneyball",
@@ -241,7 +275,8 @@
    "notes": "DUPR required and checked at registration.",
    "src": "Swish event page and Dinko events calendar",
    "checked": "2026-12-11",
-   "contact": "Isabel Alonso"
+   "contact": "Isabel Alonso",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/11/Womens-Moneyball-.jpeg"
   },
   {
    "id": "2026-12-18-moneyball-tournament-at-dpc-jensen-beach",
@@ -289,7 +324,8 @@
    ],
    "notes": "DUPR required and checked at registration.",
    "src": "Swish event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/2D203288-37F7-40A1-BDF9-525E69CCA055.jpeg"
   },
   {
    "id": "2026-12-18-rudolph-friday-night-rumble",
@@ -299,7 +335,7 @@
    "city": "Boca Raton",
    "area": "Palm Beach",
    "region": "sofl",
-   "url": "https://linkie.to/rudolphpickleball",
+   "url": "https://swishtournaments.com/product/rudolph-pickleball-friday-night-nov-6th-final-6-spots-closes-at-2pm-at-the-palms-in-boca-raton/",
    "venue": "The Palms Indoor Pickleball",
    "address": "",
    "time": "",
@@ -362,10 +398,11 @@
      "mb": true
     }
    ],
-   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
+   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
-   "contact": "Eric Rudolph"
+   "contact": "Eric Rudolph",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-11T104705.679_.jpg"
   },
   {
    "id": "2026-12-19-paddle-tap-holiday-classic",
@@ -478,7 +515,8 @@
    ],
    "notes": "Sunday doubles are any gender pairing, split by combined team DUPR (6.0, 6.5, 7.0, 7.5 at 8:30 AM, then 8.0, 8.5, 9.0 at 10 AM). Free PlayPickleball profile needed to register. Win a division and get a free entry to The Big Tap.",
    "src": "Paddle Tap flyer on PlayPickleball and Paddle Tap email (Dec 11)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://files.constantcontact.com/b775c124901/029e3495-f9bf-4719-96ee-52b1ae499927.png?rdr=true"
   },
   {
    "id": "2026-12-19-serve-for-strength-holiday-pickleball-toy-drive",
@@ -505,7 +543,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/0fed2baf-7691-4ff5-b23b-ea9740e20f83/2c6fb956-174d-40a6-81f9-60ffc8aa3e30_1792793078_Logo.png"
   },
   {
    "id": "2026-12-19-the-sw-florida-open-the-courts",
@@ -532,7 +571,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/1bb5e4c0-99d6-4718-a73b-5a2ad890cd7e/902b57f6-2d72-4e6b-99b2-e74af01d9bf6_1791207286_Logo.png"
   },
   {
    "id": "2027-01-02-kickoff-classic",
@@ -559,7 +599,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2027-01-08-rudolph-friday-night-rumble",
@@ -569,7 +610,7 @@
    "city": "Boca Raton",
    "area": "Palm Beach",
    "region": "sofl",
-   "url": "https://linkie.to/rudolphpickleball",
+   "url": "https://swishtournaments.com/product/rudolph-pickleball-friday-night-january-8th-2027-dupr-moneyball-tournament-at-the-palms-in-boca-raton/",
    "venue": "The Palms Indoor Pickleball",
    "address": "",
    "time": "",
@@ -632,10 +673,11 @@
      "mb": true
     }
    ],
-   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
+   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
-   "contact": "Eric Rudolph"
+   "contact": "Eric Rudolph",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-01T153522.104_.jpg"
   },
   {
    "id": "2027-01-09-marco-island-ymca-championship",
@@ -662,7 +704,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/e53e57e5-5988-460c-bffd-18d2fb3adf44/834895db-0190-4387-b8f3-557b79ccea76_1792078760_Logo.png"
   },
   {
    "id": "2027-01-09-world-pickleball-tour-bonita-springs-open",
@@ -689,7 +732,8 @@
    "divs": [],
    "notes": "",
    "src": "PickleballTournaments.com listing",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/211ebd1b-e2ad-4385-a3fc-f13e6a63f206/7ffffcbc-0791-4a92-8440-eb08928a8f01_1760618892_Logo.png"
   },
   {
    "id": "2027-01-15-rudolph-friday-night-rumble",
@@ -699,7 +743,7 @@
    "city": "Boca Raton",
    "area": "Palm Beach",
    "region": "sofl",
-   "url": "https://linkie.to/rudolphpickleball",
+   "url": "https://swishtournaments.com/product/rudolph-pickleball-friday-night-january-15th-2027-dupr-moneyball-tournament-at-the-palms-in-boca-raton/",
    "venue": "The Palms Indoor Pickleball",
    "address": "",
    "time": "",
@@ -745,10 +789,11 @@
      "mb": true
     }
    ],
-   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
+   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
-   "contact": "Eric Rudolph"
+   "contact": "Eric Rudolph",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/January-15th-Banner.jpg"
   },
   {
    "id": "2027-01-16-no-mercy-moneyball",
@@ -775,7 +820,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/2f830209-e1c9-4999-b337-17fe2070d733/dbcf1934-297e-4934-b54d-4c8e404e2a2e_1796743703_Logo.png"
   },
   {
    "id": "2027-01-21-app-boca-raton-open",
@@ -802,7 +848,8 @@
    "divs": [],
    "notes": "Postponed. The APP said on Dec 5 that its first two U.S. stops of 2027 are postponed, with no new dates yet.",
    "src": "The Dink (Dec 5) and Pickleball Den event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2027-01-23-4th-annual-soflo-fil-am-pickleball-tournament",
@@ -851,7 +898,8 @@
    ],
    "notes": "",
    "src": "PickleballTournaments.com event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/6bc34e8b-1eb6-4276-98f4-9fc21d7d823d/ed7aff0b-fb77-4615-88f7-32970a4bdf95_1789664021_Logo.png"
   },
   {
    "id": "2027-01-23-paddles-in-paradise",
@@ -878,7 +926,8 @@
    "divs": [],
    "notes": "",
    "src": "Swish listing and PickleMapper",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/11/Co-Sponsored-Event-Logo-4.png"
   },
   {
    "id": "2027-01-23-rudolph-saturday-slam",
@@ -888,7 +937,7 @@
    "city": "Boca Raton",
    "area": "Palm Beach",
    "region": "sofl",
-   "url": "https://linkie.to/rudolphpickleball",
+   "url": "https://swishtournaments.com/product/rudolph-pickleball-saturday-nov-28th-moneyball-dupr-tournament-the-palms-in-boca-raton/",
    "venue": "The Palms Indoor Pickleball",
    "address": "",
    "time": "DUPR divisions 1:00 PM, team moneyball 3:30 PM",
@@ -977,10 +1026,11 @@
      "mb": true
     }
    ],
-   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
+   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
-   "contact": "Eric Rudolph"
+   "contact": "Eric Rudolph",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-01T153550.000_.jpg"
   },
   {
    "id": "2027-01-28-pickle-with-dr-dakar-i-have-a-dink-mlk",
@@ -1050,7 +1100,8 @@
    ],
    "notes": "Each skill level (2.0, 2.5, 3.0, 3.5, 4.0) is its own bracket, with separate 50+, 18U and 16U brackets.",
    "src": "Swish event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/Jan.-2027_Small_-2.jpg"
   },
   {
    "id": "2027-01-29-rudolph-friday-night-rumble",
@@ -1060,7 +1111,7 @@
    "city": "Boca Raton",
    "area": "Palm Beach",
    "region": "sofl",
-   "url": "https://linkie.to/rudolphpickleball",
+   "url": "https://swishtournaments.com/product/rudolph-pickleball-friday-night-january-8th-2027-dupr-moneyball-tournament-at-the-palms-in-boca-raton-2/",
    "venue": "The Palms Indoor Pickleball",
    "address": "",
    "time": "",
@@ -1123,10 +1174,11 @@
      "mb": true
     }
    ],
-   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Sign up on Swish.",
+   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Rudolph Pickleball emails (Dec 7 and Dec 11) and flyers",
    "checked": "2026-12-11",
-   "contact": "Eric Rudolph"
+   "contact": "Eric Rudolph",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-01T153559.144_.jpg"
   },
   {
    "id": "2027-01-30-united-we-serve-by-dinkin-dawgs-bola-nation",
@@ -1153,7 +1205,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/ab4c8cf1-27b8-4548-8477-3125dbc39608/321919fe-0188-4110-bdbb-28512dd95698_1796641454_Logo.png"
   },
   {
    "id": "2027-02-01-ppa-tour-2027-cape-coral-open",
@@ -1180,7 +1233,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/80f17003-cd92-4fc4-84e4-06d38e096042/b2841ffd-f4af-4482-b2ee-e11b37dfc1a4_1784727889_Logo.png"
   },
   {
    "id": "2027-02-05-2nd-annual-national-pickleball-center-club-champ",
@@ -1207,7 +1261,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2027-02-06-pickle-in-paradise-key-largo-rotary-tournament",
@@ -1234,7 +1289,8 @@
    "divs": [],
    "notes": "",
    "src": "Swish event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/10/pickle-in-paradise-logo.jpeg"
   },
   {
    "id": "2027-02-12-cupid-cup-picklerage-fort-myers",
@@ -1261,7 +1317,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/41d81978-9723-4b7d-b1c0-571c36864e5e/5c19cbce-85c3-426c-aa6f-c8c23f962667_1796068737_Logo.png"
   },
   {
    "id": "2027-02-18-app-palm-beaches-open",
@@ -1288,7 +1345,8 @@
    "divs": [],
    "notes": "Postponed. The APP said on Dec 5 that its first two U.S. stops of 2027 are postponed, with no new dates yet.",
    "src": "The Dink (Dec 5)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2027-02-19-the-big-tap-paddle-tap-signature-tournament",
@@ -1410,7 +1468,8 @@
    ],
    "notes": "18 covered courts. Each skill level (2.5, 3.0, 3.5, 4.0, 4.5) is its own division. Also juniors and wheelchair doubles. Free DUPR profile and PlayPickleball account needed to register.",
    "src": "Paddle Tap event page and PlayPickleball listing",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://paddletappickleball.com/cdn/shop/files/paddle_tap_big_tap_hero_1_1.png"
   },
   {
    "id": "2027-02-20-the-dink-milp-v3-afpc-picklerage-fort-myers",
@@ -1437,7 +1496,8 @@
    "divs": [],
    "notes": "Dink Minor League Pickleball team event.",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/b953fb84-ac72-45aa-9b3e-c61818e9b83f/49e6ca3a-b432-417b-8e18-1e9e4840720c_1791628140_Logo.png"
   },
   {
    "id": "2027-02-24-pickle-with-dr-dakar-will-you-be-my-partner-vale",
@@ -1500,7 +1560,8 @@
    ],
    "notes": "DUPR brackets 2.0 to 2.99, 3.0 to 3.99 and 4.0 to 4.99. Players without a DUPR enter as beginner, intermediate or advanced.",
    "src": "Swish event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/IMG_7126.jpeg"
   },
   {
    "id": "2027-02-25-boca-open-a-pickleball-is-life-tournament",
@@ -1563,7 +1624,8 @@
    ],
    "notes": "Thu Feb 25: senior doubles and split-age co-ed. Fri: senior mixed and singles. Sat: amateur and Open gender doubles. Sun: amateur and Open mixed. Juniors, family doubles and age brackets too.",
    "src": "Pickleball is Life newsletter (Nov 13) and PickleballTournaments.com event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/425b027c-79c1-40fd-a00b-5ea86358d5dd/5deefe95-60e5-4bef-8fc7-dec18071b995_1796893922_Logo.jpg"
   },
   {
    "id": "2027-03-05-32nd-annual-nrstc-pickleball-event",
@@ -1590,7 +1652,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   },
   {
    "id": "2027-03-12-pickleball-people-tournament-fort-myers",
@@ -1617,7 +1680,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/d1463181-d966-464d-bc3b-e29bccd85c4a/299a9295-8cc2-4916-80f0-4de44548608f_1792853079_Logo.png"
   },
   {
    "id": "2027-03-13-world-pickleball-classic",
@@ -1666,7 +1730,8 @@
    ],
    "notes": "Not a sanctioned event.",
    "src": "PickleballTournaments.com event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/00999cad-1f79-43fe-a881-e67ecda79de1/a422b952-282f-4fbd-adf8-153d78682b61_1790180068_Logo.png"
   },
   {
    "id": "2027-03-20-np-cape-coral-classic-powered-by-onix",
@@ -1693,7 +1758,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/a778b68d-884a-44f6-87e1-f36ba43e5829/0e3c5da0-ba1e-4220-b404-f291be935cd1_1793888628_Logo.jpg"
   },
   {
    "id": "2027-04-01-safe-schools-for-alex-4th-annual-pickleball-tour",
@@ -1729,7 +1795,8 @@
    ],
    "notes": "Charity fundraiser for school safety.",
    "src": "Swish event page",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/11/Pickleball-2027-GiveButter.png"
   },
   {
    "id": "2027-04-02-marco-island-police-foundation-pickleball-slamme",
@@ -1756,7 +1823,8 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/3de79200-892b-45de-8054-35190fbf8141/4f0a44e1-c378-475a-b221-6a3e9039d412_1784215267_Logo.jpeg"
   },
   {
    "id": "2027-04-17-us-open-pickleball-championships",
@@ -1783,7 +1851,8 @@
    "divs": [],
    "notes": "2027 divisions and registration details were not posted yet when last checked.",
    "src": "My Pickleball Connect (Florida listings)",
-   "checked": "2026-12-11"
+   "checked": "2026-12-11",
+   "flyer": ""
   }
  ]
 }

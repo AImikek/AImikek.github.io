@@ -239,6 +239,45 @@
   .gender-row.compact .gender-card { padding:8px 6px; } .gender-row.compact .gender-icon { font-size:18px; } .gender-row.compact .gender-label { font-size:11px; }
   #chatPage.hidden, #chatThread.hidden, #ctLocked.hidden, #notifPage.hidden, #groupMembersSheet.hidden, #ctAttach.hidden { display:none !important; }
   #ctInput:focus { border-color:rgba(0,240,255,0.6); }
+  /* ── ✨ ASSISTANT ── */
+  #chatPage.ai-on { overflow:hidden !important; padding-bottom:0 !important; }
+  .ai-wrap { display:flex; flex-direction:column; min-height:280px; }
+  .ai-scroll { flex:1 1 auto; min-height:0; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:2px 2px 10px; scrollbar-width:none; }
+  .ai-scroll::-webkit-scrollbar { display:none; }
+  .ai-note { padding:12px 14px; background:var(--surface); border:1px solid rgba(255,224,0,0.35); border-radius:14px; margin-bottom:10px; font-size:13px; color:var(--white); font-weight:600; line-height:1.55; }
+  .ai-hero { text-align:center; padding:16px 8px 16px; }
+  .ai-orb { width:62px; height:62px; margin:0 auto 12px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:27px; background:radial-gradient(circle at 30% 25%,rgba(255,255,255,0.24),transparent 55%),linear-gradient(135deg,var(--pink),var(--purple)); box-shadow:0 0 0 6px rgba(255,45,120,0.10),0 10px 34px rgba(160,80,255,0.35); }
+  .ai-h1 { font-family:'Russo One',sans-serif; font-size:19px; letter-spacing:.5px; color:var(--white); }
+  .ai-sub { margin:6px auto 0; max-width:300px; font-size:13px; font-weight:600; color:var(--muted); line-height:1.5; }
+  .ai-sugs { display:flex; flex-direction:column; gap:8px; }
+  .ai-sug { display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:10px 12px; background:var(--surface); border:1px solid var(--border); border-radius:14px; color:var(--white); font-family:'DM Sans',sans-serif; cursor:pointer; }
+  .ai-sug:active { border-color:rgba(0,240,255,0.5); }
+  .ai-si { flex:none; width:36px; height:36px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:18px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.22); }
+  .ai-st { flex:1; min-width:0; }
+  .ai-st b { display:block; font-size:13.5px; font-weight:800; }
+  .ai-st i { display:block; font-style:normal; font-size:12px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .ai-sa { flex:none; color:var(--muted); font-size:18px; }
+  .ai-msg { display:flex; gap:8px; align-items:flex-end; margin-bottom:10px; }
+  .ai-msg.me { justify-content:flex-end; }
+  .ai-av { flex:none; width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:13px; background:linear-gradient(135deg,var(--pink),var(--purple)); }
+  .ai-bub { max-width:84%; padding:10px 13px; border-radius:16px; border-bottom-left-radius:5px; font-size:14.5px; line-height:1.5; white-space:pre-wrap; overflow-wrap:anywhere; word-break:break-word; background:var(--surface2); border:1px solid var(--border); color:var(--white); }
+  .ai-msg.me .ai-bub { background:linear-gradient(135deg,rgba(0,240,255,0.22),rgba(0,144,255,0.22)); border-color:rgba(0,240,255,0.35); border-bottom-left-radius:16px; border-bottom-right-radius:5px; }
+  .ai-tool { margin:-3px 0 10px 36px; font-size:11.5px; font-weight:700; color:var(--muted); overflow-wrap:anywhere; }
+  .ai-typing { display:inline-flex; gap:5px; padding:14px; }
+  .ai-typing i { width:7px; height:7px; border-radius:50%; background:var(--cyan); opacity:.3; animation:aiDot 1.1s infinite; }
+  .ai-typing i:nth-child(2) { animation-delay:.18s; } .ai-typing i:nth-child(3) { animation-delay:.36s; }
+  @keyframes aiDot { 0%,80%,100% { opacity:.3; transform:translateY(0); } 40% { opacity:1; transform:translateY(-3px); } }
+  .ai-dock { flex:none; padding-top:8px; }
+  .ai-box { display:flex; align-items:flex-end; gap:8px; padding:6px 6px 6px 16px; background:var(--surface2); border:1px solid var(--border); border-radius:24px; }
+  .ai-box:focus-within { border-color:rgba(0,240,255,0.5); box-shadow:0 0 0 3px rgba(0,240,255,0.08); }
+  .ai-box textarea { flex:1; min-width:0; height:24px; min-height:24px; max-height:140px; margin:8px 0; padding:0; resize:none; border:none; outline:none; background:transparent; color:var(--white); font-family:'DM Sans',sans-serif; font-size:16px; font-weight:600; line-height:1.45; }
+  .ai-box textarea::placeholder { color:var(--muted); }
+  .ai-send { flex:none; width:40px; height:40px; border-radius:50%; border:none; background:linear-gradient(135deg,var(--pink),var(--purple)); color:#fff; font-size:19px; font-weight:800; line-height:1; cursor:pointer; box-shadow:0 4px 14px rgba(255,45,120,0.3); }
+  .ai-send:disabled { opacity:.45; box-shadow:none; }
+  .ai-foot { display:flex; align-items:center; justify-content:center; gap:10px; min-height:28px; margin-top:4px; font-size:11px; font-weight:700; color:var(--muted); }
+  .ai-foot button { background:none; border:none; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:11.5px; font-weight:700; cursor:pointer; padding:5px 8px; }
+  .ai-cfg { display:flex; gap:6px; margin-bottom:8px; }
+  .ai-cfg button { flex:none; padding:0 14px; background:transparent; border:1px solid rgba(0,240,255,0.35); color:var(--cyan); border-radius:10px; font-weight:800; font-size:11px; cursor:pointer; }
   .cbub { max-width:82%; padding:8px 12px; border-radius:14px; margin-bottom:6px; font-size:14px; line-height:1.45; word-break:break-word; white-space:pre-wrap; }
   .cbub.me { margin-left:auto; background:linear-gradient(135deg,rgba(0,240,255,0.22),rgba(0,144,255,0.22)); border:1px solid rgba(0,240,255,0.35); border-bottom-right-radius:4px; }
   .cbub.them { margin-right:auto; background:var(--surface2); border:1px solid var(--border); border-bottom-left-radius:4px; }
@@ -435,7 +474,7 @@
   .tf-div.mb { border-color:rgba(255,224,0,0.35); }
   .tf-div.more, .tf-unk { color:var(--muted); font-size:11.5px; font-weight:600; }
   .tf-fee { margin-top:8px; font-size:12px; font-weight:600; color:var(--muted); line-height:1.45; }
-  .tf-acts { display:flex; gap:8px; margin-top:10px; }
+  .tf-acts { display:flex; gap:8px; margin-top:10px; align-items:stretch; }
   .tf-reg { flex:1 1 auto; text-align:center; text-decoration:none; padding:11px; border-radius:11px; background:linear-gradient(135deg,var(--cyan),var(--blue)); color:#04060F; font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1.5px; text-transform:uppercase; }
   .tf-det { flex:0 0 auto; padding:11px 14px; border-radius:11px; background:transparent; border:1px solid var(--border); color:var(--cyan); font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
   .tf-more { margin-top:10px; border-top:1px solid var(--border); padding-top:8px; }
@@ -444,6 +483,67 @@
   .tf-kv > div { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
   .tf-kv a { color:var(--cyan); font-weight:800; text-decoration:none; }
   .tf-dl span { color:var(--muted); }
+  .tf-vrow { display:flex; align-items:center; gap:8px; margin:2px 0 8px; }
+  .tf-seg { display:inline-flex; background:var(--surface2); border:1px solid var(--border); border-radius:10px; padding:2px; }
+  .tf-seg button { padding:6px 11px; border:none; background:transparent; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:800; border-radius:8px; cursor:pointer; white-space:nowrap; }
+  .tf-seg button.on { background:rgba(0,240,255,0.14); color:var(--cyan); }
+  .tf-add { margin-left:auto; padding:7px 11px; border-radius:10px; background:transparent; border:1px dashed rgba(0,240,255,0.45); color:var(--cyan); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:800; cursor:pointer; white-space:nowrap; }
+  .tf-fly { flex:0 0 42px; width:42px; height:42px; padding:0; border-radius:10px; overflow:hidden; border:1px solid rgba(0,240,255,0.35); background:var(--surface2); cursor:pointer; }
+  .tf-fly img { display:block; width:100%; height:100%; object-fit:cover; }
+  .tf-adm { display:flex; gap:8px; margin-top:10px; }
+  .tf-adm .tf-reset { margin-left:0; }
+  .tf-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+  .tf-ft { display:block; text-align:left; padding:0 0 9px; background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; cursor:pointer; color:var(--white); font-family:'DM Sans',sans-serif; }
+  .tf-fi { display:block; aspect-ratio:4/5; background:var(--surface2); }
+  .tf-fi img { display:block; width:100%; height:100%; object-fit:cover; }
+  .tf-ft b { display:block; margin:8px 9px 2px; font-family:'Russo One',sans-serif; font-weight:400; font-size:10px; letter-spacing:1.5px; text-transform:uppercase; color:var(--pink); }
+  .tf-ft i { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; margin:0 9px; font-style:normal; font-size:12.5px; font-weight:800; line-height:1.3; }
+  .tf-ft u { display:block; margin:2px 9px 0; text-decoration:none; font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tf-cta { display:flex; align-items:center; gap:10px; margin-top:14px; padding:12px 13px; border:1px dashed rgba(0,240,255,0.35); border-radius:14px; }
+  .tf-cta div { flex:1; min-width:0; } .tf-cta b { display:block; font-size:13px; color:var(--white); } .tf-cta span { display:block; font-size:11.5px; font-weight:600; color:var(--muted); line-height:1.4; }
+  .tf-sent { margin-bottom:10px; padding:10px 12px; background:rgba(0,255,200,0.06); border:1px solid rgba(0,255,200,0.35); border-radius:12px; font-size:12.5px; font-weight:600; color:var(--white); line-height:1.5; }
+  .tf-sent b { color:var(--aqua); }
+  .tf-pend { margin-bottom:10px; padding:11px 12px; background:rgba(255,224,0,0.06); border:1px solid rgba(255,224,0,0.4); border-radius:14px; }
+  .tf-pend-h { font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1px; text-transform:uppercase; color:var(--yellow); margin-bottom:8px; }
+  .tf-pend-r { display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(255,224,0,0.18); }
+  .tf-pend-r div { flex:1; min-width:0; } .tf-pend-r b { display:block; font-size:13px; color:var(--white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tf-pend-r span { display:block; font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .tf-fv { display:none; position:fixed; inset:0; z-index:640; background:rgba(2,4,12,0.96); flex-direction:column; padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom)); }
+  .tf-fv-bar { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .tf-fv-t { flex:1; min-width:0; } .tf-fv-t b { display:block; font-size:14px; color:var(--white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .tf-fv-t span { display:block; font-size:11.5px; font-weight:600; color:var(--muted); }
+  .tf-fv-x { flex:none; width:38px; height:38px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); color:var(--white); font-size:15px; cursor:pointer; }
+  .tf-fv-img { flex:1 1 auto; min-height:0; overflow:auto; display:flex; align-items:center; justify-content:center; border-radius:12px; -webkit-overflow-scrolling:touch; }
+  .tf-fv-img img { max-width:100%; max-height:100%; object-fit:contain; border-radius:10px; cursor:zoom-in; }
+  .tf-fv-img.zoom { display:block; } .tf-fv-img.zoom img { max-width:none; max-height:none; width:230%; cursor:zoom-out; }
+  .tf-fv-hint { text-align:center; font-size:10.5px; font-weight:700; color:var(--muted); margin:6px 0 2px; }
+  .tf-fv-acts { display:flex; gap:8px; margin-top:6px; max-width:560px; width:100%; align-self:center; }
+  .tfx { display:none; position:fixed; inset:0; z-index:630; background:var(--bg); overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom)); }
+  .tfx-in { max-width:560px; margin:0 auto; }
+  .tfx-head { display:flex; align-items:center; gap:10px; }
+  .tfx-title { flex:1; font-family:'Russo One',sans-serif; font-size:15px; letter-spacing:1px; text-transform:uppercase; color:var(--white); }
+  .tfx-x { flex:none; width:36px; height:36px; border-radius:50%; background:var(--surface2); border:1px solid var(--border); color:var(--white); font-size:14px; cursor:pointer; }
+  .tfx-sub { margin:6px 0 4px; font-size:12.5px; font-weight:600; color:var(--muted); line-height:1.5; }
+  .tfx-sec { margin:18px 0 8px; font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:2px; text-transform:uppercase; color:var(--cyan); }
+  .tfx-f { display:block; margin-bottom:10px; min-width:0; } .tfx-f > span { display:block; margin-bottom:4px; font-size:11.5px; font-weight:800; color:var(--muted); } .tfx-f em { display:block; margin-top:3px; font-style:normal; font-size:10.5px; font-weight:600; color:var(--muted); opacity:.85; }
+  .tfx .finput { margin:0; font-size:16px; padding:10px 12px; box-sizing:border-box; width:100%; min-width:0; } .tfx textarea.finput { resize:vertical; font-family:'DM Sans',sans-serif; line-height:1.4; }
+  .tfx-2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .tfx-cks { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+  .tfx-ck { display:inline-flex; align-items:center; gap:6px; padding:8px 11px; border-radius:99px; background:var(--surface2); border:1px solid var(--border); font-size:12.5px; font-weight:700; color:var(--white); cursor:pointer; }
+  .tfx-ck input { width:16px; height:16px; margin:0; accent-color:#00f0ff; }
+  .tfx-fly { display:flex; align-items:center; gap:12px; margin-bottom:6px; }
+  #tfxFlyPrev { flex:0 0 84px; height:105px; border-radius:12px; overflow:hidden; background:var(--surface2); border:1px dashed var(--border); display:flex; align-items:center; justify-content:center; }
+  #tfxFlyPrev img { width:100%; height:100%; object-fit:cover; } #tfxFlyPrev span { font-size:10.5px; font-weight:700; color:var(--muted); text-align:center; padding:4px; }
+  .tfx-hint { margin-top:6px; font-size:11px; font-weight:600; color:var(--muted); }
+  .tfx-err { min-height:18px; margin:10px 0 4px; font-size:12.5px; font-weight:700; color:var(--danger); }
+  .tfx-acts { display:flex; gap:10px; margin-top:6px; }
+  .tfx-go { flex:1; padding:14px; border:none; border-radius:12px; background:linear-gradient(135deg,var(--cyan),var(--blue)); color:#04060F; font-family:'Russo One',sans-serif; font-size:12px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; }
+  .tfx-go:disabled { opacity:.6; }
+  .tfx-cancel, .tfx-no { flex:0 0 auto; padding:14px 16px; border-radius:12px; background:transparent; border:1px solid var(--border); color:var(--muted); font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1px; text-transform:uppercase; cursor:pointer; }
+  .tfx-no { color:var(--danger); border-color:rgba(255,79,107,0.45); }
+  @media (max-width:359px) { .shlbl { display:none; } }
+  html.rail .shlbl { display:none; }
+  .tf-as { display:none; }
+  @media (max-width:379px) { .tf-al { display:none; } .tf-as { display:inline; } }
+  html.rail .tf-al { display:none; } html.rail .tf-as { display:inline; }
   .tf-empty { text-align:center; padding:34px 16px; color:var(--muted); font-weight:600; font-size:13px; line-height:1.6; }
   .tf-foot { margin:14px 0 6px; font-size:11px; font-weight:600; color:var(--muted); line-height:1.5; text-align:center; }
   /* Community photo feed */
@@ -1586,6 +1686,7 @@
 
     <div class="guide-card"><div class="guide-icon">📖</div><div><div class="guide-t">New to Pickleball? Quick Start</div><div class="guide-s">The <b class="glink" onclick="openQuickStart()">Quick Start Guide</b> (menu) takes you from zero to your first game: the two videos worth watching, the best Instagram coaches to follow, where to play, and the local WhatsApp community. Share your own tips at the bottom — the best ones make it into the guide.</div></div></div>
 
+    <div class="guide-card"><div class="guide-icon">🏆</div><div><div class="guide-t">Tournament Finder</div><div class="guide-s">Open <b class="glink" onclick="openTourneys()">Events → Tournaments</b> to see upcoming South Florida tournaments in one place. Filter by area, men's, women's or mixed, prize money and your DUPR, tap a flyer to read it, and tap Register to go straight to the sign-up page. Running one yourself? Tap <b>＋ Add your tournament</b>, fill in the details, and it shows up after a quick review.</div></div></div>
     <div class="guide-card"><div class="guide-icon">📅</div><div><div class="guide-t">Games to Join — Reserve Your Spot</div><div class="guide-s">Planning a session? Create it in <b class="glink" onclick="openSessions()">Games to Join</b> (menu): set the location, date, time, spots, and level — then share ONE link. Friends tap it, sign in, and claim numbered spots. Full sessions get an automatic <b>waitlist</b> that promotes people when someone drops. Make it <b>Public</b> so the whole community can find it, or <b>Private</b> for just your crew. Weekly games can repeat with one tap, and when everyone shows up — start the tournament straight from the roster. 🥒</div></div></div>
 
     <div class="guide-card"><div class="guide-icon">🗓</div><div><div class="guide-t">One-Tap Calendar</div><div class="guide-s">Every scheduled game has <b>Google Calendar</b> and <b>Apple Calendar</b> buttons — tap once and the event lands with the right time, place, and details. No more "wait, what time Sunday?"</div></div></div>
@@ -1715,12 +1816,14 @@
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:6px;">
       <button id="evBack" onclick="goBack()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">← Back</button>
       <div id="evTitle" style="font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">📅 Games to Join</div>
-      <button id="gamesShareBtn" onclick="shareGamesPage()" aria-label="Share the Games to Join page" style="margin-left:auto;flex:none;background:var(--aqua);border:none;color:#04060F;border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:800;cursor:pointer;white-space:nowrap;">📤 Share</button>
+      <button id="gamesShareBtn" onclick="shareEventsPage()" aria-label="Share the Games to Join page" style="margin-left:auto;flex:none;background:var(--aqua);border:none;color:#04060F;border-radius:9px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">📤<span class="shlbl"> Share</span></button>
     </div>
     <div id="evTabs" style="display:none;gap:6px;margin:6px 0 14px;"><button class="rtbtn active" id="evTabGames" onclick="evSetTab('games')">📅 Games to Join</button><button class="rtbtn" id="evTabTourneys" onclick="evSetTab('tourneys')">🏆 Tournaments</button></div>
     <div id="evGames">
-    <div style="color:var(--muted);font-size:13px;font-weight:600;margin-bottom:16px;">Claim a spot in an upcoming session — or create your own.</div>
-    <button onclick="openSessionCreate()" style="display:block;width:100%;padding:15px;margin-bottom:18px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:14px;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;box-shadow:0 4px 20px rgba(255,45,120,0.3);">➕ Create a Session</button>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+      <div style="flex:1;min-width:0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.4;">Claim a spot in an upcoming session, or create your own.</div>
+      <button id="evCreateBtn" onclick="openSessionCreate()" style="flex:none;padding:8px 12px;background:rgba(255,45,120,0.08);border:1px solid rgba(255,45,120,0.42);color:#ff7aa8;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;">＋ Create a session</button>
+    </div>
     <div id="travelersStrip" style="display:none;margin-bottom:14px;"></div>
     <div id="sessionsList"></div>
     </div>
@@ -3833,7 +3936,7 @@ window.openFeedbackInbox = function() {
   onValue(ref(db, 'feedback'), snap => {
     const data = snap.val();
     if (!data) { list.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-t">No Feedback Yet</div></div>'; return; }
-    const entries = Object.entries(data).sort((a,b)=>(b[1].submittedAt||0)-(a[1].submittedAt||0));
+    const entries = Object.entries(data).filter(([, f]) => !(f && f.type === 'tournament')).sort((a,b)=>(b[1].submittedAt||0)-(a[1].submittedAt||0));
     list.innerHTML = entries.map(([id, f]) => {
       const date = f.submittedAt ? new Date(f.submittedAt).toLocaleString() : '';
       const row = (lbl, val) => val ? '<div style="margin-bottom:4px;"><span style="color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:1px;">'+lbl+':</span> <span style="color:var(--white);font-size:13px;">'+(Array.isArray(val)?val.join(', '):val)+'</span></div>' : '';
@@ -5997,6 +6100,7 @@ window.openChat = async function(tab) {
   const ai = window._chatTab === 'ai';
   try { setActiveTab(ai ? 'ai' : 'chat'); } catch (e) {}
   document.getElementById('chatTabs').style.display = ai ? 'none' : 'flex';
+  document.getElementById('chatPage').classList.toggle('ai-on', ai); if (ai) { try { document.getElementById('chatPage').scrollTop = 0; } catch (e) {} }
   document.getElementById('chatTitle').textContent = ai ? '✨ AI Assistant' : '💬 Community';
   [['groups','Groups'],['dms','Dms'],['friends','Friends'],['photos','Photos']].forEach(([t, id]) => document.getElementById('chatTab' + id).classList.toggle('active', t === window._chatTab));
   if (!ai) window.feedCheckNew();
@@ -6521,7 +6625,7 @@ function renderNotifs() {
     else if (n.type === 'photos') items.push({ at: n.at, unread: !n.read, icon: '📸', title: escInfo(n.fromName || 'Someone') + ' added photos', text: escInfo(n.text || ''), go: "openChat('photos')" });
     else if (n.type === 'mention') items.push({ at: n.at, unread: !n.read, icon: '💬', title: 'You were mentioned', text: escInfo(n.text || ''), go: n.gid ? "openGroupChat('" + n.gid + "')" : "openChat()" });
     else if (n.type === 'admin') items.push({ at: n.at, unread: !n.read, icon: '📣', title: 'From ' + escInfo(n.fromName || 'PB Tourney'), text: escInfo(n.text || ''), go: n.sid ? "openSessionDetail('" + n.sid + "')" : "openSessions()" });
-    else items.push({ at: n.at, unread: !n.read, icon: n.go === 'profile' ? '🛠' : n.go === 'admin' ? '📇' : '🔔', title: escInfo(n.fromName || ''), text: escInfo(n.text || ''), go: n.go === 'profile' ? "openProfile()" : n.go === 'admin' ? "openAdminDash()" : "openChat()" }); });
+    else items.push({ at: n.at, unread: !n.read, icon: n.go === 'profile' ? '🛠' : n.go === 'admin' ? '📇' : n.go === 'tourneys' ? '🏆' : '🔔', title: escInfo(n.fromName || ''), text: escInfo(n.text || ''), go: n.go === 'profile' ? "openProfile()" : n.go === 'admin' ? "openAdminDash()" : n.go === 'tourneys' ? "openTourneys()" : "openChat()" }); });
   items.sort((a, b) => (b.at || 0) - (a.at || 0));
   if (!items.length) { el.innerHTML = '<div style="text-align:center;padding:40px 16px;color:var(--muted);font-weight:600;line-height:1.6;">Nothing yet.<br>Messages, group chat, new followers and game invites show up here.</div>'; return; }
   el.innerHTML = items.slice(0, 60).map(it => '<div onclick="' + it.go + '" class="chat-row" style="' + (it.unread ? 'border-color:rgba(255,45,120,0.45);' : '') + '">'
@@ -6551,7 +6655,10 @@ window.sendInvite = async function(sid, uid, title) {
 // Plain-English control of the app. The conversation goes to a tiny worker (pbt-assistant-worker.js) that asks
 // Claude what to do; the tools Claude picks are executed HERE, in the user's own session, so Firebase rules apply.
 let aiMsgs = [], aiLog = [], aiBusy = false, aiUrl = null;
-const AI_CHIPS = ['Set up a game at Brickell Place Thursday 7pm', 'Invite everyone 4.5+ to my next game', 'Who are the top 5 doubles players?', 'Post tomorrow\'s game to the 4.0+ Crew', 'How is my DPR trending?'];
+const AI_SUGS = [['📅', 'Set up a game', 'Set up a game at Brickell Place Thursday 7pm'], ['🎟', 'Invite players', 'Invite everyone 4.5+ to my next game'], ['🏆', 'Check the leaderboard', 'Who are the top 5 doubles players?'],
+  ['📣', 'Post to a group', 'Post tomorrow\'s game to the 4.0+ Crew'], ['📈', 'Track my rating', 'How is my DPR trending?']];
+const AI_CHIPS = AI_SUGS.map(x => x[2]);
+let aiCfgOpen = false;
 async function aiEndpoint() {
   let u = null; try { u = localStorage.getItem('pbt_ai_url'); } catch (e) {}
   if (u) return u;
@@ -6564,30 +6671,45 @@ window.saveAssistantUrl = async function() {
   renderAssistant();
 };
 function aiPush(role, text, html) { aiLog.push({ role, text, html, at: Date.now() }); }
+// The assistant screen: a centered welcome with tappable starters, then a conversation, with the message box docked at the bottom.
 async function renderAssistant() {
   const el = document.getElementById('chatBody'); if (!el) return;
-  const url = await aiEndpoint();
-  let h = '';
-  if (!url) {
-    h += '<div style="padding:16px;background:var(--surface);border:1px solid rgba(255,224,0,0.35);border-radius:14px;margin-bottom:12px;font-size:13px;color:var(--white);font-weight:600;line-height:1.6;">✨ The assistant isn\'t connected yet.' + (isAdmin() ? ' Deploy <b>pbt-assistant-worker.js</b> (instructions inside the file) and paste the worker URL below.' : ' Mike is setting it up.') + '</div>';
+  const url = await aiEndpoint(), prev = document.getElementById('aiInput'), draft = prev ? prev.value : '', hadFocus = !!prev && document.activeElement === prev;
+  let h = '<div class="ai-wrap" id="aiWrap"><div class="ai-scroll" id="aiLog">';
+  if (!url) h += '<div class="ai-note">✨ The assistant isn\'t connected yet.' + (isAdmin() ? ' Deploy <b>pbt-assistant-worker.js</b> (instructions inside the file), then tap ⚙ below and paste the worker URL.' : ' Mike is setting it up.') + '</div>';
+  if (!aiLog.length) {
+    h += '<div class="ai-hero"><div class="ai-orb">✨</div><div class="ai-h1">What can I do for you?</div><div class="ai-sub">Tell me in plain English. I\'ll ask if I need something, then do it.</div></div>'
+      + '<div class="ai-sugs">' + AI_SUGS.map(([ic, t, q]) => '<button class="ai-sug" data-q="' + pfAtt(q) + '" onclick="aiAsk(this.dataset.q)"><span class="ai-si">' + ic + '</span><span class="ai-st"><b>' + escInfo(t) + '</b><i>' + escInfo(q) + '</i></span><span class="ai-sa">›</span></button>').join('') + '</div>';
+  } else {
+    aiLog.forEach(m => {
+      if (m.role === 'user') h += '<div class="ai-msg me"><div class="ai-bub">' + escInfo(m.text) + '</div></div>';
+      else if (m.role === 'tool') h += '<div class="ai-tool">' + escInfo(m.text) + (m.html || '') + '</div>';
+      else h += '<div class="ai-msg"><div class="ai-av">✨</div><div class="ai-bub">' + escInfo(m.text) + (m.html || '') + '</div></div>';
+    });
+    if (aiBusy) h += '<div class="ai-msg" id="aiBusy"><div class="ai-av">✨</div><div class="ai-bub ai-typing" aria-label="Working"><i></i><i></i><i></i></div></div>';
   }
-  if (isAdmin()) h += '<details style="margin-bottom:12px;"><summary style="cursor:pointer;font-size:11px;color:var(--muted);font-weight:700;">⚙ Assistant endpoint (admin)</summary><div style="display:flex;gap:6px;margin-top:8px;"><input class="finput" id="aiUrlInput" placeholder="https://….workers.dev" value="' + escInfo(url || '') + '" style="flex:1;margin:0;"><button onclick="saveAssistantUrl()" style="padding:0 14px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:10px;font-weight:800;font-size:11px;cursor:pointer;">Save</button></div></details>';
-  h += '<div id="aiLog" style="min-height:120px;max-height:52vh;overflow-y:auto;padding:4px 2px;">';
-  if (!aiLog.length) h += '<div style="text-align:center;padding:22px 10px;color:var(--muted);font-weight:600;line-height:1.6;">Tell me what you want done, in plain English.<br>I\'ll ask if I need something, then do it.</div>';
-  aiLog.forEach(m => {
-    if (m.role === 'user') h += '<div class="cbub me">' + escInfo(m.text) + '</div>';
-    else if (m.role === 'tool') h += '<div style="font-size:11.5px;color:var(--muted);font-weight:700;margin:2px 4px 8px;">' + escInfo(m.text) + (m.html || '') + '</div>';
-    else h += '<div class="cbub them" style="white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:92%;">' + escInfo(m.text) + (m.html || '') + '</div>';
-  });
-  if (aiBusy) h += '<div style="font-size:12px;color:var(--cyan);font-weight:700;margin:4px;">✨ working…</div>';
-  h += '</div>';
-  h += '<div style="display:flex;gap:6px;overflow-x:auto;padding:8px 0;">' + AI_CHIPS.map(c => '<span onclick="aiAsk(\'' + c.replace(/'/g, "\\'") + '\')" style="flex-shrink:0;cursor:pointer;padding:7px 11px;border-radius:99px;background:rgba(0,240,255,0.08);border:1px solid rgba(0,240,255,0.3);color:var(--cyan);font-size:11.5px;font-weight:700;white-space:nowrap;">' + escInfo(c) + '</span>').join('') + '</div>';
-  h += '<div style="display:flex;gap:8px;align-items:flex-end;margin-top:4px;"><textarea id="aiInput" rows="1" placeholder="Ask me anything…" oninput="growChatInput(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();aiAsk();}" style="flex:1;min-height:44px;max-height:160px;resize:none;padding:11px 14px;font-size:16px;line-height:1.4;font-family:\'DM Sans\',sans-serif;font-weight:600;color:var(--white);background:var(--surface2);border:1px solid var(--border);border-radius:14px;outline:none;"></textarea>'
-    + '<button onclick="aiAsk()" ' + (aiBusy ? 'disabled' : '') + ' style="height:44px;padding:0 16px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:12px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">✨ Go</button></div>'
-    + (aiLog.length ? '<div onclick="aiReset()" style="text-align:center;font-size:11px;color:var(--muted);font-weight:700;margin-top:8px;cursor:pointer;">↺ start over</div>' : '');
+  h += '</div><div class="ai-dock">';
+  if (isAdmin() && aiCfgOpen) h += '<div class="ai-cfg"><input class="finput" id="aiUrlInput" placeholder="https://….workers.dev" value="' + escInfo(url || '') + '" style="flex:1;margin:0;font-size:16px;"><button onclick="saveAssistantUrl()">Save</button></div>';
+  h += '<div class="ai-box"><textarea id="aiInput" rows="1" placeholder="Ask me anything…" oninput="aiGrow(this)" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey){event.preventDefault();aiAsk();}"></textarea>'
+    + '<button class="ai-send" id="aiSend" onclick="aiAsk()" ' + (aiBusy ? 'disabled' : '') + ' aria-label="Send">↑</button></div>'
+    + '<div class="ai-foot">' + (aiLog.length ? '<button id="aiNew" onclick="aiReset()">↺ New chat</button>' : '<span>Games, invites, groups and ratings</span>')
+    + (isAdmin() ? '<button id="aiGear" onclick="aiCfg()" aria-label="Assistant settings">⚙</button>' : '') + '</div></div></div>';
   el.innerHTML = h;
-  const lg = document.getElementById('aiLog'); if (lg) lg.scrollTop = lg.scrollHeight;
+  const inp = document.getElementById('aiInput'); if (inp) { if (draft) inp.value = draft; window.aiGrow(inp); if (hadFocus) { try { inp.focus(); } catch (e) {} } }
+  aiFit();
+  const lg = document.getElementById('aiLog'); if (lg && aiLog.length) lg.scrollTop = lg.scrollHeight;
 }
+// The screen is as tall as the space between its top and the bottom bar (or the keyboard), so the message box never floats mid-page.
+function aiFit() {
+  const w = document.getElementById('aiWrap'); if (!w) return;
+  const vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : window.innerHeight;
+  let limit = vh - 8; const bar = document.getElementById('bottomBar');
+  if (bar && getComputedStyle(bar).display !== 'none') { const r = bar.getBoundingClientRect(); if (r.width > r.height * 2 && r.top > window.innerHeight * 0.5 && r.top < limit) limit = r.top - 6; }
+  w.style.height = Math.max(280, Math.round(limit - w.getBoundingClientRect().top)) + 'px';
+}
+try { window.addEventListener('resize', aiFit); if (window.visualViewport) window.visualViewport.addEventListener('resize', aiFit); } catch (e) {}
+window.aiGrow = function(ta) { try { ta.style.height = 'auto'; ta.style.height = Math.min(140, Math.max(24, ta.scrollHeight)) + 'px'; } catch (e) {} };
+window.aiCfg = function() { aiCfgOpen = !aiCfgOpen; renderAssistant(); };
 window.aiReset = function() { aiMsgs = []; aiLog = []; renderAssistant(); };
 async function aiContext() {
   try { if (!lbData) await loadLeaderboardData(); } catch (e) {}
@@ -6603,7 +6725,7 @@ window.aiAsk = async function(text) {
   if (aiBusy) return;
   const inp = document.getElementById('aiInput');
   text = (text || (inp && inp.value) || '').trim(); if (!text) return;
-  if (inp) { inp.value = ''; window.growChatInput(inp); }
+  if (inp) { inp.value = ''; window.aiGrow(inp); }
   const url = await aiEndpoint(); if (!url) { alert('The assistant isn\'t connected yet.'); return; }
   aiPush('user', text); aiMsgs.push({ role: 'user', content: text });
   aiBusy = true; renderAssistant();
@@ -7305,8 +7427,9 @@ async function renderTravelersStrip() {
 // Outside tournaments around South Florida, read from tournaments.json next to this page. That file is data only,
 // so the list can be refreshed every day without redeploying the app. Shown to admins while it is being proven out.
 // Everything in the file is treated as untrusted text: it is escaped on the way in and only https links are used.
-const tf = { data: null, at: 0, open: {}, f: { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' } };
-function tfEnabled() { return isAdmin(); }
+const tf = { data: null, at: 0, open: {}, extra: [], subs: [], view: 'list', form: null, f: { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' } };
+// Open to every signed-in member. Organizers add their own events; nothing they send shows until an admin approves it.
+function tfEnabled() { return !!currentUser; }
 const tfYmd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 const tfDate = s => { const p = String(s || '').split('-').map(Number); return new Date(p[0] || 2000, (p[1] || 1) - 1, p[2] || 1, 12); };
 const tfUrl = u => /^https:\/\/[^\s"'<>]+$/.test(String(u || '')) ? String(u) : '';
@@ -7315,8 +7438,36 @@ async function tfLoad(force) {
   const r = await fetch('tournaments.json?d=' + tfYmd(new Date()).replace(/-/g, '') + (force ? '&t=' + Date.now() : ''), { cache: force ? 'no-store' : 'default' });
   if (!r.ok) throw new Error('error ' + r.status);
   const d = await r.json(); if (!d || !Array.isArray(d.events)) throw new Error('the file is not readable');
-  tf.data = d; tf.at = Date.now(); return d;
+  tf.data = d; tf.at = Date.now();
+  await tfLoadExtra();
+  return d;
 }
+// Organizer-added tournaments live in the database, beside the curated file:
+//   feedback/tsub…  = { type:'tournament', raw, th, flyer, name, contact, uid, submittedAt }   waiting for review (only admins can read)
+//   config/tfEvents/{id} = the approved event (+ th thumbnail), config/tfFlyers/{id} = its full flyer, loaded only when opened
+const TFX_AREAS = ['Miami-Dade', 'Broward', 'Palm Beach', 'Treasure Coast', 'Keys', 'Southwest FL', 'Elsewhere in Florida'];
+function tfClean(e, id) {
+  if (!e || typeof e !== 'object') return null;
+  const ymd = v => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)) ? v : '', s = (v, n) => (v == null ? '' : String(v)).slice(0, n || 600);
+  const start = ymd(e.start); if (!start || !s(e.name).trim()) return null;
+  const area = TFX_AREAS.includes(e.area) ? e.area : '';
+  const out = { id: String(id), name: s(e.name, 120), start, end: ymd(e.end) >= start ? ymd(e.end) : start, city: s(e.city, 60), area, region: ['Miami-Dade', 'Broward', 'Palm Beach'].includes(area) ? 'sofl' : 'near', url: tfUrl(e.url),
+    venue: s(e.venue, 100), address: s(e.address, 160), time: s(e.time, 80), org: s(e.org, 80), fee: s(e.fee, 140), status: 'open', regEnds: ymd(e.regEnds), dupr: !!e.dupr, money: !!e.money,
+    prizeTop: Number(e.prizeTop) > 0 ? Math.round(Number(e.prizeTop)) : null, prizeNote: s(e.prizeNote, 240), format: s(e.format, 140),
+    divs: (Array.isArray(e.divs) ? e.divs : []).slice(0, 12).filter(d => d && ['men', 'women', 'mixed', 'open'].includes(d.g)).map(d => { const x = { g: d.g, t: d.t === 'singles' ? 'singles' : 'doubles', label: s(d.label, 80) }; if (Number(d.lo) > 0) x.lo = Number(d.lo); if (Number(d.hi) > 0) x.hi = Number(d.hi); return x; }),
+    notes: s(e.notes), src: 'Added by the organizer', checked: ymd(e.checked), th: pfImg(e.th), hasFlyer: !!e.hasFlyer, sub: true };
+  if (isAdmin() && e.raw && typeof e.raw === 'object') out.raw = e.raw;
+  return out;
+}
+async function tfLoadExtra() {
+  let extra = [], subs = [];
+  try { const v = (await get(ref(db, 'config/tfEvents'))).val() || {}; extra = Object.entries(v).map(([id, e]) => tfClean(e, id)).filter(Boolean); } catch (e) {}
+  if (isAdmin()) { try { const fb = (await get(ref(db, 'feedback'))).val() || {};
+    subs = Object.entries(fb).filter(([, x]) => x && x.type === 'tournament' && x.raw && typeof x.raw === 'object').map(([id, x]) => Object.assign({}, x, { id })).sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0)); } catch (e) {} }
+  tf.extra = extra; tf.subs = subs;
+}
+function tfEvents() { return ((tf.data && tf.data.events) || []).concat(tf.extra || []); }
+const tfFly = e => (e && (e.th ? pfImg(e.th) : tfUrl(e.flyer))) || '';
 // Does one division suit a player rated L? A "Team 8.5" moneyball caps the two partners' combined DUPR, so a player
 // fits when they are no more than 0.75 above half the cap (or under the stated per-player max) and not far below it.
 function tfDivFits(d, L) {
@@ -7357,7 +7508,8 @@ function tfBarHtml() {
     + (mine > 0 ? '<button class="tf-chip" id="tfMine" onclick="tfUseMine()">Use mine (' + mine.toFixed(2) + ')</button>' : '')
     + '<label>Top prize<select id="tfPrize" onchange="tfSet(\'minPrize\',+this.value)">' + [[0, 'Any'], [250, '$250+'], [400, '$400+'], [1000, '$1,000+']].map(([v, t]) => '<option value="' + v + '"' + (f.minPrize === v ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>'
     + '<button class="tf-reset" id="tfReset" onclick="tfReset()">Reset</button></div>'
-    + '<div class="tf-count" id="tfCount"></div><div id="tfList"></div><div class="tf-foot" id="tfFoot"></div>';
+    + '<div class="tf-vrow"><div class="tf-seg"><button id="tfV_list" onclick="tfView(\'list\')">☰ List</button><button id="tfV_fly" onclick="tfView(\'fly\')">🖼 Flyers</button></div><button class="tf-add" id="tfAdd" onclick="tfOpenForm()" aria-label="Add your tournament">＋ Add <span class="tf-al">your tournament</span><span class="tf-as">yours</span></button></div>'
+    + '<div id="tfPend"></div><div class="tf-count" id="tfCount"></div><div id="tfList"></div><div class="tf-foot" id="tfFoot"></div>';
 }
 window.TF_AREA_KEYS = TF_AREAS.map(a => a[0]); window.tf_f = () => tf.f;
 function tfCardHtml(r, today) {
@@ -7386,6 +7538,7 @@ function tfCardHtml(r, today) {
       + row('Notes', escInfo(e.notes || ''))
       + row('Host', escInfo([e.org, e.contact].filter(Boolean).join(' · ')))
       + row('Source', escInfo((e.src || '') + (e.checked ? ' · checked ' + tfDate(e.checked).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')))
+      + (e.sub && isAdmin() ? '<div class="tf-adm"><button class="tf-reset" data-id="' + pfAtt(e.id) + '" onclick="tfEdit(this.dataset.id)">Edit</button><button class="tf-reset" data-id="' + pfAtt(e.id) + '" onclick="tfRemove(this.dataset.id)" style="color:var(--danger);border-color:rgba(255,79,107,0.4);">Remove</button></div>' : '')
       + '</div>';
   }
   return '<div class="tf-card' + (dead ? ' dead' : '') + '" data-id="' + pfAtt(e.id) + '">'
@@ -7394,18 +7547,37 @@ function tfCardHtml(r, today) {
     + (tags ? '<div class="tf-tags">' + tags + '</div>' : '') + '</div></div>'
     + '<div class="tf-divs">' + divLine + '</div>'
     + (e.fee ? '<div class="tf-fee">' + escInfo(e.fee) + '</div>' : '')
-    + '<div class="tf-acts">' + (url ? '<a class="tf-reg" href="' + pfAtt(url) + '" target="_blank" rel="noopener">' + (dead || (st && st[1] === 'off') ? 'Event page ↗' : 'Register ↗') + '</a>' : '')
+    + '<div class="tf-acts">' + (tfFly(e) ? '<button class="tf-fly" data-id="' + pfAtt(e.id) + '" onclick="tfFlyer(this.dataset.id)" aria-label="View the flyer"><img src="' + pfAtt(tfFly(e)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.remove()"></button>' : '')
+    + (url ? '<a class="tf-reg" href="' + pfAtt(url) + '" target="_blank" rel="noopener">' + (dead || (st && st[1] === 'off') ? 'Event page ↗' : 'Register ↗') + '</a>' : '')
     + '<button class="tf-det" data-id="' + pfAtt(e.id) + '" onclick="tfToggle(this.dataset.id)">' + (tf.open[e.id] ? 'Hide details' : 'Details') + '</button></div>' + more + '</div>';
+}
+function tfGridHtml(res) {
+  const withF = res.filter(r => tfFly(r.e));
+  if (!withF.length) return '<div class="tf-empty"><div style="font-size:36px;margin-bottom:8px;">🖼</div>No flyers for these tournaments yet.<br>Switch back to List to see them all.</div>';
+  return '<div class="tf-grid">' + withF.map(r => { const e = r.e, s = tfDate(e.start);
+    return '<button class="tf-ft" data-id="' + pfAtt(e.id) + '" onclick="tfFlyer(this.dataset.id)"><span class="tf-fi"><img src="' + pfAtt(tfFly(e)) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.parentNode.remove()"></span>'
+      + '<b>' + escInfo(s.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })) + '</b><i>' + escInfo(e.name) + '</i><u>' + escInfo(e.city || '') + '</u></button>'; }).join('') + '</div>'
+    + (res.length > withF.length ? '<div class="tf-foot" style="margin-top:4px;">' + (res.length - withF.length) + ' more without a flyer are in the List view.</div>' : '');
+}
+function tfPendHtml() {
+  if (!isAdmin() && tf.sent) return '<div class="tf-sent">✓ <b>' + escInfo(tf.sent) + '</b> was sent for review. It shows up here once it is approved.</div>';
+  if (!isAdmin() || !tf.subs.length) return '';
+  return '<div class="tf-pend"><div class="tf-pend-h">📥 ' + tf.subs.length + ' waiting for your review</div>' + tf.subs.map(s => { const r = s.raw || {};
+    return '<div class="tf-pend-r"><div><b>' + escInfo(r.name || 'Untitled') + '</b><span>' + escInfo([r.start, r.city, s.name ? 'from ' + s.name : ''].filter(Boolean).join(' · ')) + '</span></div><button class="tf-chip on" data-id="' + pfAtt(s.id) + '" onclick="tfReview(this.dataset.id)">Review</button></div>'; }).join('') + '</div>';
 }
 function tfPaint() {
   const list = document.getElementById('tfList'); if (!list || !tf.data) return;
-  const today = tfYmd(new Date()), f = tf.f, res = tfFilter(tf.data.events, f, today);
+  const today = tfYmd(new Date()), f = tf.f, res = tfFilter(tfEvents(), f, today);
   TF_AREAS.forEach(([k], i) => { const b = document.getElementById('tfA' + i); if (b) b.classList.toggle('on', f.area === k); });
   ['men', 'women', 'mixed'].forEach(g => { const b = document.getElementById('tfG_' + g); if (b) b.classList.toggle('on', !!f[g]); });
   [['yes', 'tfM_yes'], ['no', 'tfM_no']].forEach(([v, id]) => { const b = document.getElementById(id); if (b) b.classList.toggle('on', f.money === v); });
+  [['list', 'tfV_list'], ['fly', 'tfV_fly']].forEach(([v, id]) => { const b = document.getElementById(id); if (b) b.classList.toggle('on', tf.view === v); });
+  const pend = document.getElementById('tfPend'); if (pend) pend.innerHTML = tfPendHtml();
   let h = '', month = '';
-  res.forEach(r => { const m = tfDate(r.e.start).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); if (m !== month) { month = m; h += '<div class="tf-month">' + m + '</div>'; } h += tfCardHtml(r, today); });
   if (!res.length) h = '<div class="tf-empty"><div style="font-size:36px;margin-bottom:8px;">🏆</div>No tournaments match these filters.<br>Try "All" for the area, or tap Reset.</div>';
+  else if (tf.view === 'fly') h = tfGridHtml(res);
+  else res.forEach(r => { const m = tfDate(r.e.start).toLocaleDateString('en-US', { month: 'long', year: 'numeric' }); if (m !== month) { month = m; h += '<div class="tf-month">' + m + '</div>'; } h += tfCardHtml(r, today); });
+  h += '<div class="tf-cta"><div><b>Running a tournament?</b><span>Add it here. It shows up after a quick review.</span></div><button class="tf-chip on" id="tfAdd2" onclick="tfOpenForm()">＋ Add yours</button></div>';
   list.innerHTML = h;
   const unk = res.filter(r => r.unknown).length, cnt = document.getElementById('tfCount');
   if (cnt) cnt.textContent = res.length + ' tournament' + (res.length === 1 ? '' : 's') + (unk ? ' · ' + unk + ' without listed details' : '');
@@ -7424,10 +7596,162 @@ window.tfRetry = function() { tf.data = null; tf.force = true; const el = docume
 window.tfSet = function(k, v) { if (!(k in tf.f)) return; tf.f[k] = v; tfPaint(); };
 window.tfFlip = function(g) { tf.f[g] = !tf.f[g]; tfPaint(); };
 window.tfUseMine = function() { const m = parseFloat(userProfile && userProfile.dupr); if (!(m > 0)) return; tf.f.level = String(m); const i = document.getElementById('tfLevel'); if (i) i.value = m; tfPaint(); };
-window.tfReset = function() { tf.f = { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' }; tf.open = {}; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = tfBarHtml(); tfPaint(); };
+window.tfReset = function() { tf.f = { q: '', area: 'sofl', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' }; tf.open = {}; tf.view = 'list'; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = tfBarHtml(); tfPaint(); };
 window.tfToggle = function(id) { tf.open[id] = !tf.open[id]; tfPaint(); };
+window.tfView = function(v) { tf.view = v === 'fly' ? 'fly' : 'list'; tfPaint(); };
 window.tfEnabled = tfEnabled;
 window.openTourneys = function() { window._evTab = 'tourneys'; return window.openSessions(); };
+
+// ── Flyer viewer: tap the picture to zoom in and read the small print ──
+window.tfFlyer = async function(id) {
+  const e = tfEvents().find(x => x.id === id); if (!e || !tfFly(e)) return;
+  let ov = document.getElementById('tfFlyerView');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'tfFlyerView'; ov.className = 'tf-fv'; document.body.appendChild(ov); }
+  const s = tfDate(e.start), en = tfDate(e.end || e.start), fmt = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const when = fmt(s) + ((e.end || e.start) !== e.start ? ' to ' + fmt(en) : ''), url = tfUrl(e.url);
+  ov.innerHTML = '<div class="tf-fv-bar"><div class="tf-fv-t"><b>' + escInfo(e.name) + '</b><span>' + escInfo([when, e.city].filter(Boolean).join(' · ')) + '</span></div><button class="tf-fv-x" onclick="tfFlyerClose()" aria-label="Close">✕</button></div>'
+    + '<div class="tf-fv-img" id="tfFlyerBox" onclick="if(event.target===this)tfFlyerClose()"><img id="tfFlyerImg" src="' + pfAtt(tfFly(e)) + '" alt="Tournament flyer" referrerpolicy="no-referrer" onclick="this.parentNode.classList.toggle(\'zoom\')"></div>'
+    + '<div class="tf-fv-hint">Tap the flyer to zoom</div>'
+    + '<div class="tf-fv-acts">' + (url ? '<a class="tf-reg" href="' + pfAtt(url) + '" target="_blank" rel="noopener">' + (e.status === 'postponed' || e.status === 'cancelled' || e.status === 'closed' ? 'Event page ↗' : 'Register ↗') + '</a>' : '')
+    + '<button class="tf-det" data-id="' + pfAtt(e.id) + '" onclick="tfFlyerDetails(this.dataset.id)">Details</button></div>';
+  ov.style.display = 'flex'; ov.dataset.id = id;
+  if (e.hasFlyer) { try { const full = pfImg((await get(ref(db, 'config/tfFlyers/' + id))).val()); const im = document.getElementById('tfFlyerImg'); if (full && im && ov.dataset.id === id) im.src = full; } catch (err) {} }
+};
+window.tfFlyerClose = function() { const ov = document.getElementById('tfFlyerView'); if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; ov.dataset.id = ''; } };
+window.tfFlyerDetails = function(id) {
+  window.tfFlyerClose(); tf.view = 'list'; tf.open[id] = true; tfPaint();
+  const c = [...document.querySelectorAll('#tfList .tf-card')].find(x => x.dataset.id === id), pg = document.getElementById('sessionsPage');
+  if (c && pg) { try { pg.scrollTop += c.getBoundingClientRect().top - pg.getBoundingClientRect().top - 76; } catch (e) {} }
+};
+
+// ── Add your tournament: an organizer fills this in, an admin reviews it, then it joins the list ──
+const tfSlug = t => String(t || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+function tfEvFromRaw(r) {
+  const lo = parseFloat(r.lo) > 0 ? parseFloat(r.lo) : null, hi = parseFloat(r.hi) > 0 ? parseFloat(r.hi) : null, n1 = x => Number.isInteger(x) ? x.toFixed(1) : String(Math.round(x * 100) / 100);
+  const rng = lo && hi ? ' ' + n1(lo) + ' to ' + n1(hi) : lo ? ' ' + n1(lo) + '+' : hi ? ' up to ' + n1(hi) : '';
+  const mk = (g, t, label) => { const x = { g, t, label: label + rng }; if (lo) x.lo = lo; if (hi) x.hi = hi; return x; };
+  const divs = []; if (r.men) divs.push(mk('men', 'doubles', "Men's doubles")); if (r.women) divs.push(mk('women', 'doubles', "Women's doubles")); if (r.mixed) divs.push(mk('mixed', 'doubles', 'Mixed doubles'));
+  if (r.singles) divs.push(mk('open', 'singles', 'Singles')); if (r.open) divs.push(mk('open', 'doubles', 'Open doubles, any pairing'));
+  const t = v => String(v == null ? '' : v).trim();
+  return { name: t(r.name), start: t(r.start), end: t(r.end) >= t(r.start) ? t(r.end) : t(r.start), city: t(r.city), area: t(r.area), url: t(r.url), venue: t(r.venue), address: t(r.address), time: t(r.time), org: t(r.org), fee: t(r.fee), regEnds: t(r.regEnds),
+    dupr: !!r.dupr, money: !!r.money, prizeTop: r.money && parseFloat(r.prizeTop) > 0 ? Math.round(parseFloat(r.prizeTop)) : null, prizeNote: r.money ? t(r.prizeNote) : '', format: t(r.format), divs, notes: t(r.notes) };
+}
+function tfFormHtml() {
+  const F = tf.form, r = F.raw || {}, admin = isAdmin(), v = k => pfAtt(r[k] == null ? '' : r[k]), ck = k => r[k] ? ' checked' : '';
+  const fld = (label, inner, hint) => '<label class="tfx-f"><span>' + label + '</span>' + inner + (hint ? '<em>' + hint + '</em>' : '') + '</label>';
+  const inp = (k, type, ph, extra) => '<input class="finput" id="tfx_' + k + '" type="' + type + '" value="' + v(k) + '" placeholder="' + pfAtt(ph || '') + '" autocomplete="off"' + (extra || '') + '>';
+  const box = (k, t) => '<label class="tfx-ck"><input type="checkbox" id="tfx_' + k + '"' + ck(k) + '><span>' + t + '</span></label>';
+  const title = F.mode === 'review' ? '📥 Review tournament' : F.mode === 'edit' ? '✏️ Edit tournament' : '🏆 Add your tournament';
+  const sub = F.mode === 'review' ? 'Sent by ' + escInfo(F.subName || 'a member') + (F.subContact ? ' · ' + escInfo(F.subContact) : '') + '. Fix anything that needs it, then approve.'
+    : F.mode === 'edit' ? 'Changes go live as soon as you save.' : admin ? 'You are an admin, so this goes live right away.' : 'Fill in what you have. It shows in the Tournament Finder once it has been reviewed.';
+  return '<div class="tfx-in"><div class="tfx-head"><div class="tfx-title">' + title + '</div><button class="tfx-x" onclick="tfFormClose()" aria-label="Close">✕</button></div><div class="tfx-sub">' + sub + '</div>'
+    + '<div class="tfx-sec">The basics</div>'
+    + fld('Tournament name *', inp('name', 'text', 'Friday Night Moneyball', ' maxlength="120"'))
+    + '<div class="tfx-2">' + fld('Starts *', inp('start', 'date')) + fld('Ends', inp('end', 'date'), 'Leave blank for one day') + '</div>'
+    + fld('Start time', inp('time', 'text', '6:00 PM check-in, 6:30 PM start', ' maxlength="80"'))
+    + '<div class="tfx-sec">Where</div>'
+    + fld('Venue', inp('venue', 'text', 'Club or park name', ' maxlength="100"'))
+    + fld('Address', inp('address', 'text', 'Street, city, zip', ' maxlength="160"'))
+    + '<div class="tfx-2">' + fld('City *', inp('city', 'text', 'Miami', ' maxlength="60"'))
+    + fld('Area *', '<select class="finput" id="tfx_area">' + TFX_AREAS.map(a => '<option' + ((r.area || 'Miami-Dade') === a ? ' selected' : '') + '>' + a + '</option>').join('') + '</select>') + '</div>'
+    + '<div class="tfx-sec">Sign-up</div>'
+    + fld('Registration link *', inp('url', 'url', 'https://…', ' maxlength="400" inputmode="url" autocapitalize="off"'), 'Where players sign up or get details')
+    + '<div class="tfx-2">' + fld('Entry fee', inp('fee', 'text', '$50 per player', ' maxlength="140"')) + fld('Registration closes', inp('regEnds', 'date')) + '</div>'
+    + '<div class="tfx-sec">Divisions</div>'
+    + '<div class="tfx-cks">' + box('men', "Men's doubles") + box('women', "Women's doubles") + box('mixed', 'Mixed doubles') + box('singles', 'Singles') + box('open', 'Open, any pairing') + '</div>'
+    + '<div class="tfx-2">' + fld('Lowest level', inp('lo', 'number', '3.0', ' step="0.01" min="1" max="8" inputmode="decimal"')) + fld('Highest level', inp('hi', 'number', '4.5', ' step="0.01" min="1" max="8" inputmode="decimal"')) + '</div>'
+    + fld('Format', inp('format', 'text', 'Round robin, then playoffs', ' maxlength="140"'))
+    + '<div class="tfx-cks">' + box('dupr', 'DUPR rated') + '<label class="tfx-ck"><input type="checkbox" id="tfx_money"' + ck('money') + ' onchange="document.getElementById(\'tfxPrize\').style.display=this.checked?\'\':\'none\'"><span>💰 Prize money</span></label></div>'
+    + '<div id="tfxPrize" class="tfx-2" style="' + (r.money ? '' : 'display:none;') + '">' + fld('Top prize ($)', inp('prizeTop', 'number', '400', ' min="0" step="1" inputmode="numeric"')) + fld('Payout details', inp('prizeNote', 'text', '1st $400, 2nd $200', ' maxlength="240"')) + '</div>'
+    + fld('Anything else players should know', '<textarea class="finput" id="tfx_notes" rows="3" maxlength="600" placeholder="Division list, schedule, what is included…">' + escInfo(r.notes || '') + '</textarea>')
+    + '<div class="tfx-sec">Flyer</div>'
+    + '<div class="tfx-fly"><div id="tfxFlyPrev">' + (F.th ? '<img src="' + pfAtt(pfImg(F.th)) + '" alt="Flyer preview">' : '<span>No flyer yet</span>') + '</div><div><label class="tf-chip on" style="display:inline-block;cursor:pointer;">📷 <span id="tfxFlyLbl">' + (F.th ? 'Change flyer' : 'Add a flyer') + '</span><input type="file" id="tfxFile" accept="image/*" style="display:none;" onchange="tfFormFile(this)"></label>'
+    + '<div class="tfx-hint">A photo or screenshot of the flyer works.</div></div></div>'
+    + '<div class="tfx-sec">Who is running it</div>'
+    + fld('Organizer or club', inp('org', 'text', 'Your club or name', ' maxlength="80"'))
+    + (F.mode === 'edit' ? '' : fld('Your contact', inp('contact', 'text', 'Email or phone', ' maxlength="120"'), 'Only the admin sees this, in case there is a question'))
+    + '<div class="tfx-err" id="tfxErr"></div>'
+    + '<div class="tfx-acts">' + (F.mode === 'review' ? '<button class="tfx-no" onclick="tfFormReject()">Reject</button>' : '<button class="tfx-cancel" onclick="tfFormClose()">Cancel</button>')
+    + '<button class="tfx-go" id="tfxGo" onclick="tfFormSubmit()">' + (F.mode === 'review' ? 'Approve and publish' : F.mode === 'edit' ? 'Save changes' : admin ? 'Publish' : 'Send for review') + '</button></div></div>';
+}
+function tfFormShow() {
+  let ov = document.getElementById('tfForm');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'tfForm'; ov.className = 'tfx'; document.body.appendChild(ov); }
+  ov.innerHTML = tfFormHtml(); ov.style.display = 'block'; ov.scrollTop = 0;
+}
+window.tfOpenForm = function() { if (!currentUser) return; tf.form = { mode: 'new', raw: { org: '', area: 'Miami-Dade' }, th: '', flyer: '' }; tfFormShow(); };
+window.tfReview = function(id) { if (!isAdmin()) return; const s = tf.subs.find(x => x.id === id); if (!s) return;
+  tf.form = { mode: 'review', subId: id, subUid: s.uid || '', subName: s.name || '', subContact: s.contact || '', raw: Object.assign({}, s.raw), th: pfImg(s.th), flyer: pfImg(s.flyer) }; tfFormShow(); };
+window.tfEdit = function(id) { if (!isAdmin()) return; const e = (tf.extra || []).find(x => x.id === id); if (!e) return;
+  tf.form = { mode: 'edit', eid: id, raw: Object.assign({}, e.raw || e), th: e.th || '', flyer: '', keepFlyer: !!e.hasFlyer }; tfFormShow(); };
+window.tfFormClose = function() { const ov = document.getElementById('tfForm'); if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; } tf.form = null; };
+window.tfFormFile = function(input) {
+  const f = input && input.files && input.files[0]; if (!f || !tf.form) return;
+  const err = document.getElementById('tfxErr'), prev = document.getElementById('tfxFlyPrev');
+  if (!/^image\//.test(f.type || '')) { if (err) err.textContent = 'That file is not a picture.'; return; }
+  if (prev) prev.innerHTML = '<span>Reading…</span>';
+  const fr = new FileReader();
+  fr.onload = async () => { try { const full = await photoThumb(String(fr.result), 1400, 0.82), th = await photoThumb(full, 480, 0.72);
+      if (!tf.form) return; tf.form.flyer = full; tf.form.th = th; tf.form.keepFlyer = false; if (prev) prev.innerHTML = '<img src="' + pfAtt(pfImg(th)) + '" alt="Flyer preview">'; if (err) err.textContent = ''; const lb = document.getElementById('tfxFlyLbl'); if (lb) lb.textContent = 'Change flyer'; }
+    catch (e) { if (prev) prev.innerHTML = '<span>No flyer yet</span>'; if (err) err.textContent = 'Could not read that picture. Try a screenshot of it.'; } };
+  fr.onerror = () => { if (prev) prev.innerHTML = '<span>No flyer yet</span>'; if (err) err.textContent = 'Could not read that picture.'; };
+  fr.readAsDataURL(f);
+};
+function tfFormRead() {
+  const v = k => { const el = document.getElementById('tfx_' + k); return el ? (el.type === 'checkbox' ? el.checked : String(el.value || '').trim()) : ''; };
+  let url = v('url'); if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url; url = url.replace(/^http:\/\//i, 'https://');
+  return { name: v('name'), start: v('start'), end: v('end'), time: v('time'), venue: v('venue'), address: v('address'), city: v('city'), area: v('area'), url, fee: v('fee'), regEnds: v('regEnds'), dupr: v('dupr'), money: v('money'),
+    prizeTop: v('prizeTop'), prizeNote: v('prizeNote'), men: v('men'), women: v('women'), mixed: v('mixed'), singles: v('singles'), open: v('open'), lo: v('lo'), hi: v('hi'), format: v('format'), notes: v('notes'), org: v('org'), contact: v('contact') };
+}
+function tfFormCheck(r) {
+  const ymd = x => /^\d{4}-\d\d-\d\d$/.test(x || '');
+  if (!r.name) return ['name', 'Add the tournament name.'];
+  if (!ymd(r.start)) return ['start', 'Pick the start date.'];
+  if (r.end && (!ymd(r.end) || r.end < r.start)) return ['end', 'The end date is before the start date.'];
+  if (!r.city) return ['city', 'Add the city.'];
+  if (!tfUrl(r.url) || !/^https:\/\/[^\/\s]+\.[^\/\s]+/.test(r.url)) return ['url', 'Add the link where players sign up (it should start with https://).'];
+  if (parseFloat(r.lo) > 0 && parseFloat(r.hi) > 0 && parseFloat(r.hi) < parseFloat(r.lo)) return ['hi', 'The highest level is below the lowest level.'];
+  return null;
+}
+window.tfFormSubmit = async function() {
+  const F = tf.form; if (!F || !currentUser) return;
+  const raw = tfFormRead(), bad = tfFormCheck(raw), err = document.getElementById('tfxErr'), go = document.getElementById('tfxGo');
+  if (bad) { if (err) err.textContent = bad[1]; const el = document.getElementById('tfx_' + bad[0]); if (el) { try { el.focus(); el.scrollIntoView({ block: 'center' }); } catch (e) {} } return; }
+  if (err) err.textContent = ''; if (go) { go.disabled = true; go.textContent = 'Saving…'; }
+  try {
+    if (isAdmin()) {
+      // review, edit, or an admin adding one directly: write the public record
+      const ev = tfEvFromRaw(raw), pub = Object.assign({}, raw); delete pub.contact;
+      let eid = F.eid; if (!eid) { eid = 'sub-' + raw.start + '-' + (tfSlug(raw.name).slice(0, 40) || 'tournament'); if ((tf.extra || []).some(x => x.id === eid)) eid += '-' + Date.now().toString(36).slice(-4); }
+      ev.raw = pub; ev.checked = tfYmd(new Date()); ev.approvedAt = Date.now(); if (F.subName) ev.by = F.subName;
+      if (F.flyer) { await set(ref(db, 'config/tfFlyers/' + eid), F.flyer); ev.th = F.th; ev.hasFlyer = true; }
+      else if (F.keepFlyer && F.th) { ev.th = F.th; ev.hasFlyer = true; }
+      await set(ref(db, 'config/tfEvents/' + eid), ev);
+      if (F.mode === 'review' && F.subId) { try { await set(ref(db, 'feedback/' + F.subId), null); } catch (e) {} try { await set(ref(db, 'notifs/' + currentUser.uid + '/' + F.subId), null); } catch (e) {} }
+      copiedToast(F.mode === 'edit' ? '✓ Saved' : '✓ Published');
+    } else {
+      const id = 'tsub' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const entry = { type: 'tournament', raw, name: (userProfile && userProfile.name) || '', contact: raw.contact || currentUser.phoneNumber || currentUser.email || '', uid: currentUser.uid, submittedAt: Date.now() };
+      if (F.flyer) { entry.flyer = F.flyer; entry.th = F.th; }
+      await set(ref(db, 'feedback/' + id), entry);
+      try { await set(ref(db, 'notifs/' + ADMIN_UIDS[0] + '/' + id), { type: 'info', go: 'tourneys', fromName: '🏆 New tournament to review', text: raw.name + ' · ' + raw.start + ' · from ' + (entry.name || 'a member'), at: Date.now(), read: false }); } catch (e) {}
+      copiedToast('✓ Sent for review'); tf.sent = raw.name;
+    }
+    window.tfFormClose(); await tfLoadExtra(); tfPaint();
+  } catch (e) { if (err) err.textContent = 'Could not save (' + (e && e.message || e) + '). Check your connection and try again.'; if (go) { go.disabled = false; go.textContent = 'Try again'; } }
+};
+window.tfFormReject = async function() {
+  const F = tf.form; if (!F || F.mode !== 'review' || !isAdmin()) return;
+  if (!confirm('Reject "' + ((F.raw && F.raw.name) || 'this tournament') + '"? It will be deleted.')) return;
+  try { await set(ref(db, 'feedback/' + F.subId), null); try { await set(ref(db, 'notifs/' + currentUser.uid + '/' + F.subId), null); } catch (e) {} copiedToast('Rejected'); window.tfFormClose(); await tfLoadExtra(); tfPaint(); }
+  catch (e) { const err = document.getElementById('tfxErr'); if (err) err.textContent = 'Could not delete it (' + (e && e.message || e) + ').'; }
+};
+window.tfRemove = async function(id) {
+  if (!isAdmin()) return; const e = (tf.extra || []).find(x => x.id === id); if (!e) return;
+  if (!confirm('Remove "' + e.name + '" from the Tournament Finder?')) return;
+  try { await set(ref(db, 'config/tfEvents/' + id), null); try { await set(ref(db, 'config/tfFlyers/' + id), null); } catch (er) {} delete tf.open[id]; copiedToast('Removed'); await tfLoadExtra(); tfPaint(); }
+  catch (er) { alert('Could not remove it: ' + (er && er.message || er)); }
+};
 // Events page: Games to Join | Tournaments
 window.evSetTab = function(t) {
   const tour = t === 'tourneys' && tfEnabled(), $ = id => document.getElementById(id);
@@ -7437,9 +7761,9 @@ window.evSetTab = function(t) {
   if ($('evTourneys')) $('evTourneys').style.display = tour ? 'block' : 'none';
   if ($('evTabGames')) $('evTabGames').classList.toggle('active', !tour);
   if ($('evTabTourneys')) $('evTabTourneys').classList.toggle('active', tour);
-  if ($('evTitle')) { const t = $('evTitle'); t.textContent = tour ? '🏆 Tournament Finder' : '📅 Games to Join'; t.style.fontSize = tour ? '13px' : '15px'; t.style.letterSpacing = tour ? '.5px' : '1px'; t.style.whiteSpace = tour ? 'nowrap' : ''; }
+  if ($('evTitle')) { const t = $('evTitle'); t.textContent = tour ? '🏆 Tournaments' : '📅 Games to Join'; t.style.whiteSpace = tour ? 'nowrap' : ''; }
   if ($('evBack')) { $('evBack').style.flex = tour ? 'none' : ''; $('evBack').style.whiteSpace = tour ? 'nowrap' : ''; }
-  if ($('gamesShareBtn')) $('gamesShareBtn').style.display = tour ? 'none' : '';
+  if ($('gamesShareBtn')) $('gamesShareBtn').setAttribute('aria-label', tour ? 'Share the Tournament Finder' : 'Share the Games to Join page');
   if (tour) renderTourneyFinder();
 };
 window.openSessions = async function() {
@@ -12382,15 +12706,16 @@ function adSavePlayer()      { if(window.adSavePlayer && window.adSavePlayer !==
 function histRenameLocal(t)  { if(window.histRenameLocal && window.histRenameLocal !== histRenameLocal) { window.histRenameLocal(t); return; } __pbtWait(histRenameLocal, arguments); }
 function adEditPlayerByName(n){ if(window.adEditPlayerByName && window.adEditPlayerByName !== adEditPlayerByName) { window.adEditPlayerByName(n); return; } __pbtWait(adEditPlayerByName, arguments); }
 // Share the Games to Join page itself: just the link, so it drops cleanly into a text. Opens the phone's share sheet; copies the link where there isn't one.
-var GAMES_LINK = 'https://mikek.ai/pbt/?p=games';
-function shareGamesPage() {
-  var url = GAMES_LINK, done = function (msg) { try { if (window.copiedToast) window.copiedToast(msg); } catch (e) {} };
+var GAMES_LINK = 'https://mikek.ai/pbt/?p=games', TOURNEYS_LINK = 'https://mikek.ai/pbt/?p=tournaments';
+function shareEventsPage() { if (window._evTab === 'tourneys') shareGamesPage(TOURNEYS_LINK, 'PB Tourney \u00b7 Tournament Finder'); else shareGamesPage(); }
+function shareGamesPage(link, title) {
+  var url = link || GAMES_LINK, done = function (msg) { try { if (window.copiedToast) window.copiedToast(msg); } catch (e) {} };
   var copy = function () {
-    var ok = function () { done('\u2713 Link copied: mikek.ai/pbt/?p=games'); };
+    var ok = function () { done('\u2713 Link copied: ' + url.replace('https://', '')); };
     try { if (window.copyTextRobust) { Promise.resolve(window.copyTextRobust(url)).then(function (r) { if (r === false) prompt('Copy this link:', url); else ok(); }, function () { prompt('Copy this link:', url); }); return; } } catch (e) {}
     try { navigator.clipboard.writeText(url).then(ok, function () { prompt('Copy this link:', url); }); } catch (e) { prompt('Copy this link:', url); }
   };
-  if (navigator.share) { try { navigator.share({ title: 'PB Tourney \u00b7 Games to Join', url: url }).catch(function (e) { if (!(e && e.name === 'AbortError')) copy(); }); return; } catch (e) {} }
+  if (navigator.share) { try { navigator.share({ title: title || 'PB Tourney \u00b7 Games to Join', url: url }).catch(function (e) { if (!(e && e.name === 'AbortError')) copy(); }); return; } catch (e) {} }
   copy();
 }
 function openSessions()      { if(window.openSessions && window.openSessions !== openSessions) { window.openSessions(); return; } __pbtWait(openSessions, arguments); }
@@ -12422,7 +12747,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-11.3';
+window.BUILD_TAG = 'v2026-12-11.4';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
