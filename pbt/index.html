@@ -548,10 +548,15 @@
   .tf-clink { color:var(--cyan); font-weight:800; text-decoration:none; white-space:nowrap; }
   .tf-atc { display:flex; align-items:center; gap:10px; margin-bottom:10px; padding:9px 12px; background:rgba(0,240,255,0.06); border:1px solid rgba(0,240,255,0.35); border-radius:12px; font-size:12.5px; font-weight:600; color:var(--white); }
   .tf-atc span { flex:1; min-width:0; } .tf-atc b { color:var(--cyan); }
+  #courtMap .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.55); }
+  #courtMap { background:#0b1020; }
+  .ct-legend { display:flex; gap:14px; flex-wrap:wrap; margin:-6px 2px 12px; font-size:11px; font-weight:700; color:var(--muted); }
+  .ct-legend i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-right:5px; vertical-align:baseline; }
   .ct-tag { display:inline-block; vertical-align:middle; margin-left:4px; padding:2px 7px; border-radius:99px; background:rgba(255,224,0,0.10); border:1px solid rgba(255,224,0,0.4); color:var(--yellow); font-family:'DM Sans',sans-serif; font-size:10px; font-weight:800; letter-spacing:0; white-space:nowrap; }
   .ct-tour { display:block; width:100%; text-align:left; margin-top:9px; padding:9px 11px; background:rgba(255,224,0,0.06); border:1px solid rgba(255,224,0,0.38); border-radius:10px; color:var(--yellow); font-family:'DM Sans',sans-serif; font-size:12.5px; font-weight:800; cursor:pointer; }
   .ct-tour span { display:block; margin-top:2px; font-size:11px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .ct-card.ct-hit { border-color:var(--cyan) !important; box-shadow:0 0 0 3px rgba(0,240,255,0.18); transition:box-shadow .3s; }
+  .ai-bub b { font-weight:800; } .ai-lnk { color:var(--cyan); font-weight:700; text-decoration:underline; text-underline-offset:2px; }
   .ai-tl { display:flex; flex-direction:column; gap:6px; margin-top:8px; }
   .ai-tc { display:block; padding:9px 11px; background:var(--surface); border:1px solid var(--border); border-radius:12px; text-decoration:none; color:var(--white); }
   .ai-tc b { display:block; font-size:13px; font-weight:800; } .ai-tc span { display:block; margin-top:1px; font-size:11.5px; font-weight:600; color:var(--muted); }
@@ -1784,6 +1789,7 @@
     <div style="color:var(--muted);font-size:13px;font-weight:600;margin-bottom:12px;">Every pickleball court in the Miami area — hours, pricing, lights, and directions.</div>
     <button id="courtLocBtn" onclick="enableCourtLocation()" style="display:block;width:100%;padding:13px;margin-bottom:12px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:12px;font-family:'Russo One',sans-serif;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;">📍 Sort By Distance From Me</button>
     <div id="courtMap" style="height:260px;border-radius:16px;border:1px solid var(--border);margin-bottom:14px;overflow:hidden;background:var(--surface);"></div>
+    <div class="ct-legend"><span><i style="background:#FF2D78"></i>Courts</span><span><i style="background:#FFE000"></i>Hosts tournaments</span></div>
     <div id="courtsList"></div>
     <button onclick="openCourtSubmit()" style="display:block;width:100%;padding:14px;margin-top:16px;background:transparent;border:2px dashed rgba(0,240,255,0.35);color:var(--cyan);border-radius:14px;font-family:'Russo One',sans-serif;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;">➕ Know a Court We're Missing?</button>
     <button onclick="sharePage('courts')" style="display:block;width:100%;margin-top:10px;padding:15px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:14px;font-family:'Russo One',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;">📤 Share the Court Map With Friends</button>
@@ -5480,8 +5486,9 @@ function initCourtMap() {
   if (courtMapObj) { setTimeout(() => courtMapObj.invalidateSize(), 100); return; }
   try {
     courtMapObj = L.map('courtMap', { scrollWheelZoom: false }).setView([25.78, -80.22], 10);
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      attribution: '© OpenStreetMap © CARTO', maxZoom: 18
+    // OpenStreetMap's own tiles (no key needed), darkened in CSS to match the app. The old CARTO tiles now need an API key.
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>', maxZoom: 19
     }).addTo(courtMapObj);
     refreshCourtMarkers();
   } catch(e) { console.log('map err', e); }
@@ -5493,7 +5500,8 @@ function refreshCourtMarkers() {
   courtMarkers = [];
   COURTS.forEach(c => {
     if (!c.lat) return;
-    const mk = L.circleMarker([c.lat, c.lng], { radius:7, color:'#FF2D78', fillColor:'#FF2D78', fillOpacity:0.85, weight:2 })
+    const col = c.t ? '#FFE000' : '#FF2D78';
+    const mk = L.circleMarker([c.lat, c.lng], { radius:7, color:col, fillColor:col, fillOpacity:0.85, weight:2 })
       .addTo(courtMapObj)
       .bindPopup('<b>'+c.n+'</b><br>'+[c.ct, c.p, c.t ? '🏆 hosts tournaments' : ''].filter(Boolean).join(' · ')+'<br><a href="https://maps.google.com/?q='+encodeURIComponent((c.a?c.a+', ':'')+c.c+', FL')+'" target="_blank">Directions →</a>');
     courtMarkers.push(mk);
@@ -6716,7 +6724,7 @@ async function renderAssistant() {
     aiLog.forEach(m => {
       if (m.role === 'user') h += '<div class="ai-msg me"><div class="ai-bub">' + escInfo(m.text) + '</div></div>';
       else if (m.role === 'tool') h += '<div class="ai-tool">' + escInfo(m.text) + (m.html || '') + '</div>';
-      else h += '<div class="ai-msg"><div class="ai-av">✨</div><div class="ai-bub">' + escInfo(m.text) + (m.html || '') + '</div></div>';
+      else h += '<div class="ai-msg"><div class="ai-av">✨</div><div class="ai-bub">' + aiFmt(m.text) + (m.html || '') + '</div></div>';
     });
     if (aiBusy) h += '<div class="ai-msg" id="aiBusy"><div class="ai-av">✨</div><div class="ai-bub ai-typing" aria-label="Working"><i></i><i></i><i></i></div></div>';
   }
@@ -8533,6 +8541,16 @@ function renderSessionDetail(sid, s) {
   document.getElementById('sdContent').innerHTML = h;
 }
 
+// The assistant's replies: bold, bullets and links shown properly (text is escaped first; only https links become tappable).
+function aiFmt(t) {
+  let s = escInfo(t == null ? '' : t);
+  const a = (u, label) => '<a class="ai-lnk" href="' + u + '" target="_blank" rel="noopener">' + label + '</a>';
+  s = s.replace(/\[([^\]\n]{1,90})\]\((https:\/\/[^\s)]+)\)/g, (m, label, u) => a(u, label));
+  s = s.replace(/(^|[\s(])(https:\/\/[^\s<)]+)/g, (m, pre, u) => { const tail = (u.match(/(?:[.,;:!?]|&quot;)+$/) || [''])[0]; if (tail) u = u.slice(0, -tail.length);
+    const show = u.replace(/^https:\/\/(www\.)?/, ''); return pre + a(u, show.length > 44 ? show.slice(0, 42) + '…' : show) + tail; });
+  s = s.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+  return s.replace(/^[ \t]*[-*] /gm, '• ').replace(/^#{1,4} /gm, '');
+}
 function escInfo(t) {
   return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -12851,7 +12869,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-11.6';
+window.BUILD_TAG = 'v2026-12-11.7';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
