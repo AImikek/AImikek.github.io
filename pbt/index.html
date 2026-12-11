@@ -6705,9 +6705,12 @@ function aiFit() {
   const vv = window.visualViewport, vh = vv ? vv.height + vv.offsetTop : window.innerHeight;
   let limit = vh - 8; const bar = document.getElementById('bottomBar');
   if (bar && getComputedStyle(bar).display !== 'none') { const r = bar.getBoundingClientRect(); if (r.width > r.height * 2 && r.top > window.innerHeight * 0.5 && r.top < limit) limit = r.top - 6; }
+  // in a browser tab the "get the app" bar floats above the bottom bar: stay clear of it until it is dismissed
+  const ib = document.getElementById('installBar');
+  if (ib && !ib.classList.contains('hidden') && ib.offsetHeight) { const r = ib.getBoundingClientRect(); if (r.top > window.innerHeight * 0.5 && r.top < limit) limit = r.top - 6; }
   w.style.height = Math.max(280, Math.round(limit - w.getBoundingClientRect().top)) + 'px';
 }
-try { window.addEventListener('resize', aiFit); if (window.visualViewport) window.visualViewport.addEventListener('resize', aiFit); } catch (e) {}
+try { window.addEventListener('resize', aiFit); if (window.visualViewport) window.visualViewport.addEventListener('resize', aiFit); document.addEventListener('click', () => { if (document.getElementById('aiWrap')) setTimeout(aiFit, 80); }, true); } catch (e) {}
 window.aiGrow = function(ta) { try { ta.style.height = 'auto'; ta.style.height = Math.min(140, Math.max(24, ta.scrollHeight)) + 'px'; } catch (e) {} };
 window.aiCfg = function() { aiCfgOpen = !aiCfgOpen; renderAssistant(); };
 window.aiReset = function() { aiMsgs = []; aiLog = []; renderAssistant(); };
@@ -12747,7 +12750,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-11.4';
+window.BUILD_TAG = 'v2026-12-11.5';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
