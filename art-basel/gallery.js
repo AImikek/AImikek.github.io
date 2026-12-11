@@ -20,5 +20,15 @@ const stage=dialog.querySelector('.viewer-stage');
 stage.addEventListener('touchstart',e=>{touch=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null;},{passive:true});
 stage.addEventListener('touchend',e=>{if(!touch||e.changedTouches.length!==1)return;const dx=e.changedTouches[0].clientX-touch.x,dy=e.changedTouches[0].clientY-touch.y;touch=null;if(Math.abs(dx)>65&&Math.abs(dx)>Math.abs(dy)*1.5)show(selected+(dx<0?1:-1));},{passive:true});
 large.addEventListener('error',()=>announce('This image could not load. Try another study.'));
-dialog.querySelector('.viewer-share').addEventListener('click',async()=>{const photo=photos[order[selected]],url=location.origin+location.pathname+'#study-'+photo.id;try{if(navigator.share)await navigator.share({title:photo.title+' · My Vision of Art Basel 2026',url});else{await navigator.clipboard.writeText(url);announce('Study link copied.');}}catch(e){if(e.name!=='AbortError')announce('Copy this page address to share the study.');}});
+const shareDialog=document.querySelector('.share-dialog'),shareUrl=document.querySelector('#share-url'),copyFeedback=document.querySelector('.copy-feedback'),shareFeedback=document.querySelector('.share-feedback');
+let returnFromShare=null,feedbackTimer;
+function shareMessage(message){shareFeedback.textContent=message;shareFeedback.hidden=false;clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>{shareFeedback.hidden=true;},3500);}
+function manualShare(url,button){returnFromShare=button;shareUrl.value=url;copyFeedback.textContent='';shareDialog.showModal();shareUrl.focus();shareUrl.select();}
+let shareTitle='';
+function shareLink(title,url,button){shareTitle=title;document.querySelector('.native-share').hidden=!navigator.share;manualShare(url,button);}
+document.querySelector('.native-share').addEventListener('click',async()=>{try{await navigator.share({title:shareTitle,url:shareUrl.value});}catch(error){if(error.name!=='AbortError')copyFeedback.textContent='Sharing is unavailable here. Use Copy link instead.';}});
+document.querySelector('[data-share-gallery]').addEventListener('click',e=>shareLink('My Vision of Art Basel 2026','https://mikek.ai/art-basel/',e.currentTarget));
+dialog.querySelector('.viewer-share').addEventListener('click',e=>{const photo=photos[order[selected]];shareLink(photo.title+' · My Vision of Art Basel 2026','https://mikek.ai/art-basel/#study-'+photo.id,e.currentTarget);});
+document.querySelector('.copy-link').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(shareUrl.value);copyFeedback.textContent='Link copied!';shareMessage('Link copied!');}catch{shareUrl.focus();shareUrl.select();copyFeedback.textContent='Press and hold the selected link, then choose Copy.';}});
+shareDialog.addEventListener('close',()=>returnFromShare?.focus({preventScroll:true}));
 window.addEventListener('hashchange',openHash);openHash();
