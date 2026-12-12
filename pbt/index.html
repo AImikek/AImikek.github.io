@@ -561,6 +561,32 @@
   .ai-tc { display:block; padding:9px 11px; background:var(--surface); border:1px solid var(--border); border-radius:12px; text-decoration:none; color:var(--white); }
   .ai-tc b { display:block; font-size:13px; font-weight:800; } .ai-tc span { display:block; margin-top:1px; font-size:11.5px; font-weight:600; color:var(--muted); }
   .ai-tb { align-self:flex-start; padding:7px 11px; border-radius:99px; background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.35); color:var(--cyan); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:800; cursor:pointer; }
+  #evTabs .rtbtn { flex:1 1 auto; min-width:0; padding:9px 5px; letter-spacing:0.8px; white-space:nowrap; overflow:hidden; }
+  @media (max-width:400px) { #evTabs .rtbtn { font-size:9.5px; letter-spacing:0.3px; padding:9px 3px; } #chatTabs .ct-em { display:none; } }
+  html.rail #chatTabs .ct-em { display:none; } html.rail #evTabs .rtbtn { font-size:9.5px; letter-spacing:0.3px; padding:9px 3px; }
+  .lg-date b { color:var(--cyan); } .lg-date i { font-size:15px; }
+  .ct-tour.lg { background:rgba(0,240,255,0.05); border-color:rgba(0,240,255,0.35); color:var(--cyan); }
+  .tf-card.ct-hit { border-color:var(--cyan) !important; box-shadow:0 0 0 3px rgba(0,240,255,0.18); transition:box-shadow .3s; }
+  .nw-dig { background:linear-gradient(160deg,rgba(0,240,255,0.07),rgba(255,45,120,0.05)); border:1px solid rgba(0,240,255,0.3); border-radius:18px; padding:13px 13px 6px; margin-bottom:18px; }
+  .nw-dh { display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:4px; }
+  .nw-dh b { font-family:'Russo One',sans-serif; font-size:13px; letter-spacing:1px; text-transform:uppercase; color:var(--white); font-weight:400; }
+  .nw-dh span { font-size:11px; font-weight:700; color:var(--muted); white-space:nowrap; }
+  .nw-sec { padding:8px 0 6px; border-top:1px solid rgba(255,255,255,0.07); } .nw-sec:first-of-type { border-top:none; }
+  .nw-sh { font-size:11px; font-weight:800; letter-spacing:0.4px; text-transform:uppercase; color:var(--cyan); margin-bottom:2px; }
+  .nw-row { display:flex; align-items:center; gap:8px; width:100%; text-align:left; padding:7px 0; background:transparent; border:none; cursor:pointer; font-family:'DM Sans',sans-serif; color:var(--white); }
+  .nw-row span { flex:1; min-width:0; } .nw-row b { display:block; font-size:13.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .nw-row i { display:block; font-style:normal; font-size:11.5px; font-weight:600; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .nw-row u { text-decoration:none; color:var(--cyan); font-size:18px; font-weight:800; }
+  .nw-all { background:transparent; border:none; padding:4px 0 2px; color:var(--cyan); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:800; cursor:pointer; }
+  .nw-h { font-family:'Russo One',sans-serif; font-size:12px; letter-spacing:2px; text-transform:uppercase; color:var(--cyan); margin:0 0 9px; }
+  .nw-item { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:12px 13px; margin-bottom:10px; }
+  .nw-meta { display:flex; align-items:center; gap:8px; font-size:11px; font-weight:700; color:var(--muted); margin-bottom:6px; }
+  .nw-tag { padding:2px 8px; border-radius:99px; border:1px solid var(--border); font-size:10px; font-weight:800; white-space:nowrap; color:var(--cyan); }
+  .nw-tag.local { color:var(--aqua); border-color:rgba(0,245,196,0.45); background:rgba(0,245,196,0.06); } .nw-tag.gear { color:var(--yellow); border-color:rgba(255,224,0,0.4); } .nw-tag.tips { color:#ff7aa8; border-color:rgba(255,45,120,0.4); }
+  .nw-title { display:block; font-size:15px; font-weight:800; line-height:1.35; color:var(--white); text-decoration:none; }
+  .nw-sum { margin-top:5px; font-size:13px; font-weight:500; line-height:1.5; color:#b9c2d6; }
+  .nw-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; }
+  .nw-read { color:var(--cyan); font-size:12.5px; font-weight:800; text-decoration:none; }
+  .nw-hide { background:transparent; border:1px solid var(--border); border-radius:8px; padding:4px 9px; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:11px; font-weight:700; cursor:pointer; }
   .tf-empty { text-align:center; padding:34px 16px; color:var(--muted); font-weight:600; font-size:13px; line-height:1.6; }
   .tf-foot { margin:14px 0 6px; font-size:11px; font-weight:600; color:var(--muted); line-height:1.5; text-align:center; }
   /* Community photo feed */
@@ -569,6 +595,9 @@
   #chatTabs .rtbtn { flex:1 1 auto; min-width:0; padding:9px 3px; letter-spacing:0.6px; white-space:nowrap; overflow:hidden; }
   @media (max-width:400px) { #chatTabs .rtbtn { font-size:9.5px; letter-spacing:0.3px; } }
   #chatTabs .cdot { min-width:15px; height:15px; padding:0 4px; font-size:9px; vertical-align:middle; }
+  @media (max-width:400px) { #chatTabs { gap:3px; } #chatTabs .rtbtn { letter-spacing:0; padding:9px 2px; } #chatTabs .rtbtn > span[id$="Dot"] { margin-left:3px !important; } }
+  html.rail #chatTabs { gap:3px; } html.rail #chatTabs .rtbtn { letter-spacing:0; padding:9px 2px; } html.rail #chatTabs .rtbtn > span[id$="Dot"] { margin-left:3px !important; }
+  @media (max-width:340px) { #chatTabs .rtbtn { font-size:9px; } }
   .pf-bar { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
   .pf-chip { padding:8px 10px; border-radius:99px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:700; cursor:pointer; white-space:nowrap; }
   .pf-chip.on { background:rgba(0,240,255,0.1); border-color:var(--cyan); color:var(--cyan); }
@@ -1704,6 +1733,8 @@
     <div class="guide-card"><div class="guide-icon">📖</div><div><div class="guide-t">New to Pickleball? Quick Start</div><div class="guide-s">The <b class="glink" onclick="openQuickStart()">Quick Start Guide</b> (menu) takes you from zero to your first game: the two videos worth watching, the best Instagram coaches to follow, where to play, and the local WhatsApp community. Share your own tips at the bottom — the best ones make it into the guide.</div></div></div>
 
     <div class="guide-card"><div class="guide-icon">🏆</div><div><div class="guide-t">Tournament Finder</div><div class="guide-s">Open <b class="glink" onclick="openTourneys()">Events → Tournaments</b> to see upcoming South Florida tournaments in one place. Filter by area, men's, women's or mixed, prize money and your DUPR, tap a flyer to read it, and tap Register to go straight to the sign-up page. Running one yourself? Tap <b>＋ Add your tournament</b>, fill in the details, and it shows up after a quick review.</div></div></div>
+    <div class="guide-card"><div class="guide-icon">🏅</div><div><div class="guide-t">Leagues</div><div class="guide-s">Open <b class="glink" onclick="openLeagues()">Events → Leagues</b> for weekly league play around South Florida. Filter by area, the night you can play and your level, see which ones are signing up now, and tap Sign up to go to the league's own page. Running a league? Tap <b>＋ Add your league</b> and it shows up after a quick review.</div></div></div>
+    <div class="guide-card"><div class="guide-icon">📰</div><div><div class="guide-t">News</div><div class="guide-s">Open <b class="glink" onclick="openNews()">Community → News</b> for what is happening this week in South Florida (tournaments, sign-ups closing, leagues starting) and the day's pickleball headlines. Each headline is a short summary with a link to the full story.</div></div></div>
     <div class="guide-card"><div class="guide-icon">📅</div><div><div class="guide-t">Games to Join — Reserve Your Spot</div><div class="guide-s">Planning a session? Create it in <b class="glink" onclick="openSessions()">Games to Join</b> (menu): set the location, date, time, spots, and level — then share ONE link. Friends tap it, sign in, and claim numbered spots. Full sessions get an automatic <b>waitlist</b> that promotes people when someone drops. Make it <b>Public</b> so the whole community can find it, or <b>Private</b> for just your crew. Weekly games can repeat with one tap, and when everyone shows up — start the tournament straight from the roster. 🥒</div></div></div>
 
     <div class="guide-card"><div class="guide-icon">🗓</div><div><div class="guide-t">One-Tap Calendar</div><div class="guide-s">Every scheduled game has <b>Google Calendar</b> and <b>Apple Calendar</b> buttons — tap once and the event lands with the right time, place, and details. No more "wait, what time Sunday?"</div></div></div>
@@ -1836,7 +1867,7 @@
       <div id="evTitle" style="font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">📅 Games to Join</div>
       <button id="gamesShareBtn" onclick="shareEventsPage()" aria-label="Share the Games to Join page" style="margin-left:auto;flex:none;background:var(--aqua);border:none;color:#04060F;border-radius:9px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">📤<span class="shlbl"> Share</span></button>
     </div>
-    <div id="evTabs" style="display:none;gap:6px;margin:6px 0 14px;"><button class="rtbtn active" id="evTabGames" onclick="evSetTab('games')">📅 Games to Join</button><button class="rtbtn" id="evTabTourneys" onclick="evSetTab('tourneys')">🏆 Tournaments</button></div>
+    <div id="evTabs" style="display:none;gap:6px;margin:6px 0 14px;"><button class="rtbtn active" id="evTabGames" onclick="evSetTab('games')">📅 Games</button><button class="rtbtn" id="evTabTourneys" onclick="evSetTab('tourneys')">🏆 Tournaments</button><button class="rtbtn" id="evTabLeagues" onclick="evSetTab('leagues')">🏅 Leagues</button></div>
     <div id="evGames">
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
       <div style="flex:1;min-width:0;color:var(--muted);font-size:13px;font-weight:600;line-height:1.4;">Claim a spot in an upcoming session, or create your own.</div>
@@ -1846,6 +1877,7 @@
     <div id="sessionsList"></div>
     </div>
     <div id="evTourneys" style="display:none;"></div>
+    <div id="evLeagues" style="display:none;"></div>
   </div>
 </div>
 
@@ -1936,7 +1968,8 @@
       <button class="rtbtn active" id="chatTabGroups" onclick="chatSetTab('groups')">Groups</button>
       <button class="rtbtn" id="chatTabDms" onclick="chatSetTab('dms')">Messages <span id="chatDmBadge"></span></button>
       <button class="rtbtn" id="chatTabFriends" onclick="chatSetTab('friends')">Friends</button>
-      <button class="rtbtn" id="chatTabPhotos" onclick="chatSetTab('photos')">📸 Photos<span id="chatPhotoDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-left:5px;vertical-align:middle;"></span></button>
+      <button class="rtbtn" id="chatTabPhotos" onclick="chatSetTab('photos')"><span class="ct-em">📸 </span>Photos<span id="chatPhotoDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-left:5px;vertical-align:middle;"></span></button>
+      <button class="rtbtn" id="chatTabNews" onclick="chatSetTab('news')"><span class="ct-em">📰 </span>News<span id="chatNewsDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-left:5px;vertical-align:middle;"></span></button>
     </div>
     <div id="chatBody"></div>
   </div>
@@ -2209,6 +2242,8 @@ document.addEventListener('touchend',   _unlockAudio, true);
     <button class="settings-item" onclick="closeSettings();openGuide();">✨ App Guide</button>
     <button class="settings-item" onclick="closeSettings();openSessions();">📅 Games to Join</button>
     <button class="settings-item" id="menuTourneys" style="display:none;" onclick="closeSettings();openTourneys();">🏆 Tournament Finder</button>
+    <button class="settings-item" id="menuLeagues" style="display:none;" onclick="closeSettings();openLeagues();">🏅 Leagues</button>
+    <button class="settings-item" id="menuNews" style="display:none;" onclick="closeSettings();openNews();">📰 Pickleball News</button>
     <button class="settings-item" onclick="closeSettings();openSetup(true);">🏓 New Game / Tournament</button>
     <button class="settings-item" onclick="closeSettings();openCourts();">🏟 Find Courts</button>
     <button class="settings-item" id="menuInstall" onclick="closeSettings();installApp();">📲 Install the App</button>
@@ -2438,7 +2473,7 @@ if (startHash) window.location.hash = '';
 const _sessParam = new URLSearchParams(window.location.search).get('s');
 const _paidParam = new URLSearchParams(window.location.search).get('paid');
 const _pageParam = new URLSearchParams(window.location.search).get('p');
-const _deepGames = _pageParam === 'games' || _pageParam === 'sessions' || _pageParam === 'tournaments';
+const _deepGames = _pageParam === 'games' || _pageParam === 'sessions' || _pageParam === 'tournaments' || _pageParam === 'leagues';
 if (_deepGames) { try {
   const _g = new URLSearchParams(window.location.search).get('g'); window._sessPin = _g ? _g.split(',').filter(Boolean) : null;
   // Deep link straight to Games: put that page up NOW (with its loading state) so the tournament pages never paint first
@@ -2838,7 +2873,8 @@ async function bootApp() {
     const _goPage = () => { try {
       if (_pageParam === 'courts') openCourts();
       else if (_pageParam === 'guide') openQuickStart();
-      else if (_deepGames) { if (_pageParam === 'tournaments') window._evTab = 'tourneys'; openSessions(); }
+      else if (_pageParam === 'news') openNews();
+      else if (_deepGames) { if (_pageParam === 'tournaments') window._evTab = 'tourneys'; else if (_pageParam === 'leagues') window._evTab = 'leagues'; openSessions(); }
       history.replaceState({}, '', window.location.pathname);
     } catch(e) {} };
     if (_deepGames) _goPage(); else setTimeout(_goPage, 500);   // Games is already on screen; fill it right away
@@ -3954,7 +3990,7 @@ window.openFeedbackInbox = function() {
   onValue(ref(db, 'feedback'), snap => {
     const data = snap.val();
     if (!data) { list.innerHTML = '<div class="empty"><div class="empty-icon">📭</div><div class="empty-t">No Feedback Yet</div></div>'; return; }
-    const entries = Object.entries(data).filter(([, f]) => !(f && f.type === 'tournament')).sort((a,b)=>(b[1].submittedAt||0)-(a[1].submittedAt||0));
+    const entries = Object.entries(data).filter(([, f]) => !(f && (f.type === 'tournament' || f.type === 'league'))).sort((a,b)=>(b[1].submittedAt||0)-(a[1].submittedAt||0));
     list.innerHTML = entries.map(([id, f]) => {
       const date = f.submittedAt ? new Date(f.submittedAt).toLocaleString() : '';
       const row = (lbl, val) => val ? '<div style="margin-bottom:4px;"><span style="color:var(--cyan);font-size:11px;text-transform:uppercase;letter-spacing:1px;">'+lbl+':</span> <span style="color:var(--white);font-size:13px;">'+(Array.isArray(val)?val.join(', '):val)+'</span></div>' : '';
@@ -5458,7 +5494,7 @@ function renderCourtsList() {
   list.innerHTML = courts.map(c => {
     const d = courtDist(c);
     const gmaps = 'https://maps.google.com/?q=' + encodeURIComponent((c.a?c.a+', ':'') + c.c + ', FL ' + (c.z||''));
-    const ups = tf.data ? tfAtCourt(c, _ctToday) : [];
+    const ups = tf.data ? tfAtCourt(c, _ctToday) : [], lgs = tf.data ? lgAtCourt(c, _ctToday) : [];
     return '<div class="ct-card" data-court="'+pfAtt(c.n)+'" style="padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;">'
       +'<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">'
       +'<div style="font-family:\'Russo One\',sans-serif;font-size:14px;color:var(--white);min-width:0;">'+c.n+(c.t ? ' <span class="ct-tag">🏆 Tournaments</span>' : '')+'</div>'
@@ -5469,6 +5505,7 @@ function renderCourtsList() {
       +(c.p ? '<div style="font-size:12px;font-weight:700;margin-top:3px;color:'+(String(c.p).toLowerCase().startsWith('free')?'var(--aqua)':'var(--yellow)')+';">💵 '+c.p+'</div>' : '')
       +(c.h ? '<div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:3px;">🕐 '+c.h+'</div>' : '')
       +(ups.length ? '<button class="ct-tour" data-n="'+pfAtt(c.n)+'" onclick="courtTourneys(this.dataset.n)">🏆 '+ups.length+' upcoming tournament'+(ups.length===1?'':'s')+' here<span>Next: '+escInfo(ups[0].name)+', '+tfDate(ups[0].start).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' ›</span></button>' : '')
+      +(lgs.length ? '<button class="ct-tour lg" data-n="'+pfAtt(c.n)+'" onclick="courtLeagues(this.dataset.n)">🏅 '+lgs.length+' league'+(lgs.length===1?'':'s')+' here<span>'+escInfo(lgs.map(l => l.name).slice(0,3).join(', '))+' ›</span></button>' : '')
       +'<div style="display:flex;gap:8px;margin-top:10px;">'
       +'<a href="'+gmaps+'" target="_blank" style="flex:1;text-align:center;padding:9px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:9px;font-size:11px;font-weight:800;text-decoration:none;letter-spacing:0.5px;">🧭 DIRECTIONS</a>'
       +(c.u ? '<a href="'+(c.u.startsWith('http')?c.u:'https://'+c.u)+'" target="_blank" style="flex:1;text-align:center;padding:9px;background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:9px;font-size:11px;font-weight:800;text-decoration:none;letter-spacing:0.5px;">ℹ️ INFO</a>' : '')
@@ -6142,8 +6179,8 @@ window.openChat = async function(tab) {
   document.getElementById('chatTabs').style.display = ai ? 'none' : 'flex';
   document.getElementById('chatPage').classList.toggle('ai-on', ai); if (ai) { try { document.getElementById('chatPage').scrollTop = 0; } catch (e) {} }
   document.getElementById('chatTitle').textContent = ai ? '✨ AI Assistant' : '💬 Community';
-  [['groups','Groups'],['dms','Dms'],['friends','Friends'],['photos','Photos']].forEach(([t, id]) => document.getElementById('chatTab' + id).classList.toggle('active', t === window._chatTab));
-  if (!ai) window.feedCheckNew();
+  [['groups','Groups'],['dms','Dms'],['friends','Friends'],['photos','Photos'],['news','News']].forEach(([t, id]) => document.getElementById('chatTab' + id).classList.toggle('active', t === window._chatTab));
+  if (!ai) { window.feedCheckNew(); window.nwCheck(); }
   document.getElementById('chatBody').innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-weight:600;">Loading…</div>';
   await renderChatBody();
   try { window.scrollTo(0, 0); } catch (e) {}
@@ -6201,6 +6238,7 @@ async function renderChatBody() {
   }
   if (window._chatTab === 'ai') { renderAssistant(); return; }
   if (window._chatTab === 'photos') { await renderPhotoFeed(); return; }
+  if (window._chatTab === 'news') { await renderNews(el); return; }
   // friends
   const dir = await loadChatDir();
   const fl = Object.entries(myFollows).sort((a, b) => (a[1].name || '').localeCompare(b[1].name || ''));
@@ -6665,7 +6703,7 @@ function renderNotifs() {
     else if (n.type === 'photos') items.push({ at: n.at, unread: !n.read, icon: '📸', title: escInfo(n.fromName || 'Someone') + ' added photos', text: escInfo(n.text || ''), go: "openChat('photos')" });
     else if (n.type === 'mention') items.push({ at: n.at, unread: !n.read, icon: '💬', title: 'You were mentioned', text: escInfo(n.text || ''), go: n.gid ? "openGroupChat('" + n.gid + "')" : "openChat()" });
     else if (n.type === 'admin') items.push({ at: n.at, unread: !n.read, icon: '📣', title: 'From ' + escInfo(n.fromName || 'PB Tourney'), text: escInfo(n.text || ''), go: n.sid ? "openSessionDetail('" + n.sid + "')" : "openSessions()" });
-    else items.push({ at: n.at, unread: !n.read, icon: n.go === 'profile' ? '🛠' : n.go === 'admin' ? '📇' : n.go === 'tourneys' ? '🏆' : '🔔', title: escInfo(n.fromName || ''), text: escInfo(n.text || ''), go: n.go === 'profile' ? "openProfile()" : n.go === 'admin' ? "openAdminDash()" : n.go === 'tourneys' ? "openTourneys()" : "openChat()" }); });
+    else items.push({ at: n.at, unread: !n.read, icon: n.go === 'profile' ? '🛠' : n.go === 'admin' ? '📇' : n.go === 'tourneys' ? '🏆' : n.go === 'leagues' ? '🏅' : '🔔', title: escInfo(n.fromName || ''), text: escInfo(n.text || ''), go: n.go === 'profile' ? "openProfile()" : n.go === 'admin' ? "openAdminDash()" : n.go === 'tourneys' ? "openTourneys()" : n.go === 'leagues' ? "openLeagues()" : "openChat()" }); });
   items.sort((a, b) => (b.at || 0) - (a.at || 0));
   if (!items.length) { el.innerHTML = '<div style="text-align:center;padding:40px 16px;color:var(--muted);font-weight:600;line-height:1.6;">Nothing yet.<br>Messages, group chat, new followers and game invites show up here.</div>'; return; }
   el.innerHTML = items.slice(0, 60).map(it => '<div onclick="' + it.go + '" class="chat-row" style="' + (it.unread ? 'border-color:rgba(255,45,120,0.45);' : '') + '">'
@@ -6787,7 +6825,7 @@ window.aiAsk = async function(text) {
           let out, html = '';
           try { const res = await window.aiRunTool(b.name, b.input || {}); out = res.result; html = res.html || ''; aiPush('tool', res.label || ('✓ ' + b.name), html); }
           catch (e) { out = { error: String(e && e.message || e) }; aiPush('tool', '✗ ' + b.name + ': ' + out.error); }
-          results.push({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(out).slice(0, b.name === 'find_tournaments' ? 12000 : 6000) });
+          results.push({ type: 'tool_result', tool_use_id: b.id, content: JSON.stringify(out).slice(0, (b.name === 'find_tournaments' || b.name === 'find_leagues') ? 12000 : 6000) });
           renderAssistant();
         }
       }
@@ -7120,9 +7158,26 @@ window.aiRunTool = async function(name, a) {
         how_team_caps_work: 'team_cap_combined_dupr is the teammates\' DUPR ratings ADDED together (2 players unless players_per_team says 4). Team 8.0 for two = two 4.0s, or a 4.5 with a 3.5. 16.0 for four = 4.0 average. room_left_for_teammates = cap minus the rating searched for.' },
       label: '🏆 Found ' + res.length + ' tournament' + (res.length === 1 ? '' : 's'), html };
   }
+  if (name === 'find_leagues') {
+    await tfLoad();
+    const AREA = { south_florida: 'sofl', miami_dade: 'Miami-Dade', broward: 'Broward', palm_beach: 'Palm Beach', within_a_drive: 'near', all: 'all' }, today = tfYmd(new Date()), f = LG_F0();
+    f.area = AREA[a.area] || 'all'; f.level = Number(a.dupr) > 0 ? String(a.dupr) : ''; f.openOnly = a.open_only === true;
+    [].concat(a.days || []).forEach(d => { const k = LG_DAYS.find(x => x.toLowerCase() === String(d).slice(0, 3).toLowerCase()); if (k) f.days[k] = true; });
+    const words = String(a.query || '').toLowerCase().split(/[^a-z0-9.']+/).filter(w => w.length > 1), lim = Math.max(1, Math.min(15, parseInt(a.limit) || 8));
+    let res = lgFilter(lgAll(), f, today);
+    if (words.length) res = res.filter(r => { const hay = [r.l.name, r.l.venue, r.l.city, r.l.area, r.l.org, r.l.format, r.l.levels].join(' ').toLowerCase(); return words.every(w => hay.includes(w)); });
+    const out = res.slice(0, lim).map(r => { const l = r.l, o = { name: l.name, organizer: l.org, venue: l.venue, city: l.city, area: l.area, days: (l.days || []).map(d => LG_DAY_FULL[d]), time: l.time, season_starts: l.start || 'ongoing, sessions run back to back',
+        season_ends: l.end, weeks: l.weeks, sign_up_by: l.regEnds, sign_up_status: r.st.txt, can_sign_up_now: r.st.open, cost: l.fee, format: l.format, levels: l.levels, min_rating: l.lo, max_rating: l.hi, dupr_required: l.dupr === true ? true : undefined,
+        level_not_listed: r.unknown ? true : undefined, sign_up_link: tfUrl(l.url), notes: l.notes ? String(l.notes).slice(0, 200) : '' };
+      Object.keys(o).forEach(k => { if (o[k] == null || o[k] === '') delete o[k]; }); return o; });
+    const html = out.length ? '<div class="ai-tl">' + res.slice(0, Math.min(lim, 5)).map(r => { const l = r.l, u = tfUrl(l.url);
+      return '<a class="ai-tc"' + (u ? ' href="' + pfAtt(u) + '" target="_blank" rel="noopener"' : '') + '><b>' + escInfo(l.name) + '</b><span>' + escInfo([(l.days || []).map(d => LG_DAY_FULL[d] + 's').join(' and '), l.city, r.st.txt].filter(Boolean).join(' · ')) + '</span></a>'; }).join('')
+      + '<button class="ai-tb" onclick="openLeagues()">Open Leagues ›</button></div>' : '';
+    return { result: { total_matching: res.length, shown: out.length, list_updated: tf.data.updated, leagues: out }, label: '🏅 Found ' + res.length + ' league' + (res.length === 1 ? '' : 's'), html };
+  }
   if (name === 'open_screen') {
     const s = a.screen; setTimeout(() => { try {
-      if (s === 'tournaments') openTourneys(); else if (s === 'courts') openCourts(); else if (s === 'sessions') openSessions(); else if (s === 'session' && a.sid) openSessionDetail(a.sid); else if (s === 'leaderboard') openLeaderboard(); else if (s === 'chat') openChat('groups'); else if (s === 'group' && a.group) openGroupChat(a.group); else if (s === 'profile' && a.name) openPlayerDetail(a.name); else if (s === 'notifications') openNotifs(); else if (s === 'history') openHistory(); } catch (e) {} }, 600);
+      if (s === 'tournaments') openTourneys(); else if (s === 'leagues') openLeagues(); else if (s === 'news') openNews(); else if (s === 'courts') openCourts(); else if (s === 'sessions') openSessions(); else if (s === 'session' && a.sid) openSessionDetail(a.sid); else if (s === 'leaderboard') openLeaderboard(); else if (s === 'chat') openChat('groups'); else if (s === 'group' && a.group) openGroupChat(a.group); else if (s === 'profile' && a.name) openPlayerDetail(a.name); else if (s === 'notifications') openNotifs(); else if (s === 'history') openHistory(); } catch (e) {} }, 600);
     return { result: { opened: s }, label: '↗ Opening ' + s };
   }
   throw new Error('unknown tool ' + name);
@@ -7542,11 +7597,13 @@ function tfClean(e, id) {
   return out;
 }
 async function tfLoadExtra() {
-  let extra = [], subs = [];
+  let extra = [], subs = [], lextra = [], lsubs = [];
   try { const v = (await get(ref(db, 'config/tfEvents'))).val() || {}; extra = Object.entries(v).map(([id, e]) => tfClean(e, id)).filter(Boolean); } catch (e) {}
   if (isAdmin()) { try { const fb = (await get(ref(db, 'feedback'))).val() || {};
-    subs = Object.entries(fb).filter(([, x]) => x && x.type === 'tournament' && x.raw && typeof x.raw === 'object').map(([id, x]) => Object.assign({}, x, { id })).sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0)); } catch (e) {} }
-  tf.extra = extra; tf.subs = subs;
+    const pick = type => Object.entries(fb).filter(([, x]) => x && x.type === type && x.raw && typeof x.raw === 'object').map(([id, x]) => Object.assign({}, x, { id })).sort((a, b) => (a.submittedAt || 0) - (b.submittedAt || 0));
+    subs = pick('tournament'); lsubs = pick('league'); } catch (e) {} }
+  try { const v = (await get(ref(db, 'config/tfLeagues'))).val() || {}; lextra = Object.entries(v).map(([id, e]) => lgClean(e, id)).filter(Boolean); } catch (e) {}
+  tf.extra = extra; tf.subs = subs; lg.extra = lextra; lg.subs = lsubs;
 }
 function tfEvents() { return ((tf.data && tf.data.events) || []).concat(tf.extra || []); }
 // Which Court Finder entry is a tournament's venue? The list can name it (e.court); otherwise the two names have to contain one another.
@@ -7864,19 +7921,361 @@ window.tfRemove = async function(id) {
   try { await set(ref(db, 'config/tfEvents/' + id), null); try { await set(ref(db, 'config/tfFlyers/' + id), null); } catch (er) {} delete tf.open[id]; copiedToast('Removed'); await tfLoadExtra(); tfPaint(); }
   catch (er) { alert('Could not remove it: ' + (er && er.message || er)); }
 };
-// Events page: Games to Join | Tournaments
+// ═══ 🏅 Leagues: weekly league play to sign up for. They ride in the same daily list as the tournaments (d.leagues),
+// and organizers can add their own the same way: a member sends it in, the admin approves it.
+const LG_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], LG_DAY_FULL = { Mon: 'Monday', Tue: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday' };
+const LG_KINDS = [['team', 'Team league'], ['partner', 'Keep your partner'], ['rotating', 'Rotating partners'], ['ladder', 'Ladder'], ['', 'Other']];
+const LG_F0 = () => ({ q: '', area: 'sofl', court: '', days: {}, level: '', openOnly: false });
+const lg = { extra: [], subs: [], open: {}, form: null, sent: '', f: LG_F0() };
+function lgClean(e, id) {
+  if (!e || typeof e !== 'object') return null;
+  const ymd = v => (typeof v === 'string' && /^\d{4}-\d\d-\d\d$/.test(v)) ? v : '', s = (v, n) => (v == null ? '' : String(v)).slice(0, n || 500);
+  if (!s(e.name).trim()) return null;
+  const area = TFX_AREAS.includes(e.area) ? e.area : '', start = ymd(e.start), days = (Array.isArray(e.days) ? e.days : []).filter(d => LG_DAYS.includes(d)).slice(0, 7);
+  const out = { id: String(id), name: s(e.name, 120), days, city: s(e.city, 60), area, region: ['Miami-Dade', 'Broward', 'Palm Beach'].includes(area) ? 'sofl' : 'near', url: tfUrl(e.url), org: s(e.org, 80), venue: s(e.venue, 100),
+    address: s(e.address, 160), time: s(e.time, 90), start, end: ymd(e.end) >= start ? ymd(e.end) : '', regEnds: ymd(e.regEnds), fee: s(e.fee, 140), status: 'open', kind: LG_KINDS.some(k => k[0] === e.kind) ? e.kind : '', format: s(e.format, 160),
+    levels: s(e.levels, 120), dupr: !!e.dupr, notes: s(e.notes), src: 'Added by the organizer', checked: ymd(e.checked), sub: true };
+  if (Number(e.lo) > 0) out.lo = Number(e.lo); if (Number(e.hi) > 0) out.hi = Number(e.hi); if (Number(e.weeks) > 0) out.weeks = Math.round(Number(e.weeks));
+  if (isAdmin() && e.raw && typeof e.raw === 'object') out.raw = e.raw;
+  return out;
+}
+function lgAll() { return ((tf.data && Array.isArray(tf.data.leagues) && tf.data.leagues) || []).concat(lg.extra || []); }
+// The last day a league is worth showing: its end date, or a season's length after it starts. Ongoing leagues have no dates and stay.
+function lgEnd(l) { if (l.end) return l.end; if (!l.start) return '9999-12-31'; const d = tfDate(l.start); d.setDate(d.getDate() + 7 * (l.weeks > 0 ? l.weeks : 10)); return tfYmd(d); }
+function lgState(l, today) {
+  const left = l.regEnds ? Math.round((tfDate(l.regEnds) - tfDate(today)) / 86400000) : null, started = !!l.start && l.start <= today;
+  if (l.status === 'cancelled') return { txt: 'Cancelled', cls: 'bad', open: false };
+  if (l.status === 'full') return { txt: 'Sold out', cls: 'off', open: false };
+  if (l.status === 'closed' || (left != null && left < 0)) return { txt: started ? 'In season, sign-up closed' : 'Sign-up closed', cls: 'off', open: false };
+  if (left === 0) return { txt: 'Sign-up closes today', cls: 'warn', open: true };
+  if (left != null && left <= 10) return { txt: 'Closes in ' + left + ' day' + (left === 1 ? '' : 's'), cls: 'warn', open: true };
+  if (!l.start) return { txt: 'Join anytime', cls: 'live', open: true };
+  if (started) return { txt: 'In season', cls: 'off', open: false };
+  return { txt: 'Signing up', cls: 'live', open: true };
+}
+function lgFilter(list, f, today) {
+  const q = String(f.q || '').trim().toLowerCase(), L = parseFloat(f.level), days = LG_DAYS.filter(d => f.days && f.days[d]), out = [];
+  for (const l of list) {
+    if (!l || !l.name || lgEnd(l) < today) continue;
+    if (f.court) { const c = tfCourtFor(l); if (!c || c.n !== f.court) continue; }
+    else if (f.area === 'sofl' ? l.region !== 'sofl' : f.area === 'near' ? l.region !== 'near' : (f.area !== 'all' && l.area !== f.area)) continue;
+    if (q && ![l.name, l.venue, l.city, l.area, l.org, l.format, l.levels].join(' ').toLowerCase().includes(q)) continue;
+    if (days.length && !(l.days || []).some(d => days.includes(d))) continue;
+    const st = lgState(l, today); if (f.openOnly && !st.open) continue;
+    let unknown = false;
+    if (L > 0) { if (l.lo == null && l.hi == null) unknown = true; else if (!(L >= (l.lo != null ? l.lo : 0) - 1e-9 && L <= (l.hi != null ? l.hi : 9) + 1e-9)) continue; }
+    out.push({ l, st, unknown });
+  }
+  // signing up first (soonest start, then the ones you can join anytime), then the rest
+  const rank = r => r.st.open ? (r.l.start ? 0 : 1) : 2;
+  return out.sort((a, b) => rank(a) - rank(b) || String(a.l.start || '9999').localeCompare(String(b.l.start || '9999')) || String(a.l.name).localeCompare(String(b.l.name)));
+}
+function lgAtCourt(c, today) { return lgAll().filter(l => lgEnd(l) >= today && l.status !== 'cancelled' && tfCourtFor(l) === c); }
+const lgDaysTxt = l => (l.days || []).map(d => LG_DAY_FULL[d] + 's').join(' and ');
+function lgDatesTxt(l) {
+  const f = d => tfDate(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  return !l.start ? 'Ongoing sessions' : l.end ? f(l.start) + ' to ' + f(l.end) + (l.weeks ? ' · ' + l.weeks + ' weeks' : '') : 'Starts ' + f(l.start) + (l.weeks ? ' · ' + l.weeks + ' weeks' : '');
+}
+function lgBarHtml() {
+  const f = lg.f, chip = (on, js, t, id) => '<button class="tf-chip' + (on ? ' on' : '') + '" id="' + id + '" onclick="' + js + '">' + t + '</button>', mine = parseFloat(userProfile && userProfile.dupr);
+  return '<input class="finput" id="lgQ" placeholder="🔍 Search league, city or venue" autocomplete="off" oninput="lgSet(\'q\',this.value)" value="' + pfAtt(f.q) + '" style="margin:0 0 10px;">'
+    + '<div class="tf-row tf-scroll" id="lgAreas">' + TF_AREAS.map(([k, t], i) => chip(f.area === k, 'lgSet(\'area\',TF_AREA_KEYS[' + i + '])', t, 'lgA' + i)).join('') + '</div>'
+    + '<div class="tf-row tf-scroll" id="lgDays">' + LG_DAYS.map(d => chip(!!f.days[d], 'lgDay(\'' + d + '\')', d, 'lgD_' + d)).join('') + '</div>'
+    + '<div class="tf-row tf-fields"><label>My level<input id="lgLevel" type="number" inputmode="decimal" step="0.01" min="2" max="8" placeholder="any" value="' + pfAtt(f.level) + '" oninput="lgSet(\'level\',this.value)"></label>'
+    + (mine > 0 ? '<button class="tf-chip" id="lgMine" onclick="lgUseMine()">Use mine (' + mine.toFixed(2) + ')</button>' : '')
+    + chip(f.openOnly, 'lgSet(\'openOnly\',!lg_f().openOnly)', 'Signing up now', 'lgOpen') + '<button class="tf-reset" id="lgReset" onclick="lgReset()">Reset</button></div>'
+    + '<div class="tf-vrow"><div class="tf-count" id="lgCount" style="margin:0;"></div><button class="tf-add" id="lgAdd" onclick="lgOpenForm()" aria-label="Add your league">＋ Add <span class="tf-al">your league</span><span class="tf-as">yours</span></button></div>'
+    + '<div id="lgPend"></div><div id="lgList"></div><div class="tf-foot" id="lgFoot"></div>';
+}
+window.lg_f = () => lg.f;
+function lgCardHtml(r, today) {
+  const l = r.l, st = r.st, url = tfUrl(l.url), kind = (LG_KINDS.find(k => k[0] === l.kind && k[0]) || [])[1], day0 = (l.days || [])[0] || '', upcoming = !!l.start && l.start > today;
+  const s = l.start ? tfDate(l.start) : null;
+  const dateBox = upcoming ? '<b>' + s.toLocaleDateString('en-US', { month: 'short' }).toUpperCase() + '</b><i>' + s.getDate() + '</i><u>' + escInfo(day0 ? LG_DAY_FULL[day0] + 's' : 'starts') + '</u>'
+    : '<b>' + (l.start ? 'NOW' : 'WEEKLY') + '</b><i>' + escInfo(day0 || '·') + '</i><u>' + escInfo(l.start ? (l.end ? 'to ' + tfDate(l.end).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'in season') : 'ongoing') + '</u>';
+  const tags = '<span class="tf-tag ' + st.cls + '">' + st.txt + '</span>' + (kind ? '<span class="tf-tag">' + kind + '</span>' : '') + (l.dupr ? '<span class="tf-tag">DUPR</span>' : '');
+  const line = [[lgDaysTxt(l), l.time].filter(Boolean).join(' · '), l.levels || (l.lo != null || l.hi != null ? (l.lo != null ? l.lo.toFixed(1) : 'Up') + (l.hi != null ? ' to ' + l.hi.toFixed(1) : '+') : '')].filter(Boolean);
+  let more = '';
+  if (lg.open[l.id]) {
+    const row = (k, v) => v ? '<div class="tf-kv"><span>' + k + '</span><div>' + v + '</div></div>' : '', place = [l.venue, l.address || (l.city ? l.city + ', FL' : '')].filter(Boolean).join(', '), court = tfCourtFor(l);
+    more = '<div class="tf-more">'
+      + row('When', escInfo([lgDaysTxt(l), l.time].filter(Boolean).join(', ')) + '<div class="tf-capnote" style="margin-top:2px;">' + escInfo(lgDatesTxt(l)) + '</div>')
+      + row('Where', place ? escInfo(place) + ' · <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(place) + '" target="_blank" rel="noopener">Map ↗</a>'
+        + (court ? ' · <a href="#" class="tf-clink" data-n="' + pfAtt(court.n) + '" onclick="courtFocus(this.dataset.n);return false;">Court info ›</a>' : '') : '')
+      + row('Format', escInfo(l.format || kind || ''))
+      + row('Levels', escInfo(l.levels || ''))
+      + row('Sign-up', l.regEnds ? 'Sign-up ' + (l.regEnds < today ? 'closed ' : 'closes ') + escInfo(tfDate(l.regEnds).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })) : '')
+      + row('Notes', escInfo(l.notes || ''))
+      + row('Host', escInfo(l.org || ''))
+      + row('Source', escInfo((l.src || '') + (l.checked ? ' · checked ' + tfDate(l.checked).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '')))
+      + (l.sub && isAdmin() ? '<div class="tf-adm"><button class="tf-reset" data-id="' + pfAtt(l.id) + '" onclick="lgEdit(this.dataset.id)">Edit</button><button class="tf-reset" data-id="' + pfAtt(l.id) + '" onclick="lgRemove(this.dataset.id)" style="color:var(--danger);border-color:rgba(255,79,107,0.4);">Remove</button></div>' : '')
+      + '</div>';
+  }
+  return '<div class="tf-card lg-card' + (l.status === 'cancelled' ? ' dead' : '') + '" data-id="' + pfAtt(l.id) + '">'
+    + '<div class="tf-top"><div class="tf-date lg-date">' + dateBox + '</div>'
+    + '<div class="tf-main"><div class="tf-name">' + escInfo(l.name) + '</div><div class="tf-where">' + escInfo([l.venue, l.city].filter(Boolean).join(' · ')) + (l.area ? ' <span>(' + escInfo(l.area) + ')</span>' : '') + '</div>'
+    + '<div class="tf-tags">' + tags + '</div></div></div>'
+    + (line.length ? '<div class="tf-divs">' + line.map(t => '<span class="tf-div">' + escInfo(t) + '</span>').join('') + (r.unknown ? '<span class="tf-unk">Level not listed, check the league page</span>' : '') + '</div>' : '')
+    + (l.fee ? '<div class="tf-fee">' + escInfo(l.fee) + '</div>' : '')
+    + '<div class="tf-acts">' + (url ? '<a class="tf-reg" href="' + pfAtt(url) + '" target="_blank" rel="noopener">' + (st.open ? 'Sign up ↗' : 'League page ↗') + '</a>' : '')
+    + '<button class="tf-det" data-id="' + pfAtt(l.id) + '" onclick="lgToggle(this.dataset.id)">' + (lg.open[l.id] ? 'Hide details' : 'Details') + '</button></div>' + more + '</div>';
+}
+function lgPendHtml() {
+  let h = lg.f.court ? '<div class="tf-atc"><span>📍 Leagues at <b>' + escInfo(lg.f.court) + '</b></span><button class="tf-chip on" id="lgCourtOff" onclick="lgSet(\'court\',\'\')">Show all</button></div>' : '';
+  if (!isAdmin() && lg.sent) h += '<div class="tf-sent">✓ <b>' + escInfo(lg.sent) + '</b> was sent for review. It shows up here once it is approved.</div>';
+  if (isAdmin() && lg.subs.length) h += '<div class="tf-pend"><div class="tf-pend-h">📥 ' + lg.subs.length + ' waiting for your review</div>' + lg.subs.map(s => { const r = s.raw || {};
+    return '<div class="tf-pend-r"><div><b>' + escInfo(r.name || 'Untitled') + '</b><span>' + escInfo([r.city, s.name ? 'from ' + s.name : ''].filter(Boolean).join(' · ')) + '</span></div><button class="tf-chip on" data-id="' + pfAtt(s.id) + '" onclick="lgReview(this.dataset.id)">Review</button></div>'; }).join('') + '</div>';
+  return h;
+}
+function lgPaint() {
+  const list = document.getElementById('lgList'); if (!list || !tf.data) return;
+  const today = tfYmd(new Date()), f = lg.f, res = lgFilter(lgAll(), f, today), $ = id => document.getElementById(id);
+  TF_AREAS.forEach(([k], i) => { const b = $('lgA' + i); if (b) b.classList.toggle('on', !f.court && f.area === k); });
+  LG_DAYS.forEach(d => { const b = $('lgD_' + d); if (b) b.classList.toggle('on', !!f.days[d]); });
+  if ($('lgOpen')) $('lgOpen').classList.toggle('on', !!f.openOnly);
+  if ($('lgPend')) $('lgPend').innerHTML = lgPendHtml();
+  let h = '', group = '';
+  if (!res.length) h = '<div class="tf-empty"><div style="font-size:36px;margin-bottom:8px;">🏅</div>No leagues match these filters.<br>Try "All" for the area, or tap Reset.</div>';
+  else res.forEach(r => { const g = r.st.open ? (r.l.start ? 'Starting soon' : 'Join anytime') : 'In season or full'; if (g !== group) { group = g; h += '<div class="tf-month">' + g + '</div>'; } h += lgCardHtml(r, today); });
+  h += '<div class="tf-cta"><div><b>Running a league?</b><span>Add it here. It shows up after a quick review.</span></div><button class="tf-chip on" id="lgAdd2" onclick="lgOpenForm()">＋ Add yours</button></div>';
+  list.innerHTML = h;
+  if ($('lgCount')) $('lgCount').textContent = res.length + ' league' + (res.length === 1 ? '' : 's') + (res.some(r => r.st.open) ? ' · ' + res.filter(r => r.st.open).length + ' signing up' : '');
+  if ($('lgFoot')) $('lgFoot').textContent = 'List updated ' + tfDate(tf.data.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) + '. Days, fees and levels come from each organizer and can change, so confirm on the league page.';
+}
+async function renderLeagues() {
+  const el = document.getElementById('evLeagues'); if (!el) return;
+  if (!document.getElementById('lgList')) el.innerHTML = '<div style="text-align:center;padding:30px;color:var(--muted);font-weight:600;">Loading leagues…</div>';
+  try { const force = !!tf.force; tf.force = false; await tfLoad(force); }
+  catch (e) { el.innerHTML = '<div class="tf-empty">Could not load the league list (' + escInfo(e && e.message || e) + ').<br><button class="tf-reset" style="margin-top:12px;" onclick="lgRetry()">Try again</button></div>'; return; }
+  if (!document.getElementById('lgList')) el.innerHTML = lgBarHtml();
+  lgPaint();
+}
+window.lgRetry = function() { tf.data = null; tf.force = true; const el = document.getElementById('evLeagues'); if (el) el.innerHTML = ''; renderLeagues(); };
+window.lgSet = function(k, v) { if (!(k in lg.f)) return; lg.f[k] = v; if (k === 'area') lg.f.court = ''; lgPaint(); };
+window.lgDay = function(d) { if (!LG_DAYS.includes(d)) return; lg.f.days[d] = !lg.f.days[d]; lgPaint(); };
+window.lgUseMine = function() { const m = parseFloat(userProfile && userProfile.dupr); if (!(m > 0)) return; lg.f.level = String(m); const i = document.getElementById('lgLevel'); if (i) i.value = m; lgPaint(); };
+window.lgReset = function() { lg.f = LG_F0(); lg.open = {}; const el = document.getElementById('evLeagues'); if (el) el.innerHTML = lgBarHtml(); lgPaint(); };
+window.lgToggle = function(id) { lg.open[id] = !lg.open[id]; lgPaint(); };
+window.openLeagues = function() { window._evTab = 'leagues'; return window.openSessions(); };
+// From the Court Finder: only the leagues at one venue.
+window.courtLeagues = function(name) { lg.f = LG_F0(); lg.f.court = String(name || ''); const el = document.getElementById('evLeagues'); if (el) el.innerHTML = ''; return window.openLeagues(); };
+// Scroll a card into view on the Events page (used by the news digest and the assistant).
+window.evShowCard = function(listId, id) {
+  const c = [...document.querySelectorAll('#' + listId + ' .tf-card')].find(x => x.dataset.id === id), pg = document.getElementById('sessionsPage');
+  if (c && pg) { try { pg.scrollTop += c.getBoundingClientRect().top - pg.getBoundingClientRect().top - 76; } catch (e) {} c.classList.add('ct-hit'); setTimeout(() => c.classList.remove('ct-hit'), 2600); }
+};
+window.lgGo = async function(id) { lg.f = LG_F0(); lg.f.area = 'all'; lg.open[id] = true; const el = document.getElementById('evLeagues'); if (el) el.innerHTML = ''; await window.openLeagues(); await renderLeagues(); window.evShowCard('lgList', id); };
+window.tfGo = async function(id) { tf.f = { q: '', area: 'all', court: '', men: false, women: false, mixed: false, money: 'any', minPrize: 0, level: '' }; tf.view = 'list'; tf.open[id] = true; const el = document.getElementById('evTourneys'); if (el) el.innerHTML = '';
+  await window.openTourneys(); await renderTourneyFinder(); window.evShowCard('tfList', id); };
+
+// ── Add your league ──
+function lgFromRaw(r) {
+  const t = v => String(v == null ? '' : v).trim(), lo = parseFloat(r.lo) > 0 ? parseFloat(r.lo) : null, hi = parseFloat(r.hi) > 0 ? parseFloat(r.hi) : null;
+  const out = { name: t(r.name), days: LG_DAYS.filter(d => r['d' + d]), city: t(r.city), area: t(r.area), url: t(r.url), org: t(r.org), venue: t(r.venue), address: t(r.address), time: t(r.time), start: t(r.start),
+    end: t(r.end) && t(r.end) >= t(r.start) ? t(r.end) : '', regEnds: t(r.regEnds), fee: t(r.fee), kind: t(r.kind), format: t(r.format), levels: t(r.levels), dupr: !!r.dupr, notes: t(r.notes) };
+  if (lo) out.lo = lo; if (hi) out.hi = hi;
+  if (!out.levels && (lo || hi)) out.levels = lo && hi ? lo.toFixed(1) + ' to ' + hi.toFixed(1) : lo ? lo.toFixed(1) + ' and up' : 'Up to ' + hi.toFixed(1);
+  return out;
+}
+function lgFormHtml() {
+  const F = lg.form, r = F.raw || {}, admin = isAdmin(), v = k => pfAtt(r[k] == null ? '' : r[k]), ck = k => r[k] ? ' checked' : '';
+  const fld = (label, inner, hint) => '<label class="tfx-f"><span>' + label + '</span>' + inner + (hint ? '<em>' + hint + '</em>' : '') + '</label>';
+  const inp = (k, type, ph, extra) => '<input class="finput" id="lgx_' + k + '" type="' + type + '" value="' + v(k) + '" placeholder="' + pfAtt(ph || '') + '" autocomplete="off"' + (extra || '') + '>';
+  const box = (k, t) => '<label class="tfx-ck"><input type="checkbox" id="lgx_' + k + '"' + ck(k) + '><span>' + t + '</span></label>';
+  const title = F.mode === 'review' ? '📥 Review league' : F.mode === 'edit' ? '✏️ Edit league' : '🏅 Add your league';
+  const sub = F.mode === 'review' ? 'Sent by ' + escInfo(F.subName || 'a member') + (F.subContact ? ' · ' + escInfo(F.subContact) : '') + '. Fix anything that needs it, then approve.'
+    : F.mode === 'edit' ? 'Changes go live as soon as you save.' : admin ? 'You are an admin, so this goes live right away.' : 'Fill in what you have. It shows on the Leagues tab once it has been reviewed.';
+  return '<div class="tfx-in"><div class="tfx-head"><div class="tfx-title">' + title + '</div><button class="tfx-x" onclick="lgFormClose()" aria-label="Close">✕</button></div><div class="tfx-sub">' + sub + '</div>'
+    + '<div class="tfx-sec">The basics</div>'
+    + fld('League name *', inp('name', 'text', 'Tuesday Night Doubles League', ' maxlength="120"'))
+    + '<div class="tfx-f"><span>Play days *</span><div class="tfx-cks" id="lgxDays">' + LG_DAYS.map(d => box('d' + d, d)).join('') + '</div></div>'
+    + fld('Time', inp('time', 'text', '6:30 to 8:30 PM', ' maxlength="90"'))
+    + '<div class="tfx-2">' + fld('Season starts', inp('start', 'date'), 'Leave blank if it runs all the time') + fld('Season ends', inp('end', 'date')) + '</div>'
+    + '<div class="tfx-sec">Where</div>'
+    + fld('Venue', inp('venue', 'text', 'Club or park name', ' maxlength="100"'))
+    + fld('Address', inp('address', 'text', 'Street, city, zip', ' maxlength="160"'))
+    + '<div class="tfx-2">' + fld('City *', inp('city', 'text', 'Miami', ' maxlength="60"'))
+    + fld('Area *', '<select class="finput" id="lgx_area">' + TFX_AREAS.map(a => '<option' + ((r.area || 'Miami-Dade') === a ? ' selected' : '') + '>' + a + '</option>').join('') + '</select>') + '</div>'
+    + '<div class="tfx-sec">Sign-up</div>'
+    + fld('Sign-up link *', inp('url', 'url', 'https://…', ' maxlength="400" inputmode="url" autocapitalize="off"'), 'Where players register or get details')
+    + '<div class="tfx-2">' + fld('Cost', inp('fee', 'text', '$80 per player for 8 weeks', ' maxlength="140"')) + fld('Sign-up closes', inp('regEnds', 'date')) + '</div>'
+    + '<div class="tfx-sec">How it plays</div>'
+    + fld('Type', '<select class="finput" id="lgx_kind">' + LG_KINDS.map(([k, t]) => '<option value="' + k + '"' + ((r.kind || '') === k ? ' selected' : '') + '>' + t + '</option>').join('') + '</select>')
+    + '<div class="tfx-2">' + fld('Lowest level', inp('lo', 'number', '3.0', ' step="0.01" min="1" max="8" inputmode="decimal"')) + fld('Highest level', inp('hi', 'number', '4.0', ' step="0.01" min="1" max="8" inputmode="decimal"')) + '</div>'
+    + fld('Levels in words', inp('levels', 'text', 'Intermediate, 3.0 to 3.5', ' maxlength="120"'), 'Optional. Shown on the card')
+    + fld('Format', inp('format', 'text', 'Teams of 4, three matches a night', ' maxlength="160"'))
+    + '<div class="tfx-cks">' + box('dupr', 'DUPR rated') + '</div>'
+    + fld('Anything else players should know', '<textarea class="finput" id="lgx_notes" rows="3" maxlength="500" placeholder="Number of weeks, playoffs, what is included…">' + escInfo(r.notes || '') + '</textarea>')
+    + '<div class="tfx-sec">Who is running it</div>'
+    + fld('Organizer or club', inp('org', 'text', 'Your club or name', ' maxlength="80"'))
+    + (F.mode === 'edit' ? '' : fld('Your contact', inp('contact', 'text', 'Email or phone', ' maxlength="120"'), 'Only the admin sees this, in case there is a question'))
+    + '<div class="tfx-err" id="lgxErr"></div>'
+    + '<div class="tfx-acts">' + (F.mode === 'review' ? '<button class="tfx-no" onclick="lgFormReject()">Reject</button>' : '<button class="tfx-cancel" onclick="lgFormClose()">Cancel</button>')
+    + '<button class="tfx-go" id="lgxGo" onclick="lgFormSubmit()">' + (F.mode === 'review' ? 'Approve and publish' : F.mode === 'edit' ? 'Save changes' : admin ? 'Publish' : 'Send for review') + '</button></div></div>';
+}
+function lgFormShow() {
+  let ov = document.getElementById('lgForm');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'lgForm'; ov.className = 'tfx'; document.body.appendChild(ov); }
+  ov.innerHTML = lgFormHtml(); ov.style.display = 'block'; ov.scrollTop = 0;
+}
+window.lgOpenForm = function() { if (!currentUser) return; lg.form = { mode: 'new', raw: { org: '', area: 'Miami-Dade' } }; lgFormShow(); };
+window.lgReview = function(id) { if (!isAdmin()) return; const s = lg.subs.find(x => x.id === id); if (!s) return;
+  lg.form = { mode: 'review', subId: id, subName: s.name || '', subContact: s.contact || '', raw: Object.assign({}, s.raw) }; lgFormShow(); };
+window.lgEdit = function(id) { if (!isAdmin()) return; const e = (lg.extra || []).find(x => x.id === id); if (!e || !e.raw) return; lg.form = { mode: 'edit', eid: id, raw: Object.assign({}, e.raw) }; lgFormShow(); };
+window.lgFormClose = function() { const ov = document.getElementById('lgForm'); if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; } lg.form = null; };
+function lgFormRead() {
+  const v = k => { const el = document.getElementById('lgx_' + k); return el ? (el.type === 'checkbox' ? el.checked : String(el.value || '').trim()) : ''; };
+  let url = v('url'); if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url; url = url.replace(/^http:\/\//i, 'https://');
+  const r = { name: v('name'), time: v('time'), start: v('start'), end: v('end'), venue: v('venue'), address: v('address'), city: v('city'), area: v('area'), url, fee: v('fee'), regEnds: v('regEnds'), kind: v('kind'),
+    lo: v('lo'), hi: v('hi'), levels: v('levels'), format: v('format'), dupr: v('dupr'), notes: v('notes'), org: v('org'), contact: v('contact') };
+  LG_DAYS.forEach(d => { r['d' + d] = v('d' + d); });
+  return r;
+}
+function lgFormCheck(r) {
+  const ymd = x => /^\d{4}-\d\d-\d\d$/.test(x || '');
+  if (!r.name) return ['name', 'Add the league name.'];
+  if (!LG_DAYS.some(d => r['d' + d])) return ['dMon', 'Tick the day or days it plays.'];
+  if (r.start && !ymd(r.start)) return ['start', 'That start date does not look right.'];
+  if (r.end && (!ymd(r.end) || (r.start && r.end < r.start))) return ['end', 'The end date is before the start date.'];
+  if (!r.city) return ['city', 'Add the city.'];
+  if (!tfUrl(r.url) || !/^https:\/\/[^\/\s]+\.[^\/\s]+/.test(r.url)) return ['url', 'Add the link where players sign up (it should start with https://).'];
+  if (parseFloat(r.lo) > 0 && parseFloat(r.hi) > 0 && parseFloat(r.hi) < parseFloat(r.lo)) return ['hi', 'The highest level is below the lowest level.'];
+  return null;
+}
+window.lgFormSubmit = async function() {
+  const F = lg.form; if (!F || !currentUser) return;
+  const raw = lgFormRead(), bad = lgFormCheck(raw), err = document.getElementById('lgxErr'), go = document.getElementById('lgxGo');
+  if (bad) { if (err) err.textContent = bad[1]; const el = document.getElementById('lgx_' + bad[0]); if (el) { try { el.focus(); el.scrollIntoView({ block: 'center' }); } catch (e) {} } return; }
+  if (err) err.textContent = ''; if (go) { go.disabled = true; go.textContent = 'Saving…'; }
+  try {
+    if (isAdmin()) {
+      const rec = lgFromRaw(raw), pub = Object.assign({}, raw); delete pub.contact;
+      let eid = F.eid; if (!eid) { eid = 'lsub-' + (raw.start || 'ongoing') + '-' + (tfSlug(raw.name).slice(0, 40) || 'league'); if ((lg.extra || []).some(x => x.id === eid)) eid += '-' + Date.now().toString(36).slice(-4); }
+      rec.raw = pub; rec.checked = tfYmd(new Date()); rec.approvedAt = Date.now(); if (F.subName) rec.by = F.subName;
+      await set(ref(db, 'config/tfLeagues/' + eid), rec);
+      if (F.mode === 'review' && F.subId) { try { await set(ref(db, 'feedback/' + F.subId), null); } catch (e) {} try { await set(ref(db, 'notifs/' + currentUser.uid + '/' + F.subId), null); } catch (e) {} }
+      copiedToast(F.mode === 'edit' ? '✓ Saved' : '✓ Published');
+    } else {
+      const id = 'lsub' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      const entry = { type: 'league', raw, name: (userProfile && userProfile.name) || '', contact: raw.contact || currentUser.phoneNumber || currentUser.email || '', uid: currentUser.uid, submittedAt: Date.now() };
+      await set(ref(db, 'feedback/' + id), entry);
+      try { await set(ref(db, 'notifs/' + ADMIN_UIDS[0] + '/' + id), { type: 'info', go: 'leagues', fromName: '🏅 New league to review', text: raw.name + ' · ' + raw.city + ' · from ' + (entry.name || 'a member'), at: Date.now(), read: false }); } catch (e) {}
+      copiedToast('✓ Sent for review'); lg.sent = raw.name;
+    }
+    window.lgFormClose(); await tfLoadExtra(); lgPaint();
+  } catch (e) { if (err) err.textContent = 'Could not save (' + (e && e.message || e) + '). Check your connection and try again.'; if (go) { go.disabled = false; go.textContent = 'Try again'; } }
+};
+window.lgFormReject = async function() {
+  const F = lg.form; if (!F || F.mode !== 'review' || !isAdmin()) return;
+  if (!confirm('Reject "' + ((F.raw && F.raw.name) || 'this league') + '"? It will be deleted.')) return;
+  try { await set(ref(db, 'feedback/' + F.subId), null); try { await set(ref(db, 'notifs/' + currentUser.uid + '/' + F.subId), null); } catch (e) {} copiedToast('Rejected'); window.lgFormClose(); await tfLoadExtra(); lgPaint(); }
+  catch (e) { const err = document.getElementById('lgxErr'); if (err) err.textContent = 'Could not delete it (' + (e && e.message || e) + ').'; }
+};
+window.lgRemove = async function(id) {
+  if (!isAdmin()) return; const e = (lg.extra || []).find(x => x.id === id); if (!e) return;
+  if (!confirm('Remove "' + e.name + '" from Leagues?')) return;
+  try { await set(ref(db, 'config/tfLeagues/' + id), null); delete lg.open[id]; copiedToast('Removed'); await tfLoadExtra(); lgPaint(); }
+  catch (er) { alert('Could not remove it: ' + (er && er.message || er)); }
+};
+
+// ═══ 📰 News: a local digest built from our own lists (what is on this week, what closes soon, leagues signing up),
+// then pickleball headlines. Titles and summaries are written for the app; every one links out to the original story.
+const NW_TAGS = [['all', 'All'], ['local', 'South Florida'], ['pro', 'Pro tours'], ['gear', 'Gear'], ['tips', 'Play better']];
+const nw = { data: null, at: 0, hidden: {}, tag: 'all' };
+async function nwLoad(force) {
+  if (!force && nw.data && Date.now() - nw.at < 10 * 60000) return nw.data;
+  const r = await fetch('news.json?d=' + tfYmd(new Date()).replace(/-/g, '') + (force ? '&t=' + Date.now() : ''), { cache: force ? 'no-store' : 'default' });
+  if (!r.ok) throw new Error('error ' + r.status);
+  const d = await r.json(); if (!d || !Array.isArray(d.items)) throw new Error('the file is not readable');
+  nw.data = d; nw.at = Date.now();
+  try { nw.hidden = (await get(ref(db, 'config/newsHidden'))).val() || {}; } catch (e) { nw.hidden = {}; }
+  return d;
+}
+function nwItems() {
+  const ok = (v, n) => typeof v === 'string' && v.trim().length > 0 && v.length <= n, seen = {};
+  return ((nw.data && nw.data.items) || []).filter(x => x && ok(x.id, 40) && /^[\w-]+$/.test(x.id) && !nw.hidden[x.id] && !seen[x.id] && (seen[x.id] = 1) && ok(x.title, 140) && tfUrl(x.url) && /^\d{4}-\d\d-\d\d$/.test(x.date || ''))
+    .map(x => ({ id: x.id, title: x.title.trim(), summary: ok(x.summary, 320) ? x.summary.trim() : '', url: tfUrl(x.url), source: ok(x.source, 60) ? x.source.trim() : '', date: x.date, tag: NW_TAGS.some(t => t[0] === x.tag && t[0] !== 'all') ? x.tag : 'pro' }))
+    .sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : 0).slice(0, 60);
+}
+// This week in South Florida, from the tournament and league lists the app already has.
+function nwDigest(today) {
+  const plus = n => { const x = tfDate(today); x.setDate(x.getDate() + n); return tfYmd(x); }, wk = plus(7), by = k => (a, b) => String(a[k]).localeCompare(String(b[k]));
+  const ev = tfEvents().filter(e => e && e.region === 'sofl' && e.status !== 'cancelled' && e.status !== 'postponed' && (e.end || e.start) >= today);
+  const on = ev.filter(e => e.start <= wk).sort(by('start'));
+  const closing = ev.filter(e => e.status === 'open' && e.start > today && e.regEnds && e.regEnds >= today && e.regEnds <= wk && !on.includes(e)).sort(by('regEnds'));
+  const fresh = ev.filter(e => e.added && e.added >= plus(-7) && !on.includes(e) && !closing.includes(e)).sort(by('start'));
+  const lgs = lgAll().filter(l => l && l.region === 'sofl' && lgEnd(l) >= today && lgState(l, today).open && l.start && l.start > today && l.start <= plus(60)).sort((a, b) => String(a.regEnds || a.start).localeCompare(String(b.regEnds || b.start)));
+  return { on, closing, fresh, lgs, wk };
+}
+function nwDigestHtml(today) {
+  const d = nwDigest(today), f = x => tfDate(x).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }), fw = x => tfDate(x).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  if (!d.on.length && !d.closing.length && !d.fresh.length && !d.lgs.length) return '';
+  const row = (fn, id, name, meta) => '<button class="nw-row" data-id="' + pfAtt(id) + '" onclick="' + fn + '(this.dataset.id)"><span><b>' + escInfo(name) + '</b><i>' + escInfo(meta) + '</i></span><u>›</u></button>';
+  const sec = (icon, title, list, fn, meta, all, allJs) => !list.length ? '' : '<div class="nw-sec"><div class="nw-sh">' + icon + ' ' + title + '</div>' + list.slice(0, 3).map(x => row(fn, x.id, x.name, meta(x))).join('')
+    + (list.length > 3 ? '<button class="nw-all" onclick="' + allJs + '">' + all.replace('#', list.length) + ' ›</button>' : '') + '</div>';
+  const tMeta = e => [fw(e.start) + ((e.end || e.start) !== e.start ? ' to ' + f(e.end) : ''), e.city, e.money ? (e.prizeTop ? '$' + Number(e.prizeTop).toLocaleString('en-US') + ' top prize' : 'prize money') : ''].filter(Boolean).join(' · ');
+  return '<div class="nw-dig" id="nwDigest"><div class="nw-dh"><b>This week in South Florida</b><span>' + f(today) + ' to ' + f(d.wk) + '</span></div>'
+    + sec('🏆', 'Tournaments this week', d.on, 'tfGo', tMeta, 'All # this week', 'openTourneys()')
+    + sec('⏰', 'Sign-ups closing soon', d.closing, 'tfGo', e => ['Closes ' + fw(e.regEnds), 'plays ' + f(e.start), e.city].join(' · '), 'All # closing soon', 'openTourneys()')
+    + sec('🆕', 'Just added', d.fresh, 'tfGo', tMeta, 'All # new', 'openTourneys()')
+    + sec('🏅', 'Leagues signing up', d.lgs, 'lgGo', l => [(l.days || []).map(x => LG_DAY_FULL[x] + 's').join(' and '), 'starts ' + f(l.start), l.regEnds ? 'sign up by ' + f(l.regEnds) : '', l.city].filter(Boolean).join(' · '), 'All # leagues', 'openLeagues()')
+    + '</div>';
+}
+function nwPaint() {
+  const el = document.getElementById('nwBody'); if (!el) return;
+  const today = tfYmd(new Date()), items = nwItems().filter(x => nw.tag === 'all' || x.tag === nw.tag), label = t => (NW_TAGS.find(x => x[0] === t) || ['', ''])[1];
+  NW_TAGS.forEach(([k]) => { const b = document.getElementById('nwT_' + k); if (b) b.classList.toggle('on', nw.tag === k); });
+  const date = x => { const days = Math.round((tfDate(today) - tfDate(x)) / 86400000); return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : tfDate(x).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  let h = '';
+  if (!items.length) h = '<div class="tf-empty"><div style="font-size:36px;margin-bottom:8px;">📰</div>Nothing here yet.' + (nw.tag !== 'all' ? '<br>Tap "All" to see every headline.' : '') + '</div>';
+  else h = items.map(x => '<div class="nw-item" data-id="' + pfAtt(x.id) + '"><div class="nw-meta"><span class="nw-tag ' + x.tag + '">' + label(x.tag) + '</span><span>' + escInfo([x.source, date(x.date)].filter(Boolean).join(' · ')) + '</span></div>'
+    + '<a class="nw-title" href="' + pfAtt(x.url) + '" target="_blank" rel="noopener">' + escInfo(x.title) + '</a>' + (x.summary ? '<div class="nw-sum">' + escInfo(x.summary) + '</div>' : '')
+    + '<div class="nw-foot"><a class="nw-read" href="' + pfAtt(x.url) + '" target="_blank" rel="noopener">Read' + (x.source ? ' at ' + escInfo(x.source) : ' the story') + ' ↗</a>'
+    + (isAdmin() ? '<button class="nw-hide" data-id="' + pfAtt(x.id) + '" onclick="nwHide(this.dataset.id)">Hide</button>' : '') + '</div></div>').join('');
+  el.innerHTML = h;
+  const foot = document.getElementById('nwFoot');
+  if (foot && nw.data) foot.textContent = 'Headlines are summed up for PB Tourney and link to the original story. Updated ' + (/^\d{4}-\d\d-\d\d$/.test(nw.data.updated || '') ? tfDate(nw.data.updated).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'recently') + '.';
+}
+async function renderNews(el) {
+  if (!el) return;
+  const today = tfYmd(new Date());
+  let lists = true; try { await tfLoad(); } catch (e) { lists = false; }
+  let err = ''; try { await nwLoad(!!nw.force); nw.force = false; } catch (e) { err = String(e && e.message || e); }
+  if (window._chatTab !== 'news') return;
+  el.innerHTML = (lists ? nwDigestHtml(today) : '')
+    + '<div class="nw-h">Pickleball headlines</div>'
+    + (err ? '<div class="tf-empty">Could not load the headlines (' + escInfo(err) + ').<br><button class="tf-reset" style="margin-top:12px;" onclick="nwRetry()">Try again</button></div>'
+      : '<div class="tf-row tf-scroll" id="nwTags">' + NW_TAGS.map(([k, t]) => '<button class="tf-chip' + (nw.tag === k ? ' on' : '') + '" id="nwT_' + k + '" onclick="nwSet(\'' + k + '\')">' + t + '</button>').join('') + '</div><div id="nwBody"></div><div class="tf-foot" id="nwFoot"></div>');
+  if (!err) { nwPaint(); try { if (nw.data.updated) localStorage.setItem('pbt_news_seen', String(nw.data.updated)); } catch (e) {} }
+  nwDot();
+}
+// A small dot on the News tab when the headlines were refreshed since this person last opened it.
+function nwDot() {
+  const dot = document.getElementById('chatNewsDot'); if (!dot) return;
+  let seen = ''; try { seen = localStorage.getItem('pbt_news_seen') || ''; } catch (e) {}
+  dot.style.display = (nw.data && nw.data.updated && String(nw.data.updated) > seen && window._chatTab !== 'news') ? 'inline-block' : 'none';
+}
+window.nwCheck = function() { nwLoad().then(nwDot).catch(() => {}); };
+window.nwSet = function(t) { nw.tag = NW_TAGS.some(x => x[0] === t) ? t : 'all'; nwPaint(); };
+window.nwRetry = function() { nw.data = null; nw.force = true; renderNews(document.getElementById('chatBody')); };
+window.nwHide = async function(id) {
+  if (!isAdmin() || !/^[\w-]+$/.test(id || '')) return;
+  const it = nwItems().find(x => x.id === id); if (!it || !confirm('Hide "' + it.title + '" from News for everyone?')) return;
+  try { await set(ref(db, 'config/newsHidden/' + id), Date.now()); nw.hidden[id] = Date.now(); copiedToast('Hidden'); nwPaint(); } catch (e) { alert('Could not hide it: ' + (e && e.message || e)); }
+};
+window.openNews = function() { return window.openChat('news'); };
+
+// Events page: Games to Join | Tournaments | Leagues
 window.evSetTab = function(t) {
-  const tour = t === 'tourneys' && tfEnabled(), $ = id => document.getElementById(id);
-  window._evTab = tour ? 'tourneys' : 'games';
-  if ($('evTabs')) $('evTabs').style.display = tfEnabled() ? 'flex' : 'none';
-  if ($('evGames')) $('evGames').style.display = tour ? 'none' : 'block';
-  if ($('evTourneys')) $('evTourneys').style.display = tour ? 'block' : 'none';
-  if ($('evTabGames')) $('evTabGames').classList.toggle('active', !tour);
-  if ($('evTabTourneys')) $('evTabTourneys').classList.toggle('active', tour);
-  if ($('evTitle')) { const t = $('evTitle'); t.textContent = tour ? '🏆 Tournaments' : '📅 Games to Join'; t.style.whiteSpace = tour ? 'nowrap' : ''; }
-  if ($('evBack')) { $('evBack').style.flex = tour ? 'none' : ''; $('evBack').style.whiteSpace = tour ? 'nowrap' : ''; }
-  if ($('gamesShareBtn')) $('gamesShareBtn').setAttribute('aria-label', tour ? 'Share the Tournament Finder' : 'Share the Games to Join page');
-  if (tour) renderTourneyFinder();
+  const on = tfEnabled(), tab = on && (t === 'tourneys' || t === 'leagues') ? t : 'games', $ = id => document.getElementById(id), wide = tab !== 'games';
+  window._evTab = tab;
+  if ($('evTabs')) $('evTabs').style.display = on ? 'flex' : 'none';
+  [['games', 'evGames', 'evTabGames'], ['tourneys', 'evTourneys', 'evTabTourneys'], ['leagues', 'evLeagues', 'evTabLeagues']].forEach(([k, box, btn]) => {
+    if ($(box)) $(box).style.display = tab === k ? 'block' : 'none'; if ($(btn)) $(btn).classList.toggle('active', tab === k); });
+  if ($('evTitle')) { const el = $('evTitle'); el.textContent = tab === 'tourneys' ? '🏆 Tournaments' : tab === 'leagues' ? '🏅 Leagues' : '📅 Games to Join'; el.style.whiteSpace = wide ? 'nowrap' : ''; }
+  if ($('evBack')) { $('evBack').style.flex = wide ? 'none' : ''; $('evBack').style.whiteSpace = wide ? 'nowrap' : ''; }
+  if ($('gamesShareBtn')) $('gamesShareBtn').setAttribute('aria-label', tab === 'tourneys' ? 'Share the Tournament Finder' : tab === 'leagues' ? 'Share the Leagues page' : 'Share the Games to Join page');
+  if (tab === 'tourneys') renderTourneyFinder(); else if (tab === 'leagues') renderLeagues();
 };
 window.openSessions = async function() {
   renderTravelersStrip();
@@ -12515,7 +12914,7 @@ try { window.__pbtOnReady(); } catch (e) {}
 })();
 
 // Settings + Sound — plain script so onclick works from HTML
-function openSettings()  { var m = document.getElementById('menuTourneys'); if (m) m.style.display = (window.tfEnabled && window.tfEnabled()) ? '' : 'none'; document.getElementById('settingsMenu').classList.remove('hidden'); }
+function openSettings()  { var on = (window.tfEnabled && window.tfEnabled()) ? '' : 'none'; ['menuTourneys', 'menuLeagues', 'menuNews'].forEach(function(id) { var m = document.getElementById(id); if (m) m.style.display = on; }); document.getElementById('settingsMenu').classList.remove('hidden'); }
 function closeSettings() { document.getElementById('settingsMenu').classList.add('hidden'); }
 function openSetup()     { if(window._openSetup && window._openSetup !== openSetup) { window._openSetup(); return; } __pbtWait(openSetup, arguments); }
 function showPage(p)     { if(window._showPage && window._showPage !== showPage) { window._showPage(p); return; } __pbtWait(showPage, arguments); }
@@ -12828,8 +13227,8 @@ function adSavePlayer()      { if(window.adSavePlayer && window.adSavePlayer !==
 function histRenameLocal(t)  { if(window.histRenameLocal && window.histRenameLocal !== histRenameLocal) { window.histRenameLocal(t); return; } __pbtWait(histRenameLocal, arguments); }
 function adEditPlayerByName(n){ if(window.adEditPlayerByName && window.adEditPlayerByName !== adEditPlayerByName) { window.adEditPlayerByName(n); return; } __pbtWait(adEditPlayerByName, arguments); }
 // Share the Games to Join page itself: just the link, so it drops cleanly into a text. Opens the phone's share sheet; copies the link where there isn't one.
-var GAMES_LINK = 'https://mikek.ai/pbt/?p=games', TOURNEYS_LINK = 'https://mikek.ai/pbt/?p=tournaments';
-function shareEventsPage() { if (window._evTab === 'tourneys') shareGamesPage(TOURNEYS_LINK, 'PB Tourney \u00b7 Tournament Finder'); else shareGamesPage(); }
+var GAMES_LINK = 'https://mikek.ai/pbt/?p=games', TOURNEYS_LINK = 'https://mikek.ai/pbt/?p=tournaments', LEAGUES_LINK = 'https://mikek.ai/pbt/?p=leagues';
+function shareEventsPage() { if (window._evTab === 'tourneys') shareGamesPage(TOURNEYS_LINK, 'PB Tourney \u00b7 Tournament Finder'); else if (window._evTab === 'leagues') shareGamesPage(LEAGUES_LINK, 'PB Tourney \u00b7 Leagues'); else shareGamesPage(); }
 function shareGamesPage(link, title) {
   var url = link || GAMES_LINK, done = function (msg) { try { if (window.copiedToast) window.copiedToast(msg); } catch (e) {} };
   var copy = function () {
@@ -12869,7 +13268,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-11.7';
+window.BUILD_TAG = 'v2026-12-11.8';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){

@@ -13,8 +13,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;             // Firebase, fonts, CDNs: untouched
-  if (url.pathname.endsWith('/tournaments.json')) {
-    // the tournament list is refreshed daily: always ask the network, keep ONE copy for offline
+  if (url.pathname.endsWith('/tournaments.json') || url.pathname.endsWith('/news.json')) {
+    // the tournament and league list and the news are refreshed daily: always ask the network, keep ONE copy of each for offline
     e.respondWith(fetch(e.request).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(SHELL).then(c => c.put(url.pathname, copy)).catch(() => {}); }
       return r;
