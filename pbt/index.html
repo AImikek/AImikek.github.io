@@ -1965,11 +1965,11 @@
       <div id="chatTitle" style="font-family:'Russo One',sans-serif;font-size:17px;letter-spacing:2px;color:var(--white);text-transform:uppercase;">💬 Community</div>
     </div>
     <div id="chatTabs" style="display:flex;margin-bottom:14px;">
-      <button class="rtbtn active" id="chatTabGroups" onclick="chatSetTab('groups')">Groups</button>
+      <button class="rtbtn active" id="chatTabPhotos" onclick="chatSetTab('photos')"><span class="ct-em">📸 </span>Photos<span id="chatPhotoDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-left:5px;vertical-align:middle;"></span></button>
+      <button class="rtbtn" id="chatTabNews" onclick="chatSetTab('news')"><span class="ct-em">📰 </span>News<span id="chatNewsDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-left:5px;vertical-align:middle;"></span></button>
+      <button class="rtbtn" id="chatTabGroups" onclick="chatSetTab('groups')">Groups</button>
       <button class="rtbtn" id="chatTabDms" onclick="chatSetTab('dms')">Messages <span id="chatDmBadge"></span></button>
       <button class="rtbtn" id="chatTabFriends" onclick="chatSetTab('friends')">Friends</button>
-      <button class="rtbtn" id="chatTabPhotos" onclick="chatSetTab('photos')"><span class="ct-em">📸 </span>Photos<span id="chatPhotoDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--pink);margin-left:5px;vertical-align:middle;"></span></button>
-      <button class="rtbtn" id="chatTabNews" onclick="chatSetTab('news')"><span class="ct-em">📰 </span>News<span id="chatNewsDot" style="display:none;width:7px;height:7px;border-radius:50%;background:var(--cyan);margin-left:5px;vertical-align:middle;"></span></button>
     </div>
     <div id="chatBody"></div>
   </div>
@@ -5300,7 +5300,7 @@ window._restoreScreen = function() {
     sessions: () => openSessions(), sessionCreate: () => openSessions(),
     leaderboard: () => openLeaderboard(), history: () => openHistory(), profile: () => openProfile(),
     guide: () => openGuide(), quickstart: () => openQuickStart(), courts: () => openCourts(), admin: () => openAdminDash(),
-    notifs: () => openNotifs(), playerSearch: () => openPlayerSearch(true), chat: () => openChat(saved.arg || 'groups'), chatThread: () => (saved.arg && saved.arg.k === 'g') ? openGroupChat(saved.arg.id) : (saved.arg && saved.arg.k === 'd') ? openDm(saved.arg.id, saved.arg.name) : openChat(),
+    notifs: () => openNotifs(), playerSearch: () => openPlayerSearch(true), chat: () => openChat(saved.arg || 'photos'), chatThread: () => (saved.arg && saved.arg.k === 'g') ? openGroupChat(saved.arg.id) : (saved.arg && saved.arg.k === 'd') ? openDm(saved.arg.id, saved.arg.name) : openChat(),
     playerDetail: () => saved.arg ? openPlayerDetail(saved.arg) : openLeaderboard(),
     standings: () => { if (typeof cfg !== 'undefined' && cfg) closeAllOverlaysAndShow('standings'); },
   }[saved.id];
@@ -6094,7 +6094,7 @@ window.pushNotif = async function(toUid, n) {
   // remember invites I sent so I can take them back later (recall) without needing to read other people's inboxes
   if (n && n.type === 'invite' && n.sid) { try { await set(ref(db, 'sentInvites/' + currentUser.uid + '/' + n.sid + '/' + nid), toUid); } catch (e) {} }
 };
-window._chatTab = 'groups';
+window._chatTab = 'photos';
 const dmPair = (a, b) => [a, b].sort().join('__');
 const chatName = () => (userProfile && userProfile.name) || (currentUser && (currentUser.displayName || currentUser.phoneNumber)) || 'Player';
 async function loadChatDir(force) {
@@ -6186,8 +6186,8 @@ window.openChat = async function(tab) {
   var pp = document.getElementById('pageProfile'); if (pp) pp.style.display = 'none';
   document.getElementById('chatPage').classList.remove('hidden');
   window.startChatBadges();
-  // The Community icon never lands on the assistant: that has its own button in the main menu and opens as its own screen.
-  window._chatTab = tab || (window._chatTab && window._chatTab !== 'ai' ? window._chatTab : 'groups');
+  // Community opens on Photos unless a specific tab was asked for (a group, a message, News...).
+  window._chatTab = tab || 'photos';
   const ai = window._chatTab === 'ai';
   try { setActiveTab(ai ? 'ai' : 'chat'); } catch (e) {}
   document.getElementById('chatTabs').style.display = ai ? 'none' : 'flex';
@@ -13295,7 +13295,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-12.1';
+window.BUILD_TAG = 'v2026-12-13.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
