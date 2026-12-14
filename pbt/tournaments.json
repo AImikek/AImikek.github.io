@@ -1,177 +1,8 @@
 {
- "updated": "2026-12-13",
+ "updated": "2026-12-14",
  "region": "South Florida and within a drive",
  "note": "Dates, fees and divisions come from each organizer and can change. Always confirm on the event page.",
  "events": [
-  {
-   "id": "2026-12-11-app-next-fort-lauderdale",
-   "name": "APP Next Fort Lauderdale",
-   "start": "2026-12-11",
-   "end": "2026-12-13",
-   "city": "Fort Lauderdale",
-   "area": "Broward",
-   "region": "sofl",
-   "url": "https://app.pickleballden.com/external-tournament/8370886",
-   "venue": "",
-   "address": "",
-   "time": "",
-   "org": "APP Tour",
-   "fee": "From $100",
-   "feeMin": 100,
-   "status": "open",
-   "regEnds": "",
-   "dupr": null,
-   "money": true,
-   "prizeTop": 2500,
-   "prizeNote": "Listed payouts: 1st $2,500, 2nd $2,000, 3rd $1,500, 4th $1,000. Payouts adjust with turnout.",
-   "format": "",
-   "divs": [],
-   "notes": "USA Pickleball sanctioned, membership required. Three events over three days with a cumulative points list.",
-   "src": "Pickleball Den event page",
-   "checked": "2026-12-11",
-   "flyer": ""
-  },
-  {
-   "id": "2026-12-11-winter-classic-picklerage-fort-myers",
-   "name": "Winter Classic, PickleRage Fort Myers",
-   "start": "2026-12-11",
-   "end": "2026-12-13",
-   "city": "Fort Myers",
-   "area": "Southwest FL",
-   "region": "near",
-   "url": "https://pickleballtournaments.com/tournaments/winter-classic-picklerage-fort-myers",
-   "venue": "",
-   "address": "",
-   "time": "",
-   "org": "",
-   "fee": "From $65",
-   "feeMin": 65,
-   "status": "closed",
-   "regEnds": "",
-   "dupr": null,
-   "money": false,
-   "prizeTop": null,
-   "prizeNote": "",
-   "format": "",
-   "divs": [],
-   "notes": "",
-   "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
-   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/41d81978-9723-4b7d-b1c0-571c36864e5e/c27c4e51-7a08-43f1-a9c1-228a6c0c4fd5_1791212497_Logo.png"
-  },
-  {
-   "id": "2026-12-12-2nd-annual-whispering-pines-championship",
-   "name": "2nd Annual Whispering Pines Championship",
-   "start": "2026-12-12",
-   "end": "2026-12-13",
-   "city": "Port St. Lucie",
-   "area": "Treasure Coast",
-   "region": "near",
-   "url": "https://pickleballtournaments.com/tournaments/2nd-annual-whispering-pines-championship",
-   "venue": "",
-   "address": "",
-   "time": "",
-   "org": "",
-   "fee": "From $60",
-   "feeMin": 60,
-   "status": "closed",
-   "regEnds": "",
-   "dupr": null,
-   "money": false,
-   "prizeTop": null,
-   "prizeNote": "",
-   "format": "",
-   "divs": [],
-   "notes": "",
-   "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
-   "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/e31b745d-1a7a-4579-aca8-6899c6fe7b36/04dc3ffb-97ec-487b-8c20-9138d375c990_1785095972_Logo.png"
-  },
-  {
-   "id": "2026-12-12-kitchen-club",
-   "name": "Kitchen Club",
-   "start": "2026-12-12",
-   "end": "2026-12-13",
-   "city": "Coconut Creek",
-   "area": "Broward",
-   "region": "sofl",
-   "url": "https://swishtournaments.com/product/kitchen-club/",
-   "venue": "Diadem Coconut Creek",
-   "address": "1000 Coconut Creek Blvd, Coconut Creek, FL 33066",
-   "time": "",
-   "org": "Kitchen Club Pickleball",
-   "fee": "$50 to $100 per player",
-   "feeMin": 50,
-   "status": "closed",
-   "regEnds": "2026-12-09",
-   "dupr": true,
-   "money": true,
-   "prizeTop": null,
-   "prizeNote": "Select divisions offer cash prizes (amounts not listed).",
-   "format": "Pool play, then single-elimination playoffs for every team",
-   "divs": [],
-   "notes": "Singles and doubles, skill-based divisions. Division list is on the event page.",
-   "src": "Swish event page",
-   "checked": "2026-12-13",
-   "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/Pickleball-Tournament-Event-Poster.png",
-   "court": "Diadem Pickleball Complex"
-  },
-  {
-   "id": "2026-12-12-riverland-invitational",
-   "name": "Riverland Invitational",
-   "start": "2026-12-12",
-   "end": "2026-12-13",
-   "city": "Port St. Lucie",
-   "area": "Treasure Coast",
-   "region": "near",
-   "url": "https://app.pickleballden.com/external-tournament/2450504",
-   "venue": "",
-   "address": "",
-   "time": "",
-   "org": "",
-   "fee": "From $60",
-   "feeMin": 60,
-   "status": "open",
-   "regEnds": "",
-   "dupr": null,
-   "money": false,
-   "prizeTop": null,
-   "prizeNote": "",
-   "format": "",
-   "divs": [],
-   "notes": "",
-   "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-11",
-   "flyer": ""
-  },
-  {
-   "id": "2026-12-13-pickleball-with-a-purpose-community-voice-champi",
-   "name": "Pickleball With a Purpose, Community Voice Championship",
-   "start": "2026-12-13",
-   "end": "2026-12-13",
-   "city": "Fort Lauderdale",
-   "area": "Broward",
-   "region": "sofl",
-   "url": "https://www.eventbrite.com/e/2026-inaugural-community-voice-pickelball-tourname-tickets-2003788219505",
-   "venue": "The Fort",
-   "address": "891 SW 34th St, Fort Lauderdale, FL 33315",
-   "time": "12:00 PM to 6:00 PM",
-   "org": "South Florida Community Voice",
-   "fee": "Admission $15 adults, $9 children. Tournament entry is separate.",
-   "feeMin": 15,
-   "status": "open",
-   "regEnds": "",
-   "dupr": null,
-   "money": false,
-   "prizeTop": null,
-   "prizeNote": "",
-   "format": "",
-   "divs": [],
-   "notes": "Charity family day with a pickleball championship. Tournament registration and its fundraising requirement are separate from admission. Prizes for the winners.",
-   "src": "Eventbrite event page",
-   "checked": "2026-12-12",
-   "flyer": ""
-  },
   {
    "id": "2026-12-15-dinko-women-s-winter-moneyball",
    "name": "Dinko Women's Winter Moneyball",
@@ -225,7 +56,7 @@
    ],
    "notes": "DUPR required and checked at registration.",
    "src": "Swish event page (registration closed Dec 11)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "contact": "Isabel Alonso",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/11/Womens-Moneyball-.jpeg"
   },
@@ -275,7 +106,7 @@
    ],
    "notes": "DUPR required and checked at registration.",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/2D203288-37F7-40A1-BDF9-525E69CCA055.jpeg"
   },
   {
@@ -297,8 +128,8 @@
    "regEnds": "2026-12-17",
    "dupr": true,
    "money": true,
-   "prizeTop": 400,
-   "prizeNote": "Moneyball pays 1st and 2nd place in each division, up to $400.",
+   "prizeTop": 300,
+   "prizeNote": "Moneyball pays 1st and 2nd place in each division, up to $300.",
    "format": "Partnered round robin",
    "divs": [
     {
@@ -337,21 +168,11 @@
      "p1": 300,
      "p2": 150,
      "mb": true
-    },
-    {
-     "g": "open",
-     "t": "doubles",
-     "label": "Team 9.75 (combined DUPR)",
-     "cap": 9.75,
-     "fee": 70,
-     "p1": 400,
-     "p2": 200,
-     "mb": true
     }
    ],
-   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
-   "src": "Swish event page and Rudolph Pickleball email",
-   "checked": "2026-12-13",
+   "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots. Team 9.75 division was cancelled by the organizer (Dec 13 email); a few spots were left in the other divisions.",
+   "src": "Rudolph Pickleball email (Dec 13) and Swish event page",
+   "checked": "2026-12-14",
    "contact": "Eric Rudolph",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-11T104705.679_.jpg"
   },
@@ -466,7 +287,7 @@
    ],
    "notes": "Sunday doubles are any gender pairing, split by combined team DUPR (6.0, 6.5, 7.0, 7.5 at 8:30 AM, then 8.0, 8.5, 9.0 at 10 AM). Free PlayPickleball profile needed to register. Win a division and get a free entry to The Big Tap.",
    "src": "Paddle Tap flyer on PlayPickleball and Paddle Tap email (Dec 11)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://files.constantcontact.com/b775c124901/029e3495-f9bf-4719-96ee-52b1ae499927.png?rdr=true"
   },
   {
@@ -494,7 +315,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/0fed2baf-7691-4ff5-b23b-ea9740e20f83/2c6fb956-174d-40a6-81f9-60ffc8aa3e30_1792793078_Logo.png"
   },
   {
@@ -522,7 +343,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/1bb5e4c0-99d6-4718-a73b-5a2ad890cd7e/902b57f6-2d72-4e6b-99b2-e74af01d9bf6_1791207286_Logo.png"
   },
   {
@@ -626,7 +447,7 @@
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "contact": "Eric Rudolph",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-01T153522.104_.jpg"
   },
@@ -655,7 +476,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/e53e57e5-5988-460c-bffd-18d2fb3adf44/834895db-0190-4387-b8f3-557b79ccea76_1792078760_Logo.png"
   },
   {
@@ -683,7 +504,7 @@
    "divs": [],
    "notes": "",
    "src": "PickleballTournaments.com listing",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/211ebd1b-e2ad-4385-a3fc-f13e6a63f206/7ffffcbc-0791-4a92-8440-eb08928a8f01_1760618892_Logo.png"
   },
   {
@@ -742,7 +563,7 @@
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "contact": "Eric Rudolph",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/January-15th-Banner.jpg"
   },
@@ -771,7 +592,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/2f830209-e1c9-4999-b337-17fe2070d733/dbcf1934-297e-4934-b54d-4c8e404e2a2e_1796743703_Logo.png"
   },
   {
@@ -849,7 +670,7 @@
    ],
    "notes": "",
    "src": "PickleballTournaments.com event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/6bc34e8b-1eb6-4276-98f4-9fc21d7d823d/ed7aff0b-fb77-4615-88f7-32970a4bdf95_1789664021_Logo.png"
   },
   {
@@ -877,7 +698,7 @@
    "divs": [],
    "notes": "",
    "src": "Swish listing and PickleMapper",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/11/Co-Sponsored-Event-Logo-4.png"
   },
   {
@@ -948,7 +769,7 @@
    ],
    "notes": "Played over two weekends: Jan 23-24 and Jan 30-31. Each skill level (2.0, 2.5, 3.0, 3.5, 4.0) is its own bracket, with separate 50+ brackets and family doubles (father/son, mother/daughter, father/daughter, mother/son).",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/Jan.-2027_Small_-2.jpg"
   },
   {
@@ -1050,7 +871,7 @@
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "contact": "Eric Rudolph",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-01T153550.000_.jpg"
   },
@@ -1127,7 +948,7 @@
    ],
    "notes": "4-game guarantee, top 4 teams advance, games to 11 win by 1. Only 30 spots.",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "contact": "Eric Rudolph",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/THE-PALMS-RUDOLPH-COLLAB-2026-12-01T153559.144_.jpg"
   },
@@ -1156,7 +977,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/ab4c8cf1-27b8-4548-8477-3125dbc39608/321919fe-0188-4110-bdbb-28512dd95698_1796641454_Logo.png"
   },
   {
@@ -1184,7 +1005,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/80f17003-cd92-4fc4-84e4-06d38e096042/b2841ffd-f4af-4482-b2ee-e11b37dfc1a4_1784727889_Logo.png"
   },
   {
@@ -1240,7 +1061,7 @@
    "divs": [],
    "notes": "",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/10/pickle-in-paradise-logo.jpeg"
   },
   {
@@ -1275,7 +1096,7 @@
    ],
    "notes": "Registration opens Dec 13. Players without a partner can sign up as individuals. Medals for the top three teams. Age 21 and up.",
    "src": "Rainbow Sports League event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "",
    "added": "2026-12-12"
   },
@@ -1304,7 +1125,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/41d81978-9723-4b7d-b1c0-571c36864e5e/5c19cbce-85c3-426c-aa6f-c8c23f962667_1796068737_Logo.png"
   },
   {
@@ -1351,7 +1172,7 @@
    "fee": "Registration $60 in December ($65 from Jan 1) plus $25 per division ($15 senior, $10 junior, $70 moneyball)",
    "feeMin": 75,
    "status": "open",
-   "regEnds": "",
+   "regEnds": "2027-02-15",
    "dupr": true,
    "money": true,
    "prizeTop": null,
@@ -1402,7 +1223,7 @@
      "g": "men",
      "t": "doubles",
      "label": "Men's doubles 5.0+ (Sat)",
-     "lo": 5.0,
+     "lo": 5,
      "hi": 9,
      "fee": 70,
      "mb": true
@@ -1411,7 +1232,7 @@
      "g": "mixed",
      "t": "doubles",
      "label": "Mixed doubles 5.0+ (Sun)",
-     "lo": 5.0,
+     "lo": 5,
      "hi": 9,
      "fee": 70,
      "mb": true
@@ -1420,7 +1241,7 @@
      "g": "open",
      "t": "singles",
      "label": "Singles 5.0+ (Fri)",
-     "lo": 5.0,
+     "lo": 5,
      "hi": 9,
      "fee": 70,
      "mb": true
@@ -1454,8 +1275,8 @@
     }
    ],
    "notes": "18 covered courts. Each skill level (2.5, 3.0, 3.5, 4.0, 4.5) is its own division. Also juniors and wheelchair doubles. Free DUPR profile and PlayPickleball account needed to register.",
-   "src": "Paddle Tap event page and PlayPickleball listing",
-   "checked": "2026-12-13",
+   "src": "Paddle Tap page and PlayPickleball listing",
+   "checked": "2026-12-14",
    "flyer": "https://paddletappickleball.com/cdn/shop/files/paddle_tap_big_tap_hero_1_1.png"
   },
   {
@@ -1483,7 +1304,7 @@
    "divs": [],
    "notes": "Dink Minor League Pickleball team event.",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/b953fb84-ac72-45aa-9b3e-c61818e9b83f/49e6ca3a-b432-417b-8e18-1e9e4840720c_1791628140_Logo.png"
   },
   {
@@ -1547,7 +1368,7 @@
    ],
    "notes": "DUPR brackets 2.0 to 2.99, 3.0 to 3.99 and 4.0 to 4.99. Players without a DUPR enter as beginner, intermediate or advanced.",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/12/IMG_7126.jpeg"
   },
   {
@@ -1611,7 +1432,7 @@
    ],
    "notes": "Thu Feb 25: senior doubles and split-age co-ed. Fri: senior mixed and singles. Sat: amateur and Open gender doubles. Sun: amateur and Open mixed. Juniors, family doubles and age brackets too.",
    "src": "Pickleball is Life newsletter (Nov 13) and PickleballTournaments.com event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/425b027c-79c1-40fd-a00b-5ea86358d5dd/5deefe95-60e5-4bef-8fc7-dec18071b995_1796893922_Logo.jpg"
   },
   {
@@ -1667,7 +1488,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/d1463181-d966-464d-bc3b-e29bccd85c4a/299a9295-8cc2-4916-80f0-4de44548608f_1792853079_Logo.png"
   },
   {
@@ -1717,7 +1538,7 @@
    ],
    "notes": "Not a sanctioned event.",
    "src": "PickleballTournaments.com event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/00999cad-1f79-43fe-a881-e67ecda79de1/a422b952-282f-4fbd-adf8-153d78682b61_1790180068_Logo.png"
   },
   {
@@ -1745,7 +1566,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/a778b68d-884a-44f6-87e1-f36ba43e5829/0e3c5da0-ba1e-4220-b404-f291be935cd1_1793888628_Logo.jpg"
   },
   {
@@ -1782,7 +1603,7 @@
    ],
    "notes": "Charity fundraiser for school safety.",
    "src": "Swish event page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://swishtournaments.com/wp-content/uploads/2026/11/Pickleball-2027-GiveButter.png"
   },
   {
@@ -1810,7 +1631,7 @@
    "divs": [],
    "notes": "",
    "src": "Pickleball Tournaments Map (Florida listings)",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "flyer": "https://cdn.pickleballbrackets.com/uploads/Clubs/3de79200-892b-45de-8054-35190fbf8141/4f0a44e1-c378-475a-b221-6a3e9039d412_1784215267_Logo.jpeg"
   },
   {
@@ -2045,7 +1866,7 @@
    "dupr": null,
    "notes": "This season is sold out and runs through Dec 20 (no play Dec 6).",
    "src": "Silly Pickles league page",
-   "checked": "2026-12-11",
+   "checked": "2026-12-14",
    "weeks": 8,
    "feeMin": 168
   },
@@ -2074,7 +1895,7 @@
    "dupr": true,
    "notes": "Open to all genders. A DUPR ID is required. Free open play on Jan 3. No play on Feb 7 and Feb 14.",
    "src": "Rainbow Sports League league page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "hi": 3.99,
    "weeks": 7,
    "feeMin": 69
@@ -2164,7 +1985,7 @@
    "dupr": null,
    "notes": "Price and season length are on the Volo page.",
    "src": "Volo Sports Miami pickleball page",
-   "checked": "2026-12-13"
+   "checked": "2026-12-14"
   },
   {
    "id": "2027-01-27-volo-wednesday-pickleball-league-winter-2027",
@@ -2191,7 +2012,7 @@
    "dupr": null,
    "notes": "Price and season length are on the Volo page.",
    "src": "Volo Sports Miami pickleball page",
-   "checked": "2026-12-13"
+   "checked": "2026-12-14"
   },
   {
    "id": "ongoing-adult-3-0-to-4-0-doubles-league",
@@ -2218,7 +2039,7 @@
    "dupr": null,
    "notes": "Coed. Sessions run 6 to 8 weeks, one after another. Enroll or join the waitlist on the city registration page, where the dates and fees are shown.",
    "src": "City of Palm Beach Gardens pickleball leagues page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "lo": 3.0,
    "hi": 4.0
   },
@@ -2247,7 +2068,7 @@
    "dupr": null,
    "notes": "Coed. Sessions run 6 to 8 weeks, one after another. Enroll or join the waitlist on the city registration page, where the dates and fees are shown.",
    "src": "City of Palm Beach Gardens pickleball leagues page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "hi": 2.99
   },
   {
@@ -2275,7 +2096,7 @@
    "dupr": null,
    "notes": "Coed. Sessions run 6 to 8 weeks, one after another. Enroll or join the waitlist on the city registration page, where the dates and fees are shown.",
    "src": "City of Palm Beach Gardens pickleball leagues page",
-   "checked": "2026-12-13"
+   "checked": "2026-12-14"
   },
   {
    "id": "ongoing-adult-intermediate-doubles-league",
@@ -2302,7 +2123,7 @@
    "dupr": null,
    "notes": "Coed. Sessions run 6 to 8 weeks, one after another. Enroll or join the waitlist on the city registration page, where the dates and fees are shown.",
    "src": "City of Palm Beach Gardens pickleball leagues page",
-   "checked": "2026-12-13",
+   "checked": "2026-12-14",
    "lo": 3.0,
    "hi": 3.99
   }
