@@ -279,6 +279,7 @@ async function handleSms(request, env, H, url) {
     if (!user || user.uid !== ADMIN_UID) return new Response(JSON.stringify({ error: 'admin only' }), { status: 403, headers: H });
     return new Response(JSON.stringify(await runReminders(env)), { headers: H });
   }
+  if (route === '/sms/spot-open' && request.method === 'POST') return spotOpen(request, env, H);
   if (route === '/sms/send' && request.method === 'POST') {
     if (!smsConfigured(env)) return new Response(JSON.stringify({ error: 'not_configured', message: 'Texting is not set up yet (Twilio secrets missing on the worker).' }), { status: 503, headers: H });
     const auth = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
@@ -305,6 +306,58 @@ async function handleSms(request, env, H, url) {
     return new Response(JSON.stringify({ ok: true, sid: res.sid, status: res.status }), { headers: H });
   }
   return new Response(JSON.stringify({ error: 'unknown sms route' }), { status: 404, headers: H });
+}
+// ═══════════════════════════════ WAITLIST → YOU'RE IN (server side) ═══════════════════════════════
+// Whoever frees the spot (usually a regular player dropping out) triggers this. The server, not their phone, looks up
+// the promoted player's phone + email, so nobody's contact info is exposed and the text isn't blocked as "admin only".
+// Guard rails: the target must be on the roster now, promoted in the last 20 min, game not over, and it fires once.
+function fmtDay(iso) { const d = new Date(iso + 'T12:00:00Z'); return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' }); }
+async function sendEmailJs(params) {
+  const r = await fetch('https://api.emailjs.com/api/v1.0/email/send', { method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'Origin': 'https://mikek.ai', 'Referer': 'https://mikek.ai/pbt/', 'User-Agent': 'Mozilla/5.0 (PB Tourney)' },
+    body: JSON.stringify({ service_id: 'service_gumjfq5', template_id: 'template_zj3a07b', user_id: 'X2dC3mFeqOruG4n4S', template_params: params }) });
+  if (!r.ok) throw new Error('email ' + r.status + ' ' + (await r.text()).slice(0, 120));
+}
+async function spotOpen(request, env, H) {
+  const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: H });
+  const auth = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const user = auth ? await verifyUser(auth) : null; if (!user) return J({ error: 'Sign in first.' }, 401);
+  if (!env.FIREBASE_SERVICE_ACCOUNT) return J({ ok: false, skipped: 'no_service_account' });
+  const b = await request.json().catch(() => ({})); const sid = String(b.sid || ''), uid = String(b.uid || '');
+  if (!/^[\w-]{4,40}$/.test(sid) || !/^[\w-]{10,64}$/.test(uid)) return J({ error: 'sid and uid required' }, 400);
+  const s = await fbGet(env, 'sessions/' + sid); if (!s) return J({ error: 'no such game' }, 404);
+  const entry = arr(s.roster).find(r => r && r.uid === uid);
+  if (!entry) return J({ ok: false, skipped: 'not_on_roster' });
+  if (!entry.promotedAt || Date.now() - entry.promotedAt > 20 * 60000) return J({ ok: false, skipped: 'not_just_promoted' });
+  const { date: today, mins } = nyParts(new Date()); const [hh, mm] = String(s.startTime || '23:59').split(':').map(Number);
+  if (s.date < today || (s.date === today && hh * 60 + (mm || 0) + 90 < mins)) return J({ ok: false, skipped: 'game_over' });
+  const mark = 'spotOpenSent/' + sid + '/' + uid;
+  if (await fbGet(env, mark)) return J({ ok: true, skipped: 'already_sent' });
+  await fbPatch(env, mark, { at: Date.now(), by: user.uid });
+  const prof = (await fbGet(env, 'users/' + uid + '/profile')) || {};
+  if (prof.notif && prof.notif.spot === false) return J({ ok: true, skipped: 'switched_off' });
+  const when = fmtDay(s.date) + ' · ' + fmtT(s.startTime) + (s.endTime ? '–' + fmtT(s.endTime) : '');
+  const link = 'https://mikek.ai/pbt/?s=' + sid; const title = s.title || 'Pickleball';
+  const out = { ok: true, text: null, email: null };
+  // text
+  let phone = normPhone(prof.phone || prof.smsNumber || '');
+  if (!phone) { const d = await fbGet(env, 'directory/' + uid); phone = normPhone((d && d.phone) || ''); }
+  if (!smsConfigured(env)) out.text = 'texting_not_set_up';
+  else if (!phone) out.text = 'no_phone';
+  else if (prof.smsService === false) out.text = 'texts_off';
+  else if (await fbGet(env, 'smsOptOut/' + phone.replace(/\D/g, ''))) out.text = 'replied_stop';
+  else { try { const body = 'PB Tourney: a spot opened and you\'re IN 🎉 ' + title + ' · ' + when + (s.location ? ' · ' + s.location : '') + '. Details: ' + link + ' (can\'t make it? tap "I\'m out" there)';
+      const res = await twilioSend(env, phone, body); out.text = 'sent';
+      await fbPatch(env, 'smsLog/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), { to: phone, kind: 'spotOpen', by: user.uid, at: Date.now(), sid: res.sid, chars: body.length }); }
+    catch (e) { out.text = 'failed: ' + String(e && e.message || e).slice(0, 80); } }
+  // email
+  if (!prof.email) out.email = 'no_email';
+  else { const share = '🎉 I\'m off the waitlist and IN for ' + title + ' — ' + when + (s.location ? ' @ ' + s.location : '') + '! See you out there 🏓 ' + link;
+    try { await sendEmailJs({ to_email: prof.email, to_name: prof.name || entry.name || 'Player', headline: 'You\'re off the waitlist and CONFIRMED! 🎉', session_title: title, session_when: when,
+        session_where: s.location || '', session_level: s.level ? 'Level ' + s.level : '', session_link: link, share_text: share, share_url: 'https://wa.me/?text=' + encodeURIComponent(share) }); out.email = 'sent'; }
+    catch (e) { out.email = 'failed: ' + String(e && e.message || e).slice(0, 80); } }
+  await fbPatch(env, mark, { text: out.text, email: out.email });
+  return J(out);
 }
 // ═══════════════════════════════ REMINDERS (cron, every 10 min) ═══════════════════════════════
 // Needs FIREBASE_SERVICE_ACCOUNT. 1 hour before a game: in-app reminder to everyone on the roster + a TEXT (unless
