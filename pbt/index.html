@@ -587,6 +587,19 @@
   .nw-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; }
   .nw-read { color:var(--cyan); font-size:12.5px; font-weight:800; text-decoration:none; }
   .nw-hide { background:transparent; border:1px solid var(--border); border-radius:8px; padding:4px 9px; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:11px; font-weight:700; cursor:pointer; }
+  .md-card { grid-column:1/-1; background:linear-gradient(135deg,rgba(255,224,0,0.08),rgba(255,140,0,0.04)); border:1px solid rgba(255,224,0,0.35); border-radius:12px; padding:11px 12px; }
+  .md-h { display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1.5px; color:var(--yellow); text-transform:uppercase; margin-bottom:6px; }
+  .md-n { white-space:nowrap; letter-spacing:0; }
+  .md-c { display:inline-flex; align-items:center; gap:2px; margin-left:7px; font-size:14px; } .md-c b { font-family:'Russo One',sans-serif; font-size:13px; color:var(--white); font-weight:400; }
+  .lb-md .md-c { margin:0 6px 0 0; font-size:11px; } .lb-md .md-c b { font-size:10px; }
+  #myMedals .md-c { font-size:13px; } #myMedals .md-c b { font-size:12px; }
+  .md-row { display:flex; align-items:center; gap:10px; padding:7px 0; border-top:1px solid rgba(255,255,255,0.06); }
+  .md-i { font-size:22px; flex:none; } .md-t { flex:1; min-width:0; } .md-t b { display:block; font-size:13px; font-weight:800; color:var(--white); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .md-t i { display:block; font-style:normal; font-size:11px; font-weight:600; color:var(--muted); }
+  .md-x { flex:none; background:transparent; border:1px solid var(--border); border-radius:8px; color:var(--muted); padding:3px 8px; font-size:11px; cursor:pointer; }
+  .md-none { font-size:12px; font-weight:600; color:var(--muted); padding:4px 0; }
+  .md-foot { font-size:10px; font-weight:600; color:var(--muted); margin-top:6px; line-height:1.45; }
+  .md-add { margin-top:8px; width:100%; padding:9px; background:rgba(255,224,0,0.06); border:1px dashed rgba(255,224,0,0.45); border-radius:10px; color:var(--yellow); font-family:'DM Sans',sans-serif; font-size:12px; font-weight:800; cursor:pointer; }
   .tf-empty { text-align:center; padding:34px 16px; color:var(--muted); font-weight:600; font-size:13px; line-height:1.6; }
   .tf-foot { margin:14px 0 6px; font-size:11px; font-weight:600; color:var(--muted); line-height:1.5; text-align:center; }
   /* Community photo feed */
@@ -1387,6 +1400,7 @@
     <span style="font-family:'Russo One',sans-serif;font-size:20px;color:var(--cyan);">💎 <span id="myDprVal">—</span></span>
     <span id="myDprSub" style="font-size:10px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;font-weight:700;margin-left:8px;"></span>
     <button onclick="shareRanking(window.userProfileName(),'doubles')" style="float:right;padding:6px 10px;background:rgba(4,6,15,0.5);border:1px solid rgba(0,240,255,0.4);color:var(--cyan);border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;">📤 Share</button>
+    <div id="myMedals" onclick="openPlayerDetail(window.userProfileName())" style="display:none;clear:both;margin-top:7px;font-size:11px;letter-spacing:0.5px;color:var(--yellow);font-weight:800;cursor:pointer;"></div>
     <div id="myDprLink" onclick="openPlayerDetail(window.userProfileName())" style="clear:both;font-size:11px;color:var(--cyan);font-weight:700;cursor:pointer;margin-top:6px;">View my full profile & match history →</div>
   </div>
   <label class="flabel">DUPR Rating</label>
@@ -4223,13 +4237,105 @@ window.dprAdjust = async function(name, type, delta) {
   try { if (!document.getElementById('playerDetail').classList.contains('hidden') && window._pdName === name) { const n0 = window._navStack ? window._navStack.length : 0; await window.openPlayerDetail(name, type); if (window._navStack && window._navStack.length > n0) window._navStack.pop(); } } catch (e) {}
   try { if (!document.getElementById('leaderboardPage').classList.contains('hidden')) renderLeaderboard(); } catch (e) {}
 };
+// ═══ 🏅 Tournament medals ═══
+// Gold, silver and bronze for every finished app tournament with 9 or more players, plus outside tournaments the admin
+// logs by hand (config/medals). Places come from the same standings the Stats page shows: when the event had finals,
+// the finals decide; otherwise the final table. A doubles team shares its place, so the champions both get gold and the
+// runners-up both get silver; the next finishing spot gets bronze.
+const MEDAL_MIN_PLAYERS = 9, MEDAL_ICON = { 1: '🥇', 2: '🥈', 3: '🥉' }, MEDAL_WORD = { 1: 'Gold', 2: 'Silver', 3: 'Bronze' };
+function medalPodium(tid, t) {
+  if (!t || !t.cfg || !t.cfg.schedule || t.cancelled || t.cfg.h2h || /^imported/.test(String(tid))) return null;
+  const A = v => v ? (Array.isArray(v) ? v : Object.values(v)) : [];
+  const sched = A(t.cfg.schedule).filter(g => g && !g.deleted).map(g => Object.assign({}, g, { t1: A(g.t1), t2: A(g.t2) }));
+  const sc = t.scores || {}, isSc = g => { const x = sc[g.key]; return !!x && x.s1 != null && x.s2 != null; };
+  if (!sched.length || !sched.every(isSc)) return null;                      // only finished events
+  const played = new Set(); sched.forEach(g => g.t1.concat(g.t2).forEach(n => { if (n) played.add(String(n)); }));
+  if (played.size < MEDAL_MIN_PLAYERS) return null;
+  const keep = [cfg, scores, rankMode]; let places = [];
+  try {
+    cfg = Object.assign({}, t.cfg, { schedule: sched, players: A(t.cfg.players) }); scores = sc; rankMode = t.cfg.rankRule || 'wins';
+    const hasFin = sched.some(g => g.finals), rr = calcStandings({ excludeFinals: hasFin });
+    if (hasFin) { const fin = computeFinalStandings(rr.list); if (!fin || !fin.complete) return null; places = fin.rows.concat(fin.rest).map(r => ({ name: r.name, place: r.place })); }
+    else {
+      const L = rr.list.filter(r => r.games > 0), same = (a, b) => a.wins === b.wins && a.games === b.games && a.ptsFor === b.ptsFor && a.ptsAgainst === b.ptsAgainst;
+      L.forEach((r, i) => places.push({ name: r.name, place: i > 0 && same(r, L[i - 1]) ? places[i - 1].place : i + 1 }));
+    }
+  } catch (e) { return null; } finally { cfg = keep[0]; scores = keep[1]; rankMode = keep[2]; }
+  const spots = [...new Set(places.map(r => r.place))].sort((a, b) => a - b).slice(0, 3);
+  const winners = places.filter(r => spots.includes(r.place)).map(r => ({ name: String(r.name).trim(), medal: spots.indexOf(r.place) + 1 }));
+  return { tid, event: String(t.cfg.name || 'Tournament'), when: t.updatedAt || t.finishedAt || 0, players: played.size, winners };
+}
+function buildMedals(tournaments, manual) {
+  const by = {}, add = (k, m) => { (by[k] = by[k] || []).push(m); };
+  Object.entries(tournaments || {}).forEach(([tid, t]) => { const p = medalPodium(tid, t); if (p) p.winners.forEach(w => add(w.name.toLowerCase(), { id: tid, tid, event: p.event, when: p.when, medal: w.medal, players: p.players, auto: true })); });
+  Object.entries(manual || {}).forEach(([id, m]) => {
+    if (!m || !m.name || !(m.medal >= 1 && m.medal <= 3)) return;
+    const when = /^\d{4}-\d\d-\d\d$/.test(m.date || '') ? new Date(m.date + 'T12:00').getTime() : (m.at || 0);
+    add(String(m.name).trim().toLowerCase(), { id, event: String(m.event || 'Tournament').slice(0, 90), when, medal: +m.medal, players: +m.players || null, division: String(m.division || '').slice(0, 60), auto: false });
+  });
+  Object.values(by).forEach(l => l.sort((a, b) => b.when - a.when || a.medal - b.medal));
+  return by;
+}
+window.allMedals = async function() { if (!lbData) await loadLeaderboardData(); return (lbData && lbData.medals) || {}; };
+window.medalsFor = function(name) { return (lbData && lbData.medals && lbData.medals[String(name || '').trim().toLowerCase()]) || []; };
+window.medalCountsHtml = function(list, zeros) {
+  const c = { 1: 0, 2: 0, 3: 0 }; list.forEach(m => { c[m.medal]++; });
+  return [1, 2, 3].filter(k => zeros || c[k]).map(k => '<span class="md-c">' + MEDAL_ICON[k] + '<b>' + c[k] + '</b></span>').join('');
+};
+function medalCardHtml(name) {
+  const list = window.medalsFor(name), admin = isAdmin();
+  if (!list.length && !admin) return '';
+  const nm = pfAtt(name), dt = w => w ? new Date(w).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
+  return '<div class="md-card" id="pdMedals"><div class="md-h"><span>🏅 Tournament medals</span><span class="md-n">' + window.medalCountsHtml(list, true) + '</span></div>'
+    + (list.length ? list.map(m => '<div class="md-row"><span class="md-i">' + MEDAL_ICON[m.medal] + '</span><div class="md-t"><b>' + escInfo(m.event) + '</b><i>'
+        + escInfo([MEDAL_WORD[m.medal], m.division, dt(m.when), m.players ? m.players + ' players' : '', m.auto ? '' : 'outside event'].filter(Boolean).join(' · ')) + '</i></div>'
+        + (admin && !m.auto ? '<button class="md-x" data-id="' + pfAtt(m.id) + '" onclick="event.stopPropagation();medalRemove(this.dataset.id)" aria-label="Remove">✕</button>' : '') + '</div>').join('')
+      : '<div class="md-none">No medals yet.</div>')
+    + '<div class="md-foot">Gold, silver and bronze from finished PB Tourney events with ' + MEDAL_MIN_PLAYERS + '+ players' + (admin ? '' : ', plus outside tournaments Mike adds') + '.</div>'
+    + (admin ? '<button class="md-add" data-n="' + nm + '" onclick="medalOpenForm(this.dataset.n)">＋ Log an outside tournament medal</button>' : '')
+    + '</div>';
+}
+window.medalOpenForm = function(name) {
+  if (!isAdmin()) return;
+  let ov = document.getElementById('mdForm'); if (!ov) { ov = document.createElement('div'); ov.id = 'mdForm'; ov.className = 'tfx'; document.body.appendChild(ov); }
+  const today = new Date().toISOString().slice(0, 10);
+  ov.innerHTML = '<div class="tfx-in"><div class="tfx-head"><div class="tfx-title">🏅 Log a medal</div><button class="tfx-x" onclick="medalFormClose()" aria-label="Close">✕</button></div>'
+    + '<div class="tfx-sub">For a tournament played outside the app. It shows on ' + escInfo(name) + '\'s profile and the leaderboard.</div>'
+    + '<label class="tfx-f"><span>Player</span><input class="finput" id="mdx_name" value="' + pfAtt(name) + '" maxlength="60" autocomplete="off"></label>'
+    + '<label class="tfx-f"><span>Tournament *</span><input class="finput" id="mdx_event" placeholder="Paddle Tap Holiday Classic" maxlength="90" autocomplete="off"></label>'
+    + '<div class="tfx-f"><span>Medal *</span><div class="tfx-cks">' + [1, 2, 3].map(k => '<label class="tfx-ck"><input type="radio" name="mdx_medal" value="' + k + '"' + (k === 1 ? ' checked' : '') + '><span>' + MEDAL_ICON[k] + ' ' + MEDAL_WORD[k] + '</span></label>').join('') + '</div></div>'
+    + '<div class="tfx-2"><label class="tfx-f"><span>Date *</span><input class="finput" id="mdx_date" type="date" value="' + today + '" max="' + today + '"></label>'
+    + '<label class="tfx-f"><span>Players in the event</span><input class="finput" id="mdx_players" type="number" min="2" max="2000" inputmode="numeric" placeholder="optional"></label></div>'
+    + '<label class="tfx-f"><span>Division</span><input class="finput" id="mdx_division" placeholder="Men\'s doubles 4.0 (optional)" maxlength="60" autocomplete="off"></label>'
+    + '<div class="tfx-err" id="mdxErr"></div><div class="tfx-acts"><button class="tfx-cancel" onclick="medalFormClose()">Cancel</button><button class="tfx-go" id="mdxGo" onclick="medalSave()">Save medal</button></div></div>';
+  ov.style.display = 'block'; ov.scrollTop = 0;
+};
+window.medalFormClose = function() { const ov = document.getElementById('mdForm'); if (ov) { ov.style.display = 'none'; ov.innerHTML = ''; } };
+window.medalSave = async function() {
+  if (!isAdmin()) return;
+  const v = id => String((document.getElementById(id) || {}).value || '').trim(), err = document.getElementById('mdxErr');
+  const name = v('mdx_name'), event = v('mdx_event'), date = v('mdx_date'), medal = +((document.querySelector('input[name="mdx_medal"]:checked') || {}).value || 0), players = parseInt(v('mdx_players')) || 0;
+  const bad = !name ? 'Add the player.' : !event ? 'Add the tournament name.' : !(medal >= 1 && medal <= 3) ? 'Pick a medal.' : !/^\d{4}-\d\d-\d\d$/.test(date) ? 'Add the date.' : null;
+  if (bad) { if (err) err.textContent = bad; return; }
+  const rec = { name, event, date, medal, by: currentUser.uid, at: Date.now() }; if (players > 1) rec.players = players; if (v('mdx_division')) rec.division = v('mdx_division');
+  try { await set(ref(db, 'config/medals/m' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5)), rec); }
+  catch (e) { if (err) err.textContent = 'Could not save (' + (e && e.message || e) + ').'; return; }
+  window.medalFormClose(); copiedToast('✓ Medal saved'); lbData = null; await loadLeaderboardData(); if (window._pdName) window.openPlayerDetail(window._pdName, window._pdType);
+};
+window.medalRemove = async function(id) {
+  if (!isAdmin() || !/^[\w-]+$/.test(id || '')) return;
+  if (!confirm('Remove this medal?')) return;
+  try { await set(ref(db, 'config/medals/' + id), null); } catch (e) { alert('Could not remove it: ' + (e && e.message || e)); return; }
+  lbData = null; await loadLeaderboardData(); if (window._pdName) window.openPlayerDetail(window._pdName, window._pdType);
+};
 async function loadLeaderboardData() {
   try {
     const results = await Promise.allSettled([
       get(ref(db, 'tournaments')),
       get(ref(db, 'directory')),
       currentUser ? get(ref(db, 'users/' + currentUser.uid + '/history')) : Promise.resolve({ val: () => null }),
-      get(ref(db, 'config/dprAdj'))
+      get(ref(db, 'config/dprAdj')),
+      get(ref(db, 'config/medals'))
     ]);
     const val = (i) => results[i].status === 'fulfilled' ? (results[i].value.val() || {}) : {};
     const tournaments = val(0);
@@ -4269,7 +4375,8 @@ async function loadLeaderboardData() {
       });
     });
     games.sort((a,b) => a.when - b.when);
-    lbData = { games, cityByName, dirByName, duprByName, dprAdj: (results[3] && results[3].status === 'fulfilled' && results[3].value.val()) || {} };
+    let medals = {}; try { medals = buildMedals(tournaments, val(4)); } catch (e) { console.log('medals err', e); }
+    lbData = { games, cityByName, dirByName, duprByName, medals, dprAdj: (results[3] && results[3].status === 'fulfilled' && results[3].value.val()) || {} };
     // Populate city dropdown
     const cities = [...new Set(Object.values(cityByName))].sort();
     document.getElementById('lbCity').innerHTML = '<option value="">🌎 All Cities</option>'
@@ -4360,7 +4467,7 @@ window.renderLeaderboard = function() {
       const pr = window.pbtRatingsFor(lbType)[p.name.trim().toLowerCase()];
       h += '<tr onclick="openPlayerDetail(\''+p.name.replace(/'/g,"\\'")+'\')" style="cursor:pointer;'+(isMe?'box-shadow:inset 3px 0 0 var(--cyan);':'')+'">'
         +'<td class="'+(isMe?'meCell':'')+'"><div style="display:flex;align-items:center;gap:5px;overflow:hidden;"><span style="font-size:'+(i<3?'16':'12')+'px;flex:0 0 auto;">'+medal+'</span><span class="pname" style="flex:0 1 auto;min-width:0;">'+p.name+'</span></div>'
-        +(p.city?'<div style="font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+p.city+'</div>':'')+gap+'</td>'
+        +(()=>{ const md=window.medalsFor(p.name); return (p.city||md.length)?'<div style="font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(md.length?'<span class="lb-md">'+window.medalCountsHtml(md)+'</span>':'')+(p.city||'')+'</div>':''; })()+gap+'</td>'
         +'<td style="white-space:nowrap;'+hl('rating')+'">'+(pr
             ? '<span style="color:var(--cyan);font-weight:800;">'+pr.rating.toFixed(3)+'</span>'+(pr.games<10?'<div style="font-size:9px;color:var(--muted);font-weight:700;letter-spacing:1px;">PROV</div>':'<div style="font-size:9px;color:'+(pr.rel>=80?'var(--aqua)':pr.rel>=50?'var(--muted)':'var(--yellow)')+';font-weight:700;letter-spacing:0.5px;" title="reliability">'+pr.rel+'% rel</div>')
             : '<span style="color:var(--muted);">—</span>')+'</td>'
@@ -4493,7 +4600,7 @@ window.openPlayerDetail = async function(name, type) {
         return '<div id="pdAdj" style="margin-top:10px;padding-top:9px;border-top:1px dashed rgba(0,240,255,0.25);"><div style="font-size:9.5px;letter-spacing:1.5px;color:var(--yellow);text-transform:uppercase;font-weight:800;margin-bottom:6px;">Admin · your adjustment' + (prt.adj ? ': ' + (prt.adj > 0 ? '+' : '') + prt.adj.toFixed(2) + ' (math says ' + prt.base.toFixed(2) + ')' : ': none') + '</div><div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap;">' + _b(-0.5, '−0.5') + _b(-0.1, '−0.1') + _b(0.1, '+0.1') + _b(0.5, '+0.5') + (prt.adj ? _b(0, 'Reset') : '') + '</div></div>'; })() : '')
     + '</div>' : '';
   if (rbanner) rbanner = rbanner.replace('</div>', '<button onclick="shareRanking(\'' + name.replace(/'/g, "\\'") + '\',\'' + pdType + '\')" style="position:absolute;top:10px;right:10px;padding:6px 10px;background:rgba(4,6,15,0.5);border:1px solid rgba(0,240,255,0.4);color:var(--cyan);border-radius:10px;font-size:11px;font-weight:800;cursor:pointer;">📤 Share</button></div>');
-  document.getElementById('pdStats').innerHTML = typeToggle + rbanner +
+  document.getElementById('pdStats').innerHTML = typeToggle + rbanner + medalCardHtml(name) +
     box('Record', w+'-'+l) + box('Win %', (games.length?Math.round(100*w/games.length):0)+'%', 'var(--aqua)') + box('Pts For', pf, 'var(--cyan)') + box('Avg Diff', (diff>=0?'+':'')+diff, diff>=0?'var(--aqua)':'var(--danger)');
   // Long histories fold: the latest 6 show, the rest open on a tap
   const SHOW = 6; let rowsHtml = rows;
@@ -12235,6 +12342,8 @@ window.openProfile = function() {
       if (r && card) {
         document.getElementById('myDprVal').textContent = r.rating.toFixed(3);
         document.getElementById('myDprSub').textContent = 'DPR · our in-house DUPR · ' + r.games + ' games' + (r.games < 10 ? ' · provisional' : '');
+        const _md = window.medalsFor(userProfile.name), _mdEl = document.getElementById('myMedals');
+        if (_mdEl) { _mdEl.innerHTML = _md.length ? '🏅 Tournament medals ' + window.medalCountsHtml(_md, true) : ''; _mdEl.style.display = _md.length ? 'block' : 'none'; }
         card.style.display = 'block';
       } else if (card) card.style.display = 'none';
     } catch(e) {}
@@ -13295,7 +13404,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-13.1';
+window.BUILD_TAG = 'v2026-12-13.2';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
