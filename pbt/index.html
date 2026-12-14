@@ -4238,11 +4238,11 @@ window.dprAdjust = async function(name, type, delta) {
   try { if (!document.getElementById('leaderboardPage').classList.contains('hidden')) renderLeaderboard(); } catch (e) {}
 };
 // ═══ 🏅 Tournament medals ═══
-// Gold, silver and bronze for every finished app tournament with 9 or more players, plus outside tournaments the admin
+// Gold, silver and bronze for every finished app tournament with 8 or more players, plus outside tournaments the admin
 // logs by hand (config/medals). Places come from the same standings the Stats page shows: when the event had finals,
 // the finals decide; otherwise the final table. A doubles team shares its place, so the champions both get gold and the
 // runners-up both get silver; the next finishing spot gets bronze.
-const MEDAL_MIN_PLAYERS = 9, MEDAL_ICON = { 1: '🥇', 2: '🥈', 3: '🥉' }, MEDAL_WORD = { 1: 'Gold', 2: 'Silver', 3: 'Bronze' };
+const MEDAL_MIN_PLAYERS = 8, MEDAL_ICON = { 1: '🥇', 2: '🥈', 3: '🥉' }, MEDAL_WORD = { 1: 'Gold', 2: 'Silver', 3: 'Bronze' };
 function medalPodium(tid, t) {
   if (!t || !t.cfg || !t.cfg.schedule || t.cancelled || t.cfg.h2h || /^imported/.test(String(tid))) return null;
   const A = v => v ? (Array.isArray(v) ? v : Object.values(v)) : [];
@@ -13404,7 +13404,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-13.2';
+window.BUILD_TAG = 'v2026-12-14.1';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
