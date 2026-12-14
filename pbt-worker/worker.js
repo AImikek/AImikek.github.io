@@ -266,10 +266,12 @@ async function handleSms(request, env, H, url) {
     if (!(await twilioValid(env, request, params))) return new Response('bad signature', { status: 403 });
     const from = normPhone(params.get('From')), body = String(params.get('Body') || '').trim().toUpperCase();
     const stop = /^(STOP|STOPALL|UNSUBSCRIBE|CANCEL|END|QUIT)\b/.test(body), start = /^(START|YES|UNSTOP)\b/.test(body);
+    // HELP / INFO → the help reply registered with the toll-free verification
+    if (/^(HELP|INFO)\b/.test(body)) return new Response('<?xml version="1.0" encoding="UTF-8"?><Response><Message>PB Tourney: alerts for pickleball games you joined at mikek.ai/pbt. For help email m@mikek.ai. Msg &amp; data rates may apply. Reply STOP to opt out.</Message></Response>', { headers: { 'Content-Type': 'text/xml' } });
     if ((stop || start) && from && env.FIREBASE_SERVICE_ACCOUNT) {
       try { const hit = await findUidByPhone(env, from); const now = Date.now();
         if (hit && !hit.d.unclaimed) await fbPatch(env, 'users/' + hit.uid + '/profile', stop ? { smsService: false, smsMarketing: false, smsServiceOptOutAt: now, smsMarketingOptOutAt: now, smsStopVia: 'sms' } : { smsService: true, smsServiceAt: now, smsStopVia: null });
-        await fbPatch(env, 'smsOptOut/' + from.replace(/\D/g, ''), stop ? { at: now, body } : null);
+        await fbPatch(env, 'smsOptOut', { [from.replace(/\D/g, '')]: stop ? { at: now, body } : null });   // null on the parent removes the entry (START clears a STOP)
       } catch (e) {}
     }
     return twiml;
