@@ -4246,7 +4246,9 @@ window.dprAdjust = async function(name, type, delta) {
 // runners-up both get silver; the next finishing spot gets bronze.
 const MEDAL_MIN_PLAYERS = 8, MEDAL_ICON = { 1: '🥇', 2: '🥈', 3: '🥉' }, MEDAL_WORD = { 1: 'Gold', 2: 'Silver', 3: 'Bronze' };
 function medalPodium(tid, t) {
-  if (!t || !t.cfg || !t.cfg.schedule || t.cancelled || t.cfg.h2h || /^imported/.test(String(tid))) return null;
+  if (!t || !t.cfg || !t.cfg.schedule || t.cancelled || t.cfg.h2h) return null;
+  // A DUPR import only holds the importing player's own matches, so only that team (the names in every game) can earn its medal.
+  const imported = /^imported/.test(String(tid));
   const A = v => v ? (Array.isArray(v) ? v : Object.values(v)) : [];
   const sched = A(t.cfg.schedule).filter(g => g && !g.deleted).map(g => Object.assign({}, g, { t1: A(g.t1), t2: A(g.t2) }));
   const sc = t.scores || {}, isSc = g => { const x = sc[g.key]; return !!x && x.s1 != null && x.s2 != null; };
@@ -4264,17 +4266,20 @@ function medalPodium(tid, t) {
     }
   } catch (e) { return null; } finally { cfg = keep[0]; scores = keep[1]; rankMode = keep[2]; }
   const spots = [...new Set(places.map(r => r.place))].sort((a, b) => a - b).slice(0, 3);
-  const winners = places.filter(r => spots.includes(r.place)).map(r => ({ name: String(r.name).trim(), medal: spots.indexOf(r.place) + 1 }));
-  return { tid, event: String(t.cfg.name || 'Tournament'), when: t.updatedAt || t.finishedAt || 0, players: played.size, winners };
+  let winners = places.filter(r => spots.includes(r.place)).map(r => ({ name: String(r.name).trim(), medal: spots.indexOf(r.place) + 1 }));
+  if (imported) winners = winners.filter(w => sched.every(g => g.t1.concat(g.t2).some(n => String(n).trim() === w.name)));
+  return { tid, event: String(t.cfg.name || 'Tournament'), when: t.updatedAt || t.finishedAt || 0, players: played.size, winners, imported };
 }
 function buildMedals(tournaments, manual) {
   const by = {}, add = (k, m) => { (by[k] = by[k] || []).push(m); };
-  Object.entries(tournaments || {}).forEach(([tid, t]) => { const p = medalPodium(tid, t); if (p) p.winners.forEach(w => add(w.name.toLowerCase(), { id: tid, tid, event: p.event, when: p.when, medal: w.medal, players: p.players, auto: true })); });
+  Object.entries(tournaments || {}).forEach(([tid, t]) => { const p = medalPodium(tid, t); if (p) p.winners.forEach(w => add(w.name.toLowerCase(), { id: tid, tid, event: p.event, when: p.when, medal: w.medal, players: p.imported ? null : p.players, auto: true, imported: p.imported })); });
   Object.entries(manual || {}).forEach(([id, m]) => {
     if (!m || !m.name || !(m.medal >= 1 && m.medal <= 3)) return;
     const when = /^\d{4}-\d\d-\d\d$/.test(m.date || '') ? new Date(m.date + 'T12:00').getTime() : (m.at || 0);
-    add(String(m.name).trim().toLowerCase(), { id, event: String(m.event || 'Tournament').slice(0, 90), when, medal: +m.medal, players: +m.players || null, division: String(m.division || '').slice(0, 60), auto: false });
+    add(String(m.name).trim().toLowerCase(), { id, tid: m.tid ? String(m.tid) : null, event: String(m.event || 'Tournament').slice(0, 90), when, medal: +m.medal, players: +m.players || null, division: String(m.division || '').slice(0, 60), auto: false });
   });
+  // a medal the admin logged for a specific tournament replaces the one worked out from it (same player, same event)
+  Object.keys(by).forEach(k => { const man = new Set(by[k].filter(m => !m.auto && m.tid).map(m => m.tid)); if (man.size) by[k] = by[k].filter(m => !(m.auto && man.has(m.tid))); });
   Object.values(by).forEach(l => l.sort((a, b) => b.when - a.when || a.medal - b.medal));
   return by;
 }
@@ -4290,7 +4295,7 @@ function medalCardHtml(name) {
   const nm = pfAtt(name), dt = w => w ? new Date(w).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : '';
   return '<div class="md-card" id="pdMedals"><div class="md-h"><span>🏅 Tournament medals</span><span class="md-n">' + window.medalCountsHtml(list, true) + '</span></div>'
     + (list.length ? list.map(m => '<div class="md-row"><span class="md-i">' + MEDAL_ICON[m.medal] + '</span><div class="md-t"><b>' + escInfo(m.event) + '</b><i>'
-        + escInfo([MEDAL_WORD[m.medal], m.division, dt(m.when), m.players ? m.players + ' players' : '', m.auto ? '' : 'outside event'].filter(Boolean).join(' · ')) + '</i></div>'
+        + escInfo([MEDAL_WORD[m.medal], m.division, dt(m.when), m.players ? m.players + ' players' : '', m.imported ? 'DUPR import' : m.auto ? '' : 'outside event'].filter(Boolean).join(' · ')) + '</i></div>'
         + (admin && !m.auto ? '<button class="md-x" data-id="' + pfAtt(m.id) + '" onclick="event.stopPropagation();medalRemove(this.dataset.id)" aria-label="Remove">✕</button>' : '') + '</div>').join('')
       : '<div class="md-none">No medals yet.</div>')
     + '<div class="md-foot">Gold, silver and bronze from finished PB Tourney events with ' + MEDAL_MIN_PLAYERS + '+ players' + (admin ? '' : ', plus outside tournaments Mike adds') + '.</div>'
@@ -4441,7 +4446,7 @@ window.renderLeaderboard = function() {
   const wp = p => p.games ? p.wins/p.games : 0;
   const _rmap = window.pbtRatingsFor(lbType);
   const _rt = p => { const r = _rmap[p.name.trim().toLowerCase()]; return r ? r.rating : 0; };
-  const _mc = p => { const c = [0, 0, 0, 0]; window.medalsFor(p.name).forEach(m => { c[m.medal]++; }); return { g: c[1], s: c[2], b: c[3], t: c[1] + c[2] + c[3] }; };
+  const _mc = p => { const c = [0, 0, 0, 0]; window.medalsFor(p.name).forEach(m => { if ((m.when || 0) >= cutoff) c[m.medal]++; }); return { g: c[1], s: c[2], b: c[3], t: c[1] + c[2] + c[3] }; };
   list.forEach(p => { p.md = _mc(p); });
   // sorted by medals, every medalist is on the table even if they are short of the game minimum for this window
   const _mSort = lbSort === 'medals' || lbSort === 'mtotal';
@@ -4501,7 +4506,7 @@ window.renderLeaderboard = function() {
       });
     }
     if (qualified.length) {
-      if (mOn && qualified[0].md.t) h += '<div class="tieinfo" style="margin-top:14px;">🏅 '+qualified[0].name+' leads the medal table · '+(lbSort==='medals'?'gold first, then silver, then bronze':'most medals in total')+' · tap Medals to switch · medals count finished events with '+MEDAL_MIN_PLAYERS+'+ players, all time</div>';
+      if (mOn && qualified[0].md.t) h += '<div class="tieinfo" style="margin-top:14px;">🏅 '+qualified[0].name+' leads the medal table · '+(lbSort==='medals'?'gold first, then silver, then bronze':'most medals in total')+' · '+(lbTime==='all'?'all time':'last '+lbTime+' days')+' · tap Medals to switch · medals count finished events with '+MEDAL_MIN_PLAYERS+'+ players</div>';
       else h += '<div class="tieinfo" style="margin-top:14px;">👑 '+qualified[0].name+' is the current '+(lbType==='singles'?'Singles':'Doubles')+' champ · '+(lbTime==='all'?'all time':'last '+lbTime+' days')+' · min '+_min+' game'+(_min===1?'':'s')+' to rank</div>';
     }
   }
@@ -13418,7 +13423,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-14.2';
+window.BUILD_TAG = 'v2026-12-14.3';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
