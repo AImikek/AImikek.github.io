@@ -182,7 +182,7 @@
   .stbl td:first-child { text-align:left; }
   .stbl tr:last-child td { border-bottom:none; }
   .lbscroll { overflow-x:auto; -webkit-overflow-scrolling:touch; }
-  .stbl.lbw { min-width:580px; border-collapse:separate; border-spacing:0; }  /* separate borders: Safari repaints sticky cells correctly during scroll */
+  .stbl.lbw { min-width:680px; border-collapse:separate; border-spacing:0; }  /* separate borders: Safari repaints sticky cells correctly during scroll */
   .lbw th, .lbw td { padding-left:6px; padding-right:6px; }
   .lbw th:first-child, .lbw td:first-child { position:sticky; left:0; z-index:2; background:var(--bg); width:112px; min-width:112px; max-width:112px; }
   .lbw .pname { display:inline-block; font-size:13.5px; max-width:80px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; vertical-align:bottom; }
@@ -587,6 +587,7 @@
   .nw-foot { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:9px; }
   .nw-read { color:var(--cyan); font-size:12.5px; font-weight:800; text-decoration:none; }
   .nw-hide { background:transparent; border:1px solid var(--border); border-radius:8px; padding:4px 9px; color:var(--muted); font-family:'DM Sans',sans-serif; font-size:11px; font-weight:700; cursor:pointer; }
+  .lb-m { display:inline-block; margin-right:5px; font-size:12px; font-weight:800; color:var(--white); } .lb-m.z { opacity:0.35; }
   .md-card { grid-column:1/-1; background:linear-gradient(135deg,rgba(255,224,0,0.08),rgba(255,140,0,0.04)); border:1px solid rgba(255,224,0,0.35); border-radius:12px; padding:11px 12px; }
   .md-h { display:flex; align-items:center; justify-content:space-between; gap:8px; font-family:'Russo One',sans-serif; font-size:11px; letter-spacing:1.5px; color:var(--yellow); text-transform:uppercase; margin-bottom:6px; }
   .md-n { white-space:nowrap; letter-spacing:0; }
@@ -4140,7 +4141,8 @@ window.closeLeaderboard = function() {
   setActiveTab(curPage);
 };
 window.setLbTime = function(t) { lbTime = t; renderLeaderboard(); };
-window.setLbSort = function(s) { lbSort = s; renderLeaderboard(); };
+// The medal column sorts Olympic style (gold, then silver, then bronze); tapping it again sorts by total medals.
+window.setLbSort = function(s) { lbSort = (s === 'medals' && lbSort === 'medals') ? 'mtotal' : (s === 'medals' && lbSort === 'mtotal') ? 'medals' : s; renderLeaderboard(); };
 window.setLbType = function(t) { lbType = t; renderLeaderboard(); };
 
 // ── PBT RATING — our in-house DUPR ──────────────────────────────────────────
@@ -4436,12 +4438,18 @@ window.renderLeaderboard = function() {
   if (cityFilter) list = list.filter(p => p.city === cityFilter);
 
   const _min = lbMinGames(lbType, lbTime);
-  const qualified = list.filter(p => p.games >= _min);
-  const unqualified = list.filter(p => p.games < _min);
   const wp = p => p.games ? p.wins/p.games : 0;
   const _rmap = window.pbtRatingsFor(lbType);
   const _rt = p => { const r = _rmap[p.name.trim().toLowerCase()]; return r ? r.rating : 0; };
-  const sortFn = lbSort==='rating' ? (a,b)=>_rt(b)-_rt(a)||b.avgDiff-a.avgDiff
+  const _mc = p => { const c = [0, 0, 0, 0]; window.medalsFor(p.name).forEach(m => { c[m.medal]++; }); return { g: c[1], s: c[2], b: c[3], t: c[1] + c[2] + c[3] }; };
+  list.forEach(p => { p.md = _mc(p); });
+  // sorted by medals, every medalist is on the table even if they are short of the game minimum for this window
+  const _mSort = lbSort === 'medals' || lbSort === 'mtotal';
+  const qualified = list.filter(p => p.games >= _min || (_mSort && p.md.t > 0));
+  const unqualified = list.filter(p => !qualified.includes(p));
+  const sortFn = lbSort==='medals' ? (a,b)=>b.md.g-a.md.g||b.md.s-a.md.s||b.md.b-a.md.b||_rt(b)-_rt(a)
+    : lbSort==='mtotal' ? (a,b)=>b.md.t-a.md.t||b.md.g-a.md.g||b.md.s-a.md.s||b.md.b-a.md.b||_rt(b)-_rt(a)
+    : lbSort==='rating' ? (a,b)=>_rt(b)-_rt(a)||b.avgDiff-a.avgDiff
     : lbSort==='wins' ? (a,b)=>b.wins-a.wins||b.avgDiff-a.avgDiff
     : lbSort==='pts' ? (a,b)=>b.ptsFor-a.ptsFor||b.avgDiff-a.avgDiff
     : lbSort==='pct' ? (a,b)=>wp(b)-wp(a)||b.avgDiff-a.avgDiff
@@ -4456,7 +4464,9 @@ window.renderLeaderboard = function() {
     h = '<div class="empty"><div class="empty-icon">🏆</div><div class="empty-t">No Games Yet</div><div style="color:var(--muted);font-size:13px;font-weight:600;margin-top:8px;">Play some games and the leaderboard comes alive!</div></div>';
   } else {
     const th = (key, label) => '<th onclick="setLbSort(\''+key+'\')" style="cursor:pointer;white-space:nowrap;'+(lbSort===key?'color:var(--cyan);border-bottom:2px solid var(--cyan);':'')+'">'+label+(lbSort===key?' ▾':'')+'</th>';
-    h += '<div class="lbscroll"><table class="stbl lbw"><thead><tr><th>Player</th>'+th('rating','💎 DPR')+th('wins','W-L')+th('pct','W%')+th('avg','Avg')+th('games','G')+th('pts','Pts')+'</tr></thead><tbody>';
+    const mOn = lbSort==='medals'||lbSort==='mtotal';
+    const thM = '<th onclick="setLbSort(\'medals\')" style="cursor:pointer;white-space:nowrap;'+(mOn?'color:var(--yellow);border-bottom:2px solid var(--yellow);':'')+'">🏅 Medals'+(lbSort==='medals'?' ▾ 🥇':lbSort==='mtotal'?' ▾ Total':'')+'</th>';
+    h += '<div class="lbscroll"><table class="stbl lbw"><thead><tr><th>Player</th>'+th('rating','💎 DPR')+thM+th('wins','W-L')+th('pct','W%')+th('avg','Avg')+th('games','G')+th('pts','Pts')+'</tr></thead><tbody>';
     qualified.forEach((p, i) => {
       const isMe = p.name.toLowerCase() === myName;
       const medal = i===0?'👑':i===1?'🥈':i===2?'🥉':(i+1);
@@ -4467,9 +4477,12 @@ window.renderLeaderboard = function() {
       const pr = window.pbtRatingsFor(lbType)[p.name.trim().toLowerCase()];
       h += '<tr onclick="openPlayerDetail(\''+p.name.replace(/'/g,"\\'")+'\')" style="cursor:pointer;'+(isMe?'box-shadow:inset 3px 0 0 var(--cyan);':'')+'">'
         +'<td class="'+(isMe?'meCell':'')+'"><div style="display:flex;align-items:center;gap:5px;overflow:hidden;"><span style="font-size:'+(i<3?'16':'12')+'px;flex:0 0 auto;">'+medal+'</span><span class="pname" style="flex:0 1 auto;min-width:0;">'+p.name+'</span></div>'
-        +(()=>{ const md=window.medalsFor(p.name); return (p.city||md.length)?'<div style="font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(md.length?'<span class="lb-md">'+window.medalCountsHtml(md)+'</span>':'')+(p.city||'')+'</div>':''; })()+gap+'</td>'
+        +(p.city?'<div style="font-size:10px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+p.city+'</div>':'')+gap+'</td>'
         +'<td style="white-space:nowrap;'+hl('rating')+'">'+(pr
             ? '<span style="color:var(--cyan);font-weight:800;">'+pr.rating.toFixed(3)+'</span>'+(pr.games<10?'<div style="font-size:9px;color:var(--muted);font-weight:700;letter-spacing:1px;">PROV</div>':'<div style="font-size:9px;color:'+(pr.rel>=80?'var(--aqua)':pr.rel>=50?'var(--muted)':'var(--yellow)')+';font-weight:700;letter-spacing:0.5px;" title="reliability">'+pr.rel+'% rel</div>')
+            : '<span style="color:var(--muted);">—</span>')+'</td>'
+        +'<td class="lb-mcell" style="white-space:nowrap;'+(mOn?'background:rgba(255,224,0,0.06);':'')+'">'+(p.md.t
+            ? '<span class="lb-m'+(p.md.g?'':' z')+'">🥇'+p.md.g+'</span><span class="lb-m'+(p.md.s?'':' z')+'">🥈'+p.md.s+'</span><span class="lb-m'+(p.md.b?'':' z')+'">🥉'+p.md.b+'</span><div style="font-size:9px;color:'+(lbSort==='mtotal'?'var(--yellow)':'var(--muted)')+';font-weight:800;letter-spacing:1px;">'+p.md.t+' TOTAL</div>'
             : '<span style="color:var(--muted);">—</span>')+'</td>'
         +'<td style="'+hl('wins')+'">'+p.wins+'-'+p.losses+'</td>'
         +'<td style="font-weight:800;color:'+(p.games&&p.wins/p.games>=0.5?'var(--aqua)':'var(--muted)')+';'+hl('pct')+'">'+(p.games?Math.round(100*p.wins/p.games):0)+'%</td>'
@@ -4488,7 +4501,8 @@ window.renderLeaderboard = function() {
       });
     }
     if (qualified.length) {
-      h += '<div class="tieinfo" style="margin-top:14px;">👑 '+qualified[0].name+' is the current '+(lbType==='singles'?'Singles':'Doubles')+' champ · '+(lbTime==='all'?'all time':'last '+lbTime+' days')+' · min '+_min+' game'+(_min===1?'':'s')+' to rank</div>';
+      if (mOn && qualified[0].md.t) h += '<div class="tieinfo" style="margin-top:14px;">🏅 '+qualified[0].name+' leads the medal table · '+(lbSort==='medals'?'gold first, then silver, then bronze':'most medals in total')+' · tap Medals to switch · medals count finished events with '+MEDAL_MIN_PLAYERS+'+ players, all time</div>';
+      else h += '<div class="tieinfo" style="margin-top:14px;">👑 '+qualified[0].name+' is the current '+(lbType==='singles'?'Singles':'Doubles')+' champ · '+(lbTime==='all'?'all time':'last '+lbTime+' days')+' · min '+_min+' game'+(_min===1?'':'s')+' to rank</div>';
     }
   }
   const _slKeep = (function(){ const sc = document.querySelector('#lbContent .lbscroll'); return sc ? sc.scrollLeft : 0; })();
@@ -13404,7 +13418,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-14.1';
+window.BUILD_TAG = 'v2026-12-14.2';
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
