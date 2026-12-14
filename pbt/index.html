@@ -5868,7 +5868,21 @@ window.notifyRosterChange = async function(sid, s, who, action, extra) {
 // Promoted off the waitlist → in-app AND a text (this is the one everybody wants instantly)
 window.notifySpotOpen = async function(sid, s, person) {
   if (!person || !person.uid) return;
-  await window.notify(person.uid, { type: 'spotOpen', sid, text: '🎉 You\'re in! ' + _sessLine(s) }, { sms: 'PB Tourney: a spot opened and you\'re IN 🎉 ' + _sessLine(s) + '. Details: ' + _sessLink(sid) + ' (can\'t make it? tap "I\'m out" there)', smsKind: 'service' });
+  // in-app right away; the text + email go out from the server (it looks up their phone and email privately,
+  // so it works no matter who freed the spot, not just when Mike does)
+  await window.notify(person.uid, { type: 'spotOpen', sid, text: '🎉 You\'re in! ' + _sessLine(s) });
+  let r = null;
+  try {
+    if (aiUrl === null) { try { aiUrl = (await get(ref(db, 'config/assistantUrl'))).val() || ''; } catch (e) { aiUrl = ''; } }
+    if (aiUrl) { const token = await aiToken();
+      r = await (await fetch(aiUrl.replace(/\/+$/, '') + '/sms/spot-open', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }, body: JSON.stringify({ sid, uid: person.uid }) })).json(); }
+  } catch (e) { r = { error: String(e && e.message || e) }; }
+  window._lastSpotOpen = r;
+  if ((!r || r.skipped === 'no_service_account' || r.error) && isAdmin()) {   // server can't look people up yet → Mike's own device tries the text
+    const prof = await _profOf(person.uid); let phone = window.normPhone(prof.phone || '');
+    if (phone && prof.smsService !== false) { try { await window.sendSms(phone, 'PB Tourney: a spot opened and you\'re IN 🎉 ' + _sessLine(s) + '. Details: ' + _sessLink(sid) + ' (can\'t make it? tap "I\'m out" there)', 'service'); } catch (e) {} }
+  }
+  return r;
 };
 // Rival alert: the new joiner has beaten you 3+ times
 window.notifyRivals = async function(sid, s, joinerName, joinerUid) {
@@ -7042,7 +7056,7 @@ window.aiUpdateSession = async function(a) {
   if (a.spots != null) {
     const sp = Math.max(2, Math.min(24, parseInt(a.spots) || s.spots || 8));
     if (sp !== s.spots) { upd.spots = sp; changed.push('spots'); }
-    while (roster.length < sp && wait.length) { const p = wait.shift(); roster.push(p); promoted.push(p); }
+    while (roster.length < sp && wait.length) { const p = wait.shift(); p.promotedAt = Date.now(); roster.push(p); promoted.push(p); }
     // fewer spots than players: the most recent sign-ups (never the organizer) go to the front of the waitlist, in order
     while (roster.length > sp) { let i = roster.length - 1; while (i >= 0 && roster[i].uid === s.ownerUid) i--; if (i < 0) break; const p = roster.splice(i, 1)[0]; wait.unshift(p); bumped.push(p); }
     if (promoted.length || bumped.length) { upd.roster = roster; upd.waitlist = wait.length ? wait : null; }
@@ -7075,7 +7089,7 @@ window.aiRosterChange = async function(a) {
     if (!inR && !inW) throw new Error(nm + ' is not on this session (players: ' + roster.map(r => r.name).join(', ') + ')');
     if (inR && inR.paid) throw new Error(nm + ' paid for this spot — remove them from the session page so the refund goes through');
     roster = roster.filter(r => !match(r)); wait = wait.filter(r => !match(r));
-    const promoted = []; while (roster.length < (s.spots || 4) && wait.length) { const p = wait.shift(); roster.push(p); promoted.push(p); }
+    const promoted = []; while (roster.length < (s.spots || 4) && wait.length) { const p = wait.shift(); p.promotedAt = Date.now(); roster.push(p); promoted.push(p); }
     await set(ref(db, 'sessions/' + sid + '/roster'), roster); await set(ref(db, 'sessions/' + sid + '/waitlist'), wait.length ? wait : null);
     promoted.forEach(p => { try { sendWaitlistPromotionEmail(p, s, sid, false); } catch (e) {} window.notifySpotOpen(sid, Object.assign({}, s, { roster }), p).catch(() => {}); });
     window.notifyRosterChange(sid, Object.assign({}, s, { roster }), nm, 'leave').catch(() => {});
@@ -9608,7 +9622,7 @@ window.removeRosterEntry = async function(sid, uid, name) {
   roster = roster.filter(r => r.uid !== uid);
   wait = wait.filter(r => r.uid !== uid);
   const promoted = [];
-  while (roster.length < (s.spots||4) && wait.length) { const p = wait.shift(); roster.push(p); promoted.push(p); }
+  while (roster.length < (s.spots||4) && wait.length) { const p = wait.shift(); p.promotedAt = Date.now(); roster.push(p); promoted.push(p); }
   try {
     await set(ref(db, 'sessions/'+sid+'/roster'), roster);
     await set(ref(db, 'sessions/'+sid+'/waitlist'), wait.length ? wait : null);
@@ -9640,7 +9654,7 @@ window.releaseSpot = async function(sid) {
   roster = roster.filter(r => r.uid !== currentUser.uid);
   wait = wait.filter(r => r.uid !== currentUser.uid);
   const promoted = [];
-  if (!paidSess) { while (roster.length < (s.spots||4) && wait.length) { const p = wait.shift(); roster.push(p); promoted.push(p); } }
+  if (!paidSess) { while (roster.length < (s.spots||4) && wait.length) { const p = wait.shift(); p.promotedAt = Date.now(); roster.push(p); promoted.push(p); } }
   else if (wait.length && roster.length < (s.spots||4)) { // paid game: nobody is seated unpaid — the next in line gets first dibs with a pay link
     try { const w0 = wait[0]; if (w0 && w0.uid) await window.notify(w0.uid, { type: 'spotOpen', sid, text: 'A spot opened in ' + (s.title || 'the game') + ' — tap Reserve (' + window.fmtMoney(window.sessPrice(s)) + ') to claim it before someone else does' }); } catch (e) {} }
   try {
@@ -13423,7 +13437,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = 'v2026-12-14.3';
+window.BUILD_TAG = "v2026-12-14.4";
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
