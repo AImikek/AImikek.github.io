@@ -75,7 +75,12 @@ a.venture:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .identity b{font-size:30px;letter-spacing:-1.8px}
 .marks{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:38px}
 .mark{display:block;width:auto;height:auto;max-width:100%;object-fit:contain;flex:none}
-.investments{padding:22px 4% 0;justify-content:space-around}
+.marks.investments{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));justify-items:center;gap:clamp(40px,4.3vw,64px) 20px;padding-top:22px}
+.apple{width:clamp(44px,4.1vw,62px)}
+.uber{width:clamp(110px,10vw,144px)}
+.spacex,.anthropic{width:clamp(174px,16vw,230px)}
+.spacex{filter:brightness(0) invert(1)}
+.nvidia{width:clamp(155px,14vw,200px)}
 .facebook,.tesla{width:clamp(54px,5vw,78px)}
 .shopify{width:clamp(156px,15vw,220px);filter:invert(1) hue-rotate(180deg) brightness(1.38)}
 .bolt{width:clamp(106px,10vw,144px);filter:brightness(1.5)}
@@ -217,7 +222,13 @@ form button{margin-top:6px}
  .story p:first-child{font-size:20px}
  .features{margin-top:36px}
  .builder .actions{gap:14px}
- .academic,.investments{display:grid;grid-template-columns:1fr 1fr;justify-items:center;row-gap:35px;padding:0;margin-top:34px}
+ .marks.investments{grid-template-columns:repeat(6,minmax(0,1fr));gap:34px 14px;padding:0;margin-top:34px}
+ .investments .mark{grid-column:span 3;max-width:94%}
+ .investments :is(.apple,.facebook,.tesla){order:-1;grid-column:span 2}
+ .apple{width:40px}
+ .uber{width:min(24vw,108px)}
+ .spacex,.anthropic,.nvidia{width:min(38vw,168px)}
+ .academic{display:grid;grid-template-columns:1fr 1fr;justify-items:center;row-gap:35px;padding:0;margin-top:34px}
  .program{grid-column:1/-1;width:min(50vw,195px)}
  .tesla,.facebook{width:50px}
  .bolt{width:min(26vw,114px)}.shopify,.alchemist,.hackcancer{width:min(36vw,154px)}
