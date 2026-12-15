@@ -59,28 +59,50 @@ inquiry.onclose = () => {
   form.hidden=false;
   inquiry.querySelector('[role=status]').textContent='';
 };
-const share = document.querySelector('.share');
-share.onclick=async()=>{
-  const url=local?location.href:canonical;
-  try {
-    if(navigator.share){await navigator.share({title:document.title,url});return}
-    await navigator.clipboard.writeText(url);
-    share.textContent='Copied!';
-    setTimeout(()=>share.textContent='Share',1800);
-  } catch(e) {
-    if(e.name!=='AbortError')window.prompt('Copy link',url);
-  }
-};
+for (const button of document.querySelectorAll('.share')) {
+  const label = button.querySelector('span') || button;
+  let reset;
+  button.addEventListener('click', async () => {
+    if (navigator.share) {
+      try {
+        await navigator.share({title: document.title, url: canonical});
+        return;
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(canonical);
+      label.textContent='Copied!';
+      clearTimeout(reset);
+      reset=setTimeout(()=>label.textContent='Share',1800);
+    } catch {
+      window.prompt('Copy link',canonical);
+    }
+  });
+}
 
 const viewer=document.querySelector('#viewer');
 if(viewer){
   const photos=[...document.querySelectorAll('.shot')];
   let current=0;
-  function show(i){
+  const editions = viewer.querySelector('.editions');
+  const [enhanced,original] = editions.querySelectorAll('button');
+  enhanced.onclick = () => show(current);
+  original.onclick = () => show(current,true);
+  function show(i, useOriginal=false){
     current=(i+photos.length)%photos.length;
     const source=photos[current];
     const frame=source.querySelector('.frame').cloneNode(true);
-    frame.querySelector('img').loading='eager';
+    const image = frame.querySelector('img');
+    image.loading='eager';
+    editions.hidden=!image.dataset.original;
+    enhanced.setAttribute('aria-pressed', String(!useOriginal));
+    original.setAttribute('aria-pressed', String(useOriginal));
+    if (useOriginal && image.dataset.original) {
+      image.src=image.dataset.original;
+      delete image.dataset.original;
+    }
     viewer.querySelector('.slide').replaceChildren(frame);
     viewer.querySelector('.controls span').textContent=(current+1)+' / '+photos.length+' · '+source.querySelector('img').alt;
   }
