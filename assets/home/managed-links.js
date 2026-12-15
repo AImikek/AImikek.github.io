@@ -14,4 +14,62 @@ export function card(l){
  const copy=node('span','card-copy');if(l.header)copy.append(node('span','card-kicker',l.header));const title=node('span','card-title',l.title);if(l.badge)title.append(' ',node('span','badge',l.badge));copy.append(title);if(l.description)copy.append(node('span','card-description',l.description));
  const arrow=node('span','card-arrow');arrow.append(symbol('arrow'));a.append(icon,copy,arrow);return a;
 }
-(async()=>{try{const r=await fetch(API+'/public',{signal:AbortSignal.timeout(5000)});if(r.ok){const c=await r.json();if(Array.isArray(c.links)){const list=document.querySelector('.link-list');const local=[...list.querySelectorAll('[data-home-local-link]')].filter(el=>!c.links.some(l=>l.id===el.dataset.homeLink));list.replaceChildren(...local,...c.links.filter(l=>!l.hidden).map(card));document.querySelector('.follower-count').textContent=c.followers||'';}}}catch{/* Static links stay available if the service cannot be reached. */}})();
+const root = document.querySelector('.link-list');
+const shortcuts = document.querySelector('.nightActions');
+
+// Bio and booking use the two hero buttons. The directory follows dashboard order.
+function updateShortcut(key,links) {
+ const button=shortcuts.querySelector('[data-home-link="'+key+'"]');
+ const item=links.find(l=>l.id===key);
+ button.hidden=!item || item.hidden || !safeURL(item.href);
+ if(button.hidden)return;
+ const bio=key==='bio';
+ button.href=bio && /^\/h\/?$/.test(item.href)?'/home/':safeURL(item.href);
+ const label=bio && item.title==='Meet Mike Krilivsky'?'About me':item.title;
+ button.setAttribute('aria-label',item.title);
+ button.title=item.description||item.title;
+ const title=[...button.childNodes].find(n=>n.nodeType===Node.TEXT_NODE);
+ if(title)title.textContent=label;
+}
+async function syncDirectory() {
+ const response=await fetch(API+'/public',{signal:AbortSignal.timeout(5000)});
+ if(!response.ok)return;
+ const {links,followers}=await response.json();
+ if(!Array.isArray(links))return;
+ const visible=links.filter(l=>!l.hidden && safeURL(l.href));
+ const list=visible.filter(l=>!['bio','booking'].includes(l.id)).map(card);
+ const athlete=root.querySelector('[data-home-local-link]');
+ if(athlete&&!links.some(l=>l.id==='athlete')){
+   const i=list.findIndex(el=>el.dataset.homeLink==='pickleball');
+   list.splice(i<0?list.length:i+1,0,athlete);
+ }
+ updateShortcut('bio',links);
+ updateShortcut('booking',links);
+ shortcuts.hidden=![...shortcuts.children].some(el=>!el.hidden);
+ document.querySelector('.feature').hidden=links.some(l=>l.id==='art-basel');
+ root.replaceChildren(...list);
+ const count=document.querySelector('.follower-count');
+ if(followers!=='Cumulative 1.5M+ followers')count.textContent=followers||'';
+}
+if(root && shortcuts)syncDirectory().catch(()=>{/* The static directory remains usable offline. */});
+
+const share=document.querySelector('[data-share]');
+const dialog=document.querySelector('#share');
+if(share && dialog && dialog.showModal) {
+ const input=dialog.querySelector('input');
+ const copy=dialog.querySelector('[data-copy]');
+ share.hidden=false;
+ share.onclick=async()=>{
+  if(navigator.share){
+   try{await navigator.share({title:'Mike Krilivsky',url:input.value});return}
+   catch(error){if(error.name==='AbortError')return}
+  }
+  copy.textContent='Copy link';
+  dialog.showModal();
+ };
+ dialog.querySelector('.exit').onclick=()=>dialog.close();
+ copy.onclick=async()=>{
+  try{await navigator.clipboard.writeText(input.value);copy.textContent='Copied!'}
+  catch{input.select();copy.textContent='Select and copy above'}
+ };
+}

@@ -1,0 +1,159 @@
+@font-face{font-family:'DM Sans';src:url('/home/media/DMSans.woff2');font-weight:400 900;font-display:swap}
+*{box-sizing:border-box}
+body,h1,p,h2{margin:0}
+body{font:15px 'DM Sans',sans-serif;color:#17191f;background:#08090a;container-type:inline-size;-webkit-font-smoothing:antialiased}
+a,button{font:inherit;color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button{border:0;background:none;padding:0}
+a,button{touch-action:manipulation}
+a:focus-visible,button:focus-visible{outline:3px solid #ff8a21;outline-offset:2px}
+img,svg{display:block}
+.ic{height:19px;width:19px;flex-shrink:0}
+.site{min-height:100dvh;background:var(--bg);position:relative;color:var(--ink)}
+.site .inner{position:relative;margin:auto}
+.site header,.payment,.site header button,.pay,.social,.net,.net nav,.link-card,.bookBtn,.about,footer,footer a{display:flex;align-items:center}
+.site header{position:relative;gap:10px;z-index:2;padding:18px var(--pad)}
+.brand{margin-right:auto;font-size:22px;font-weight:800;letter-spacing:-1.4px}
+.site header button,.pay{justify-content:center;height:39px}
+.share,.payment{border-radius:50px}
+.share{width:39px}
+.share .ic{width:17px}
+.payment{font-size:14px;font-weight:700;overflow:hidden}
+.pay{padding:0 11px 0 15px;gap:5px}
+.pay .ic{width:14px;height:14px;stroke-width:2.3}
+.payment button{width:39px;position:relative;padding-right:3px}
+.payment button:before{content:"";position:absolute;left:0;height:17px;border-left:1px solid currentColor;opacity:.24}
+.site header button:hover,.pay:hover,.social:hover{opacity:.7}
+.portrait{position:relative;display:block;overflow:hidden}
+.portrait img{width:100%;height:100%;object-fit:cover;object-position:100% 50%;filter:grayscale(1)}
+.intro p{font-size:14px;line-height:1.52;letter-spacing:-.22px}
+.net nav{gap:8px}
+.net{gap:13px}
+.social{justify-content:center;width:38px;height:38px;border-radius:50%}
+.social .ic{width:18px;height:18px}
+.social .i-mk{width:22px;height:22px}
+.followers{font-size:12px;white-space:nowrap}
+.followers b{font-weight:700}
+.nightActions{display:flex;align-items:stretch;gap:10px}
+.bookBtn,.about{justify-content:center;font-weight:650;font-size:14px;letter-spacing:-.4px;gap:8px;min-height:46px;border-radius:100px}
+.bookBtn{flex:1.55}
+.about{flex:1}
+.bookBtn .ic,.about .ic{width:16px;height:16px;stroke-width:2}
+.bookBtn .i-arrow{display:none}
+.directory{padding:0 var(--pad) 14px}
+.micro{font-size:10px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase}
+footer{justify-content:space-between;padding:30px 0 14px;opacity:.76;font-size:13px}
+footer a{gap:6px}
+footer .ic{width:15px}
+footer a:hover{text-decoration:underline}
+.site .link-card:hover,.feature:hover,.about:hover,.bookBtn:hover{transform:translateY(-2px)}
+.site a{transition:opacity .2s,transform .2s,background .2s}
+.site a:active{transform:scale(.985)}
+.site{--pad:clamp(16px,5.5cqw,32px)}
+.site .inner{max-width:575px}
+.night{--bg:#08090a;--ink:#fafafb;--acid:#ccff49}
+.night .brand span,.night h1 span,.night .feature small,.card-arrow{color:var(--acid)}
+.night .payment,.night .about{color:#090b08;background:var(--acid)}
+.night .share,.night .social,.night .bookBtn{background:#1d1e20;box-shadow:inset 0 0 0 1px #ffffff12}
+.cover{height:clamp(224px,66cqw,375px);position:relative;isolation:isolate}
+.cover .portrait{position:absolute;inset:0 0 0 auto;width:66%;mask-image:linear-gradient(to right,transparent 14%,#000 28%),linear-gradient(to top,transparent,#000 27%);mask-composite:intersect}
+.cover .portrait img{object-position:95% center;filter:grayscale(1) contrast(.96)}
+.name{position:relative;top:12%;margin-left:var(--pad);pointer-events:none}
+.name .micro{display:flex;gap:8px;align-items:center;color:#f0f0ef}
+.name i{width:7px;height:7px;border-radius:50%;background:var(--acid);box-shadow:0 0 14px #caff5355}
+.name h1{font-size:min(13.4cqw,76px);font-weight:760;letter-spacing:-.075em;line-height:.94;margin:17px 0 15px -.05em}
+.name p{font-size:clamp(12px,3.45cqw,17px);color:#d5d5d6}
+.night .net{padding:5px var(--pad) 21px;justify-content:space-between}
+.night .followers{color:#aaaeb3}
+.night .followers b{color:#fff}
+.nightActions{margin:0 var(--pad) 23px}
+.feature{display:flex;position:relative;isolation:isolate;overflow:hidden;background:#201d1a;align-items:end;padding:20px;border-radius:19px;min-height:clamp(118px,34cqw,188px);margin-bottom:10px;box-shadow:inset 0 0 0 1px #ffffff17}
+.feature img,.feature:after{position:absolute;inset:0 0 0 auto;width:70%;height:100%;object-fit:cover;object-position:50% 32%;transform-origin:60% 50%;transform:scale(1.15);z-index:-2}
+.feature:after{content:'';width:100%;transform:none;background:linear-gradient(90deg,#1d1916 30%, #1d191685 51%,transparent 76%);z-index:-1}
+.feature .micro{font-size:9px}
+.feature strong{display:block;font-size:clamp(24px,7.1cqw,38px);font-weight:650;letter-spacing:-1.4px;margin-top:2px}
+.feature span{position:absolute;top:12px;right:12px;border-radius:50%;background:#1414145c;color:white;backdrop-filter:blur(10px);border:1px solid #ffffff69;padding:7px}
+.feature span .ic{width:16px;height:16px}
+.night .link-card{border-bottom:1px solid #292b2e;padding:17px 3px}
+.night .link-card:hover{background:#18191b}
+.card-icon.chrome{background:#242726;color:var(--acid)}
+.night footer{color:#babcc2}
+dialog{width:min(360px,92vw);border:0;border-radius:24px;text-align:center;padding:40px 24px 24px;color:#121929;box-shadow:0 30px 100px #0c1a3d55}
+dialog::backdrop{background:#0a101c88;backdrop-filter:blur(8px)}
+dialog .exit{position:absolute;top:12px;right:12px;padding:6px;color:#636873}
+dialog p{font-size:14px;color:#505a71;margin:6px auto 10px}
+dialog img{width:min(95%,240px);margin:10px auto 20px}
+.go{display:flex;justify-content:center;align-items:center;gap:7px;width:100%;padding:14px;background:#1558dc;color:white;font-weight:700;border-radius:30px}
+dialog input{width:100%;border:1px solid #cccfdb;border-radius:10px;background:#f4f6fc;margin:20px 0 12px;padding:14px;font:inherit}
+@container(max-width:382px){
+ .night .net nav{gap:5px}
+.night .social{width:34px;height:34px}
+ .night .net{gap:6px}
+.followers{font-size:11px}
+ .about,.bookBtn{font-size:13px;gap:5px}
+.site header{gap:7px}
+}
+@container(max-width:332px){
+ .night .net{flex-direction:column}
+.bookBtn,.about{font-size:12px}
+}
+@container(min-width:780px){
+ .site{--pad:clamp(22px,3cqw,44px)}
+ .site header{padding-block:28px}
+ .site .inner{max-width:1320px}
+ .night .inner{display:grid;grid-template-columns:1fr 1fr}
+ .night .intro{position:sticky;top:0;align-self:start}
+ .night .directory{padding-top:42px}
+ .cover{height:min(34cqw,456px)}
+ .name h1{font-size:min(6.75cqw,86px)}
+.name p{font-size:min(1.8cqw,18px)}
+ .night .net{margin:10px 0}
+.night .net nav{gap:10px}
+ .night .social{width:41px;height:41px}
+ .feature{min-height:min(20cqw,265px)}
+}
+@media(max-height:800px){
+ @container(min-width:780px){
+  .site header{padding-block:18px}
+  .night .directory{padding-top:25px}
+  .night .net{margin:2px 0 0}
+  .night .cover{height:min(34cqw,56vh,424px)}
+  .night .portrait{width:min(66%,57vh)}
+  .name h1{font-size:min(6.75cqw,11vh,86px)}
+}
+}
+@media(max-height:670px){.night .intro{position:relative;top:0}
+}
+
+[hidden]{display:none!important}
+.svg-defs{position:absolute;width:0;height:0;overflow:hidden}
+.link-card{gap:14px;position:relative}
+.link-card .icon{display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;width:21px;height:21px}
+.card-icon{display:grid;place-items:center;width:42px;height:42px;background:#fff;color:#12222e;flex:none;border-radius:12px;position:relative}
+.card-icon img{width:36px;height:36px;object-fit:contain;border-radius:8px}
+.pups-logo{background:#080808}
+.athlete .card-icon img{object-fit:cover;object-position:50% 18%;width:100%;height:100%}
+.card-copy{flex:1;min-width:0;overflow-wrap:anywhere}
+.card-title,.card-description,.card-kicker{display:block}
+.link-card .card-title{font-size:16px;line-height:1.22;letter-spacing:-.5px;font-weight:700}
+.card-description{margin-top:4px;font-size:12px;line-height:1.35;color:#bec0c2}
+.card-kicker,.badge{color:var(--acid);font-size:10px;letter-spacing:.08em}
+.card-kicker{margin-bottom:5px}
+.badge{white-space:nowrap;margin-left:6px}
+.logo-overlay{position:absolute;right:-5px;bottom:-4px;color:white;background:linear-gradient(20deg,#ff8f1d,#ee1265,#6a28e5);padding:3px;border-radius:7px}
+.logo-overlay .icon{height:15px;width:15px}
+.calendar-overlay{background:#154df0}
+.card-arrow{margin-left:auto}
+.link-card.featured{border-left:2px solid var(--acid);padding-left:12px}
+.link-card .card-icon .mk-icon{width:27px}
+.nightActions:empty{display:none}
+.nightActions a{overflow-wrap:anywhere;text-align:center}
+details{margin-top:20px;font-size:13px;color:#c4c5c7}
+summary{cursor:pointer;padding:10px 0}
+details nav{line-height:2.1}
+details a:hover{color:var(--acid)}
+.cover{background:#08090a}
+.cover .portrait{mix-blend-mode:lighten}
+@media(prefers-reduced-motion:reduce){.site a{transition:none}}
+.athlete .card-icon img{width:42px;height:42px;border-radius:12px}
+.card-icon.mlp-logo{background:#152335}
+.card-icon.mlp-logo img{border-radius:0}
