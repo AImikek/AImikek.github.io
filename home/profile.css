@@ -81,7 +81,10 @@ a.venture:hover{box-shadow:inset 0 0 0 1px var(--accent)}
 .bolt{width:clamp(106px,10vw,144px);filter:brightness(1.5)}
 .dupr{width:19%;filter:brightness(0) invert(1)}
 .mlp{width:16%}.texas,.pickleheads{width:10%}.ppa{width:16%}
-.academic .stanford{width:10%}.startx{width:20%}.alchemist,.hackcancer{width:25%}
+.program{display:flex;align-items:center;width:33%;gap:4%}
+.program .stanford{width:31%;filter:grayscale(1) contrast(1.5) invert(1);mix-blend-mode:screen}
+.program .startx{width:65%}
+.alchemist,.hackcancer{width:25%}
 .rageon{width:156px;height:auto;padding:5px 0}
 .nftpay{width:132px;mix-blend-mode:screen}.pups{width:147px}
 .sport{margin-block:26px 32px;gap:0}
@@ -119,7 +122,14 @@ footer small{margin-right:auto;color:var(--muted)}
 .athlete .portrait img{border-radius:24px;object-position:50% 18%}
 [data-theme=blue] .athlete .portrait img{object-position:50% 18%}
 .athlete .place i{background:linear-gradient(#0076ee 50%,#ffdb2b 50%);width:20px;height:13px;border-radius:2px}
-.athlete .intro p{max-width:40ch}
+.athlete .intro p{max-width:42ch}
+.builder .tag{display:flex;align-items:center;gap:14px}
+.builder .tag img{border-radius:50%}
+.builder h2{font-size:clamp(38px,4.35vw,66px)}
+.builder .actions{flex-wrap:wrap;gap:18px 24px;justify-content:flex-start}
+.features article+article{border-top:1px solid var(--line);margin-top:24px;padding-top:24px}
+.features h3{font-size:clamp(21px,1.85vw,28px);margin:0 0 8px}
+.features p{font-size:clamp(16px,1.28vw,19px)}
 .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:45px}
 .shot:nth-child(n+4){display:none}
 .frame{display:grid;place-items:center;position:relative;aspect-ratio:3/4;overflow:hidden;border-radius:16px;background:#141419}
@@ -205,9 +215,12 @@ form button{margin-top:6px}
  .about h2 em{display:inline}
  .about,.highlight,.ventures,.offers{display:block}
  .story p:first-child{font-size:20px}
+ .features{margin-top:36px}
+ .builder .actions{gap:14px}
  .academic,.investments{display:grid;grid-template-columns:1fr 1fr;justify-items:center;row-gap:35px;padding:0;margin-top:34px}
- .academic .stanford,.tesla,.facebook{width:50px}
- .startx,.bolt{width:min(26vw,114px)}.shopify,.alchemist,.hackcancer{width:min(36vw,154px)}
+ .program{grid-column:1/-1;width:min(50vw,195px)}
+ .tesla,.facebook{width:50px}
+ .bolt{width:min(26vw,114px)}.shopify,.alchemist,.hackcancer{width:min(36vw,154px)}
  .ventures{margin-top:30px}
  .venture{display:block;margin:14px 0}
  .venture p,.offers p{font-size:16px}
