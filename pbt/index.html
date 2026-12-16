@@ -1345,7 +1345,7 @@
 
 <!-- GAME TEXTS GATE (claiming a spot needs game texts on) -->
 <div id="textsGateOverlay" class="hidden" style="position:fixed;inset:0;z-index:958;background:rgba(4,6,15,0.78);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0;">
-  <div style="width:100%;max-width:440px;background:var(--card);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 20px 22px;">
+  <div style="width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 20px 22px;">
     <div style="width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;"></div>
     <div style="font-family:'Russo One',sans-serif;font-size:16px;color:var(--white);margin-bottom:6px;">Turn on game texts to grab your spot 📱</div>
     <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px;line-height:1.45;">Everyone in a game gets the same three texts, so nobody is left waiting on you:</div>
@@ -2034,8 +2034,39 @@
     <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
       <button onclick="goBack()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">← Back</button>
       <div style="font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">📅 Session</div>
+      <button id="sdShareBtn" onclick="shareSessionMenu()" aria-label="Share this game" style="margin-left:auto;flex:none;background:var(--aqua);border:none;color:#04060F;border-radius:9px;padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;">📤<span class="shlbl"> Share</span></button>
     </div>
     <div id="sdContent"></div>
+  </div>
+</div>
+
+<!-- SHARE: text people one by one, or the phone's own share sheet -->
+<div id="shareMenu" class="hidden" onclick="if(event.target===this)shareMenuClose()" style="position:fixed;inset:0;z-index:702;background:rgba(4,6,15,0.78);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;">
+  <div style="width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));">
+    <div style="width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;"></div>
+    <div id="shareMenuTitle" style="font-family:'Russo One',sans-serif;font-size:15px;color:var(--white);margin-bottom:3px;">Share</div>
+    <div id="shareMenuSub" style="font-size:12.5px;color:var(--muted);font-weight:600;margin-bottom:12px;line-height:1.4;"></div>
+    <button id="shareMenuQueue" onclick="shareMenuPick('queue')" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;background:var(--surface2);border:1px solid rgba(0,240,255,0.35);border-radius:14px;margin-bottom:8px;cursor:pointer;font-family:inherit;">
+      <span style="font-size:26px;flex:none;">📱</span>
+      <span style="flex:1;min-width:0;"><span style="display:block;font-weight:800;font-size:15px;color:var(--white);">Text people one by one</span><span id="shareMenuQueueSub" style="display:block;font-size:12px;color:var(--muted);font-weight:600;line-height:1.35;margin-top:2px;"></span></span>
+      <span style="flex:none;color:var(--cyan);font-weight:800;font-size:18px;">›</span>
+    </button>
+    <button id="shareMenuNative" onclick="shareMenuPick('native')" style="display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;margin-bottom:8px;cursor:pointer;font-family:inherit;">
+      <span style="font-size:26px;flex:none;">📤</span>
+      <span style="flex:1;min-width:0;"><span style="display:block;font-weight:800;font-size:15px;color:var(--white);">Share anywhere</span><span style="display:block;font-size:12px;color:var(--muted);font-weight:600;line-height:1.35;margin-top:2px;">Messages, WhatsApp, Instagram, or copy the link</span></span>
+      <span style="flex:none;color:var(--cyan);font-weight:800;font-size:18px;">›</span>
+    </button>
+    <button onclick="shareMenuClose()" style="width:100%;padding:12px;background:transparent;color:var(--muted);border:none;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;">Cancel</button>
+  </div>
+</div>
+<!-- TEXT QUEUE, opened from Share. The queue card itself lives in the admin page and is carried in here while this is open. -->
+<div id="tqSheet" class="hidden" style="position:fixed;inset:0;z-index:700;background:var(--bg);overflow-y:auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));overscroll-behavior:contain;overflow-x:hidden;touch-action:pan-y;">
+  <div style="max-width:560px;margin:0 auto;">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+      <button id="tqSheetBack" onclick="tqSheetClose()" style="background:transparent;border:1px solid var(--border);color:var(--muted);border-radius:10px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;">← Back</button>
+      <div style="font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;color:var(--white);text-transform:uppercase;">📱 Text Queue</div>
+    </div>
+    <div id="tqSheetBody"></div>
   </div>
 </div>
 
@@ -2154,7 +2185,7 @@
     </div>
     <div class="adsec-card" id="adTextQueueCard">
       <div style="font-family:'Russo One',sans-serif;font-size:11px;letter-spacing:2px;color:var(--aqua);text-transform:uppercase;margin-bottom:4px;">📱 Text queue · from your phone</div>
-      <div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:8px;line-height:1.45;">Line up a personal text to everyone at a level: app players plus the pickleball people from your own contacts (📇). Anyone you texted in the last few days is already checked off. Edit any one, then tap Text to open Messages with it ready; it checks off and moves to the next. Use {first} for their first name, {level} for the level, {games} for the games you tick below (with one link to them), {app} for the app link.</div>
+      <div id="tqHelp" style="font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:8px;line-height:1.45;">Line up a personal text to everyone at a level: app players plus the pickleball people from your own contacts (📇). Anyone you texted in the last few days is already checked off. Edit any one, then tap Text to open Messages with it ready; it checks off and moves to the next. Use {first} for their first name, {level} for the level, {games} for the games you tick below (with one link to them), {app} for the app link.</div>
       <div style="display:flex;gap:6px;align-items:center;margin-bottom:6px;">
         <select class="finput" id="tqMin" style="flex:1;margin-bottom:0;padding:10px;font-size:13px;color-scheme:dark;"><option value="5.0">5.0+ players</option><option value="4.5">4.5+ players</option><option value="4.3" selected>4.3+ players</option><option value="4.0">4.0+ players</option><option value="3.5">3.5+ players</option><option value="0">Everyone with a number</option></select>
       </div>
@@ -2163,6 +2194,7 @@
 
 Would love to link, reserve a spot here!
 {app}?p=games</textarea>
+      <div style="text-align:right;margin:-2px 0 8px;"><span id="tqTplResetBtn" onclick="tqTplReset()" style="cursor:pointer;font-size:11px;color:var(--muted);font-weight:700;text-decoration:underline;">Reset message</span></div>
       <button onclick="tqBuild()" style="display:block;width:100%;padding:11px;background:linear-gradient(135deg,var(--aqua),var(--cyan));color:#04060F;border:none;border-radius:10px;font-family:'Russo One',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Build queue</button>
       <div id="tqList" style="margin-top:10px;"></div>
     </div>
@@ -6024,20 +6056,52 @@ function _tqLoad() { try { const v = JSON.parse(localStorage.getItem(_tqKey) || 
 window.tqGamesText = function(sids, pool) {
   const app = location.origin + location.pathname.replace(/[^\/]*$/, '');
   const picked = (pool || []).filter(s => (sids || []).includes(s.sid));
-  if (!picked.length) return 'Grab a spot in the app: ' + app;
-  const link = app + '?p=games&g=' + picked.map(s => s.sid).join(',');
-  return picked.map(s => (s.title || 'Pickleball') + ' · ' + sessWhen(s) + (s.location ? ' @ ' + s.location : '')).join('\n') + '\n\n' + (picked.length > 1 ? 'Both are here, grab a spot: ' : 'Grab a spot here: ') + link;
+  if (!picked.length) return 'See the games and grab a spot: ' + app + '?p=games';
+  const link = picked.length === 1 ? app + '?s=' + picked[0].sid : app + '?p=games&g=' + picked.map(s => s.sid).join(',');
+  return picked.map(s => (s.title || 'Pickleball') + ' · ' + sessWhen(s) + (s.location ? ' @ ' + s.location : '')).join('\n') + '\n\n' + (picked.length > 2 ? 'They are all here, grab a spot: ' : picked.length === 2 ? 'Both are here, grab a spot: ' : 'Grab a spot here: ') + link;
 };
-window.tqRemember = function() {
-  if (window._tqRemInit) return; const t = document.getElementById('tqTpl'), m = document.getElementById('tqMin'); if (!t || !m) return; window._tqRemInit = true;
-  try { const sv = localStorage.getItem('pbt_tqTpl2'); if (sv) t.value = _tqNoIntro(sv); const mv = localStorage.getItem('pbt_tqMin'); if (mv && [...m.options].some(o => o.value === mv)) m.value = mv; } catch (e) {}
-  t.addEventListener('input', () => { try { localStorage.setItem('pbt_tqTpl2', t.value); } catch (e) {} });
-  m.addEventListener('change', () => { try { localStorage.setItem('pbt_tqMin', m.value); } catch (e) {} });
+// The queue opens in three places: Mike's admin page ('admin'), Share on the Games page ('games') and Share on one game ('game').
+// Mike can line up anyone on the app plus his own contacts. Every other member lines up their friends on the app.
+window.tqCanQueue = () => !!(currentUser && userProfile && userProfile.name);
+window._tqCtx = { kind: 'admin' };
+const TQ_TPL = { game: 'Hey {first}! Want to play pickleball?\n\n{games}', games: 'Hey {first}! Want to play pickleball? Here is what\'s coming up:\n\n{games}' };
+const TQ_HELP_ADMIN = 'Pick a level and edit the message. Anyone you texted in the last few days is already checked off. Tap Text on each person and Messages opens with it ready. {first} is their first name and {games} is whatever you tick below, with the link.';
+const TQ_HELP_FRIENDS = 'Text your friends on the app one at a time, from your own phone. Pick a level and edit the message. Tap Text and Messages opens with it ready: add that friend from your contacts and send. {first} is their first name and {games} is whatever you tick below, with the link.';
+const _tqKind = () => (window._tqCtx && window._tqCtx.kind) || 'admin';
+const _tqTplKey = () => ({ game: 'pbt_tqTpl_game', games: 'pbt_tqTpl_games' })[_tqKind()] || 'pbt_tqTpl2';
+const _tqMinKey = () => isAdmin() ? 'pbt_tqMin' : 'pbt_tqMin_f';
+const _tqK = r => (r && r.ph) ? String(r.ph).replace(/\D/g, '') : 'u_' + (r && r.uid);   // one key per person: their number, or their account when there is no number
+// Level list, message and help text for wherever the card is showing right now. Each place keeps its own message.
+window.tqSetup = function() {
+  const t = document.getElementById('tqTpl'), m = document.getElementById('tqMin'), help = document.getElementById('tqHelp'); if (!t || !m) return;
+  const kind = _tqKind(), adm = isAdmin();
+  if (!window._tqHome) window._tqHome = { tpl: t.defaultValue || t.value, help: help ? help.innerHTML : '', min: m.innerHTML };
+  if (!window._tqRemInit) { window._tqRemInit = true;
+    t.addEventListener('input', () => { try { localStorage.setItem(_tqTplKey(), t.value); } catch (e) {} });
+    m.addEventListener('change', () => { try { localStorage.setItem(_tqMinKey(), m.value); } catch (e) {} }); }
+  m.innerHTML = adm ? window._tqHome.min : '<option value="0">All my friends</option><option value="5.0">5.0+ friends</option><option value="4.5">4.5+ friends</option><option value="4.0">4.0+ friends</option><option value="3.5">3.5+ friends</option>';
+  let mv = null, sv = null; try { mv = localStorage.getItem(_tqMinKey()); sv = localStorage.getItem(_tqTplKey()); } catch (e) {}
+  m.value = (mv && [...m.options].some(o => o.value === mv)) ? mv : (adm ? '4.3' : '0');
+  t.value = sv ? (kind === 'admin' ? _tqNoIntro(sv) : sv) : (TQ_TPL[kind] || window._tqHome.tpl);
+  if (help) help.innerHTML = kind === 'admin' ? window._tqHome.help : (adm ? TQ_HELP_ADMIN : TQ_HELP_FRIENDS);
+};
+window.tqRemember = function() { if (!window._tqRemInit) window.tqSetup(); };
+window.tqTplReset = function() {
+  const t = document.getElementById('tqTpl'); if (!t) return;
+  try { localStorage.removeItem(_tqTplKey()); } catch (e) {}
+  t.value = TQ_TPL[_tqKind()] || (window._tqHome && window._tqHome.tpl) || ''; copiedToast('Message reset');
 };
 window.tqGamesRender = async function() {
-  const el = document.getElementById('tqGames'); if (!el || !isAdmin()) return;
+  const el = document.getElementById('tqGames'); if (!el || !window.tqCanQueue()) return;
   try { window.tqRemember(); } catch (e) {}
+  const ctx = window._tqCtx;
   let up = []; try { up = (await _upcoming()).filter(s => s.visibility !== 'private'); } catch (e) {}
+  if (ctx && ctx.kind === 'game' && ctx.sid) {   // the game being shared leads the list, even an unlisted one
+    let g = up.find(s => s.sid === ctx.sid);
+    if (!g) { try { const s = (await get(ref(db, 'sessions/' + ctx.sid))).val(); if (s) g = _sessSummary(ctx.sid, s); } catch (e) {} }
+    if (g) up = [g].concat(up.filter(s => s.sid !== ctx.sid));
+  }
+  if (ctx !== window._tqCtx) return;   // closed or reopened somewhere else while loading
   window._tqPool = up; window._tqPick = (window._tqPick || []).filter(id => up.some(s => s.sid === id));
   if (!up.length) { el.innerHTML = '<div style="font-size:11.5px;color:var(--muted);font-weight:600;">No upcoming public games to share yet.</div>'; return; }
   el.innerHTML = '<div style="font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px;">Games to share:</div>' + up.slice(0, 10).map(s => '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);margin-bottom:4px;cursor:pointer;font-size:12.5px;color:var(--white);font-weight:700;"><input type="checkbox" ' + (window._tqPick.includes(s.sid) ? 'checked' : '') + ' onchange="tqPickGame(\'' + s.sid + '\', this.checked)" style="width:18px;height:18px;accent-color:var(--cyan);flex-shrink:0;"><span>' + escInfo(s.title || 'Session') + ' <span style="color:var(--muted);font-weight:600;">· ' + escInfo(sessWhen(s)) + '</span></span></label>').join('')
@@ -6046,7 +6110,7 @@ window.tqGamesRender = async function() {
 window.tqPickGame = function(sid, on) { const p = new Set(window._tqPick || []); if (on) p.add(sid); else p.delete(sid); window._tqPick = [...p]; };
 window.tqCopyGamesLink = async function() {
   const app = location.origin + location.pathname.replace(/[^\/]*$/, '');
-  const ids = window._tqPick || []; const url = app + '?p=games' + (ids.length ? '&g=' + ids.join(',') : '');
+  const ids = window._tqPick || []; const url = ids.length === 1 ? app + '?s=' + ids[0] : app + '?p=games' + (ids.length ? '&g=' + ids.join(',') : '');
   const ok = await copyTextRobust(url); copiedToast(ok ? '✓ Link copied' : url);
 };
 window.tqFill = function(tpl, r, lvlLabel) {
@@ -6098,32 +6162,69 @@ window.tqCandidates = async function(min) {
   const lead = extra.filter(x => x.ord < 50), rest = extra.filter(x => x.ord >= 50);   // the most likely yeses lead, then app players by level, then everyone else
   return { rows: lead.concat(out, rest), noNum, hidden };
 };
+// A member's queue: the people in their Friends tab (following or followers), by level. No phone numbers leave the app:
+// Text opens Messages with the words ready and the member picks that friend from their own contacts.
+window.tqFriends = async function(min) {
+  try { if (!lbData) await loadLeaderboardData(); } catch (e) {}
+  let rm = {}; try { rm = window.pbtRatingsFor('doubles') || {}; } catch (e) {}
+  const dir = await loadChatDir(true); const me = currentUser.uid;
+  let fo = {}, fr = {}, flags = {};
+  try { fo = (await get(ref(db, 'follows/' + me))).val() || {}; } catch (e) {}
+  try { fr = (await get(ref(db, 'followers/' + me))).val() || {}; } catch (e) {}
+  try { flags = (await get(ref(db, 'users/' + me + '/textFlags'))).val() || {}; } catch (e) {}
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10), hidden = [], out = [];
+  for (const uid of Object.keys(Object.assign({}, fr, fo))) {
+    const d = dir[uid]; if (uid === me || !d || !d.name || d.unclaimed) continue;
+    const r = rm[String(d.name).trim().toLowerCase()];
+    const lvl = r ? r.rating : (parseFloat(d.dupr) || 0);
+    if (min > 0 && !(lvl >= min - 1e-9)) continue;
+    const f = flags['u_' + uid];
+    if (f && f.dnc) { hidden.push(d.name + ' (never text)'); continue; }
+    if (f && f.until && f.until >= today) { hidden.push(d.name + ' (' + (f.why || 'out') + ' until ' + f.until.slice(5) + ')'); continue; }
+    if (d.awayUntil && d.awayUntil >= today) { hidden.push(d.name + ' (away until ' + String(d.awayUntil).slice(5) + ')'); continue; }
+    out.push({ uid, name: d.name, lvl: lvl ? +lvl.toFixed(2) : null, basis: r ? 'DPR' : (lvl ? 'DUPR' : ''), friend: true });
+  }
+  out.sort((a, b) => (b.lvl || 0) - (a.lvl || 0) || a.name.localeCompare(b.name));
+  return { rows: out, noNum: 0, hidden };
+};
 window.tqBuild = async function() {
-  if (!isAdmin()) return;
+  if (!window.tqCanQueue()) return;
+  const adm = isAdmin(), ctx = window._tqCtx || { kind: 'admin' };
   const min = parseFloat(document.getElementById('tqMin').value) || 0;
   const tpl = document.getElementById('tqTpl').value || '';
   const lvlLabel = min > 0 ? min.toFixed(1) + '+' : '';
   const prev = window._tq || _tqLoad();
   if (prev && prev.rows.some(r => r.status === 'todo') && !confirm('Start a new queue? Your current one still has unsent texts.')) return;
   document.getElementById('tqList').innerHTML = '<div style="color:var(--muted);font-weight:600;font-size:12px;">Finding players…</div>';
-  const { rows, noNum, hidden } = await window.tqCandidates(min);
-  const recent = {}, cut = Date.now() - 4 * 86400000, dg = p => String(p || '').replace(/\D/g, '');
+  const found = adm ? await window.tqCandidates(min) : await window.tqFriends(min);
+  let rows = found.rows; const noNum = found.noNum, hidden = found.hidden || [];
+  // one game ticked → the people already in it don't need the text
+  const pick = (window._tqPick || []).filter(id => (window._tqPool || []).some(s => s.sid === id));
+  if (pick.length === 1) { try { const s = (await get(ref(db, 'sessions/' + pick[0]))).val() || {}; const inIt = _arr(s.roster).concat(_arr(s.waitlist));
+      const us = new Set(inIt.map(x => x.uid).filter(Boolean)), ns = new Set(inIt.map(x => String(x.name || '').trim().toLowerCase()).filter(Boolean));
+      rows = rows.filter(r => { const isIn = us.has(r.uid) || ns.has(String(r.name || '').trim().toLowerCase()); if (isIn) hidden.push(r.name + ' (already in)'); return !isIn; }); } catch (e) {} }
+  const recent = {}, cut = Date.now() - 4 * 86400000;
   try { const lg = (await get(ref(db, 'users/' + currentUser.uid + '/textLog'))).val() || {}; for (const [k, t] of Object.entries(lg)) if (+t > cut) recent[k] = +t; } catch (e) {}
-  if (prev) prev.rows.forEach(r => { if (r.status === 'sent' && r.sentAt > cut) recent[dg(r.ph)] = Math.max(recent[dg(r.ph)] || 0, r.sentAt); });
-  const built = rows.map(r => { const t = recent[dg(r.ph)]; return Object.assign(r, { msg: window.tqFill(tpl, r, lvlLabel), status: t ? 'sent' : 'todo' }, t ? { sentAt: t, earlier: true } : {}); });   // opted-out = no automated texts; a personal text from you is still fine, so they stay in
-  window._tq = { at: Date.now(), min, noNum, hidden: hidden || [], rows: built.filter(r => r.status === 'todo').concat(built.filter(r => r.status !== 'todo')) };
+  if (prev && (!prev.uid || prev.uid === currentUser.uid)) prev.rows.forEach(r => { if (r.status === 'sent' && r.sentAt > cut) recent[_tqK(r)] = Math.max(recent[_tqK(r)] || 0, r.sentAt); });
+  const built = rows.map(r => { const t = recent[_tqK(r)]; return Object.assign(r, { msg: window.tqFill(tpl, r, lvlLabel), status: t ? 'sent' : 'todo' }, t ? { sentAt: t, earlier: true } : {}); });   // opted-out = no automated texts; a personal text from you is still fine, so they stay in
+  window._tq = { at: Date.now(), uid: currentUser.uid, ctx: { kind: ctx.kind || 'admin', sid: ctx.sid || null }, friends: !adm, min, noNum, hidden, rows: built.filter(r => r.status === 'todo').concat(built.filter(r => r.status !== 'todo')) };
   _tqSave(); window.tqRender();
+  if (ctx.kind !== 'admin') setTimeout(window.tqFocusNext, 60);
 };
 window.tqRender = function() {
   const el = document.getElementById('tqList'); if (!el) return;
-  const q = window._tq || (window._tq = _tqLoad());
+  let q = window._tq || (window._tq = _tqLoad());
+  if (q && q.uid && currentUser && q.uid !== currentUser.uid) q = null;   // another account's queue on a shared phone stays out of sight
+  const ctx = window._tqCtx || { kind: 'admin' };
+  if (q && ctx.kind !== 'admin' && !(q.ctx && q.ctx.kind === ctx.kind && (q.ctx.sid || null) === (ctx.sid || null))) q = null;   // opened from Share: only the queue built right here
   if (!q) { el.innerHTML = ''; return; }
   const todo = q.rows.filter(r => r.status === 'todo').length, sent = q.rows.filter(r => r.status === 'sent').length;
   const btn = (fn, lbl, prim) => '<button onclick="' + fn + '" style="padding:8px 12px;' + (prim ? 'background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;' : 'background:transparent;border:1px solid var(--border);color:var(--muted);') + 'border-radius:9px;font-family:\'Russo One\',sans-serif;font-size:10.5px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">' + lbl + '</button>';
   let h = '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;"><div style="font-weight:800;font-size:12.5px;color:var(--white);">' + sent + ' sent · ' + todo + ' to go</div>' + btn('tqClear()', 'Clear') + '</div>';
+  if (q.friends && todo) h += '<div style="font-size:11.5px;color:var(--muted);font-weight:600;margin-bottom:8px;line-height:1.45;">Tap Text and Messages opens with it ready. Add that friend from your contacts, then send.</div>';
   if (q.noNum) h += '<div style="font-size:11.5px;color:var(--yellow);font-weight:700;margin-bottom:8px;">' + q.noNum + ' player' + (q.noNum === 1 ? '' : 's') + ' at this level have no number on file.</div>';
-  if (q.hidden && q.hidden.length) h += '<details style="margin-bottom:8px;"><summary style="font-size:11.5px;color:var(--muted);font-weight:700;cursor:pointer;">' + q.hidden.length + ' left out (away, injured or never text)</summary><div style="font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.6;margin-top:4px;">' + q.hidden.map(escInfo).join('<br>') + '</div></details>';
-  if (!q.rows.length) h += '<div style="color:var(--muted);font-weight:600;font-size:12px;">Nobody at this level has a number on file.</div>';
+  if (q.hidden && q.hidden.length) h += '<details style="margin-bottom:8px;"><summary style="font-size:11.5px;color:var(--muted);font-weight:700;cursor:pointer;">' + q.hidden.length + ' left out (already in, away, injured or never text)</summary><div style="font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.6;margin-top:4px;">' + q.hidden.map(escInfo).join('<br>') + '</div></details>';
+  if (!q.rows.length) h += '<div style="color:var(--muted);font-weight:600;font-size:12px;line-height:1.5;">' + (q.friends ? (q.hidden && q.hidden.length ? 'Nobody else to text at this level.' : 'No friends at this level yet. Tap any player\'s name and hit + Follow, and they show up here.') : 'Nobody at this level has a number on file.') + '</div>';
   q.rows.forEach((r, i) => {
     const lvl = (r.lvl ? ' · ' + r.lvl.toFixed(2) + ' ' + r.basis : '') + (r.crm ? ' · 📇' : '') + (r.optedOut ? ' · 🔕 no automated texts' : '') + (r.earlier && r.status === 'sent' ? ' · already texted' : '');
     if (r.status !== 'todo') {
@@ -6131,10 +6232,10 @@ window.tqRender = function() {
       return;
     }
     h += '<div id="tqr' + i + '" style="scroll-margin-top:84px;padding:10px;border-radius:12px;background:var(--surface2);border:1px solid rgba(0,240,255,0.3);margin-bottom:8px;">'
-      + '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-weight:800;font-size:13.5px;color:var(--white);">' + escInfo(r.name) + '<span style="font-size:11px;color:var(--muted);font-weight:600;">' + escInfo(lvl) + '</span></span><span style="font-size:11.5px;color:var(--muted);font-weight:600;">' + escInfo(r.ph) + '</span></div>'
+      + '<div style="display:flex;justify-content:space-between;gap:8px;margin-bottom:6px;"><span style="font-weight:800;font-size:13.5px;color:var(--white);">' + escInfo(r.name) + '<span style="font-size:11px;color:var(--muted);font-weight:600;">' + escInfo(lvl) + '</span></span><span style="font-size:11.5px;color:var(--muted);font-weight:600;">' + escInfo(r.ph || '') + '</span></div>'
       + (r.note ? '<div style="font-size:11.5px;color:var(--yellow);font-weight:700;margin:-2px 0 6px;line-height:1.35;">' + escInfo(r.note) + '</div>' : '')
       + '<textarea id="tqm' + i + '" oninput="tqEdit(' + i + ',this.value)" rows="3" style="width:100%;box-sizing:border-box;padding:8px 10px;background:rgba(4,6,15,0.4);border:1px solid var(--border);border-radius:9px;font-size:13px;color:var(--white);font-weight:600;font-family:inherit;line-height:1.4;resize:vertical;">' + escInfo(r.msg) + '</textarea>'
-      + '<div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;">' + btn('tqNever(' + i + ')', 'Never') + btn('tqLater(' + i + ')', 'Not for now') + btn('tqSkip(' + i + ')', 'Skip') + btn('tqSend(' + i + ')', 'Text ▸', true) + '</div></div>';
+      + '<div style="display:flex;gap:6px;margin-top:6px;justify-content:flex-end;">' + btn('tqNever(' + i + ')', 'Never') + (r.ph ? btn('tqLater(' + i + ')', 'Not for now') : '') + btn('tqSkip(' + i + ')', 'Skip') + btn('tqSend(' + i + ')', 'Text ▸', true) + '</div></div>';
   });
   el.innerHTML = h;
 };
@@ -6152,11 +6253,12 @@ window.tqSend = function(i) {
   const q = window._tq; const r = q && q.rows[i]; if (!r) return;
   const ta = document.getElementById('tqm' + i); if (ta) r.msg = ta.value;
   const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-  const href = 'sms:' + r.ph + (ios ? '&' : '?') + 'body=' + encodeURIComponent(r.msg || '');
+  const href = 'sms:' + (r.ph || '') + (ios ? '&' : '?') + 'body=' + encodeURIComponent(r.msg || '');   // no number on a friend's row: Messages opens with the words and the sender picks the person
   r.status = 'sent'; r.sentAt = Date.now(); q.lastSendAt = r.sentAt;
   q.rows = q.rows.filter(x => x.status === 'todo').concat([r], q.rows.filter(x => x.status !== 'todo' && x !== r));   // done ones drop below, so the next person is always first
   _tqSave(); window.tqRender();
-  try { if (currentUser) set(ref(db, 'users/' + currentUser.uid + '/textLog/' + String(r.ph).replace(/\D/g, '')), r.sentAt).catch(() => {}); } catch (e) {}
+  try { if (currentUser) set(ref(db, 'users/' + currentUser.uid + '/textLog/' + _tqK(r)), r.sentAt).catch(() => {}); } catch (e) {}
+  try { if (window.tqSheetIsOpen()) window.tqSheetMark(); } catch (e) {}
   window.tqFocusNext();
   (window._go || (u => { window.location.href = u; }))(href);
 };
@@ -6169,19 +6271,19 @@ window.tqFocusNext = function() {
 window.tqFocusIfRecent = function() { const q = window._tq || _tqLoad(); if (q && q.lastSendAt && Date.now() - q.lastSendAt < 30 * 60000) [150, 600, 1300].forEach(ms => setTimeout(window.tqFocusNext, ms)); };
 document.addEventListener('visibilitychange', () => { if (!document.hidden) window.tqFocusIfRecent(); });
 window.addEventListener('pageshow', () => window.tqFocusIfRecent());
-window.tqFlag = async function(ph, f) { if (!currentUser) return; await set(ref(db, 'users/' + currentUser.uid + '/textFlags/' + String(ph).replace(/\D/g, '')), f ? Object.assign({ at: Date.now() }, f) : null); };
+window.tqFlag = async function(k, f) { if (!currentUser) return; const key = /^u_/.test(String(k)) ? String(k) : String(k).replace(/\D/g, ''); await set(ref(db, 'users/' + currentUser.uid + '/textFlags/' + key), f ? Object.assign({ at: Date.now() }, f) : null); };
 window.tqLater = async function(i) {
   const q = window._tq, r = q && q.rows[i]; if (!r) return;
   const wk = parseFloat(prompt('Leave ' + r.name + ' out for how many weeks?', '3')); if (!(wk > 0)) return;
   const why = (prompt('Why? (injured, out of town, busy…)', 'out') || 'out').slice(0, 40);
   const until = new Date(Date.now() + wk * 7 * 86400000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-  try { await window.tqFlag(r.ph, { until, why }); } catch (e) { alert('Could not save: ' + (e.message || e)); return; }
+  try { await window.tqFlag(_tqK(r), { until, why }); } catch (e) { alert('Could not save: ' + (e.message || e)); return; }
   (q.hidden = q.hidden || []).push(r.name + ' (' + why + ' until ' + until.slice(5) + ')'); q.rows.splice(i, 1); _tqSave(); window.tqRender(); copiedToast('😴 ' + r.name + ' is out of your queue until ' + until.slice(5));
 };
 window.tqNever = async function(i) {
   const q = window._tq, r = q && q.rows[i]; if (!r) return;
   if (!confirm('Never text ' + r.name + ' from the queue again?')) return;
-  try { await window.tqFlag(r.ph, { dnc: true }); } catch (e) { alert('Could not save: ' + (e.message || e)); return; }
+  try { await window.tqFlag(_tqK(r), { dnc: true }); } catch (e) { alert('Could not save: ' + (e.message || e)); return; }
   (q.hidden = q.hidden || []).push(r.name + ' (never text)'); q.rows.splice(i, 1); _tqSave(); window.tqRender(); copiedToast('🚫 ' + r.name + ' will not be in your queue again');
 };
 window.crmPatch = async function(flags, contacts) {
@@ -6193,6 +6295,65 @@ window.crmPatch = async function(flags, contacts) {
 window.tqSkip = function(i) { const q = window._tq; if (q && q.rows[i]) { q.rows[i].status = 'skip'; _tqSave(); window.tqRender(); } };
 window.tqUndo = function(i) { const q = window._tq; if (q && q.rows[i]) { q.rows[i].status = 'todo'; _tqSave(); window.tqRender(); } };
 window.tqClear = function() { if (window._tq && window._tq.rows.some(r => r.status === 'todo') && !confirm('Clear this queue? Unsent texts are dropped.')) return; window._tq = null; try { localStorage.removeItem(_tqKey); } catch (e) {} window.tqRender(); };
+// ═══════════ 📤 SHARE, TWO WAYS ═══════════
+// Share on the Games page and on a game opens a small menu: text people one by one (the queue), or the phone's own share sheet.
+window.shareNative = function(ctx) { if (ctx && ctx.kind === 'game' && ctx.sid) return window.shareSession(ctx.sid); if (typeof window.shareGamesPage === 'function') window.shareGamesPage(); };
+window.shareMenuOpen = function(ctx) {
+  const ov = document.getElementById('shareMenu'); if (!ov || !window.tqCanQueue()) { window.shareNative(ctx); return; }
+  window._shareCtx = ctx;
+  document.getElementById('shareMenuTitle').textContent = ctx.kind === 'game' ? 'Share this game' : 'Share the games';
+  document.getElementById('shareMenuSub').textContent = ctx.label || (ctx.kind === 'game' ? '' : 'Everything on Games to Join');
+  document.getElementById('shareMenuQueueSub').textContent = isAdmin() ? 'Pick a level, edit the message, then text each person from your phone' : 'Your friends on the app, by level. Edit the message, then text each one from your phone';
+  ov.classList.remove('hidden');
+};
+window.shareMenuClose = function() { const ov = document.getElementById('shareMenu'); if (ov) ov.classList.add('hidden'); };
+window.shareMenuPick = function(which) {
+  const ctx = window._shareCtx || { kind: 'games' }; window.shareMenuClose();
+  if (which === 'queue') window.tqSheetOpen({ kind: ctx.kind, sid: ctx.sid || null }); else window.shareNative(ctx);
+};
+window.shareSessionMenu = function(sid) {
+  sid = sid || sdCurrent; if (!sid) return;
+  const s = (window._sdLast && window._sdLast.sid === sid) ? window._sdLast.s : null;
+  const day0 = new Date(); day0.setHours(0, 0, 0, 0);
+  const over = !!(s && s.date && new Date(s.date + 'T23:59') < day0);   // a game that already happened: nothing to line people up for
+  if (!window.tqCanQueue() || over) { window.shareSession(sid); return; }
+  window.shareMenuOpen({ kind: 'game', sid, label: s ? (s.title || 'Pickleball') + ' · ' + sessWhen(s) + (s.location ? ' @ ' + s.location : '') : '' });
+};
+window.tqSheetIsOpen = function() { const sh = document.getElementById('tqSheet'); return !!(sh && !sh.classList.contains('hidden')); };
+window.tqSheetMark = function() { try { const c = window._tqCtx || {}; sessionStorage.setItem('pbt_tqOpen', JSON.stringify({ kind: c.kind, sid: c.sid || null, at: Date.now() })); } catch (e) {} };
+window.tqCardHome = function() { const card = document.getElementById('adTextQueueCard'), home = document.getElementById('adIssues'); if (card && home && home.parentNode && card.parentNode !== home.parentNode) home.parentNode.insertBefore(card, home); };
+window.tqSheetOpen = async function(ctx, restoring) {
+  const sh = document.getElementById('tqSheet'), body = document.getElementById('tqSheetBody'), card = document.getElementById('adTextQueueCard');
+  if (!sh || !body || !card || !window.tqCanQueue() || !ctx || (ctx.kind !== 'game' && ctx.kind !== 'games')) return;
+  window._tqCtx = { kind: ctx.kind, sid: ctx.sid || null };
+  body.appendChild(card);
+  window._tqPick = ctx.kind === 'game' && ctx.sid ? [ctx.sid] : [];
+  window._tqPool = [];
+  window.tqSetup();
+  sh.classList.remove('hidden'); if (!restoring) sh.scrollTop = 0;
+  window.tqSheetMark();
+  window.tqRender();
+  if (ctx.kind === 'game' && ctx.sid) { const g = document.getElementById('tqGames'); if (g) g.innerHTML = '<div style="font-size:11.5px;color:var(--muted);font-weight:600;">Loading games…</div>'; }
+  try { await window.tqGamesRender(); } catch (e) {}
+  if (restoring) window.tqFocusIfRecent();
+};
+window.tqSheetClose = function() {
+  const sh = document.getElementById('tqSheet'); if (sh) sh.classList.add('hidden');
+  try { sessionStorage.removeItem('pbt_tqOpen'); } catch (e) {}
+  window.tqCardHome();
+  window._tqCtx = { kind: 'admin' }; window._tqPick = [];
+  try { window.tqSetup(); window.tqRender(); } catch (e) {}
+  if (isAdmin()) { try { window.tqGamesRender(); } catch (e) {} }
+};
+// Back from Messages and the phone reloaded the page: put the queue back on screen where they left it.
+window.tqSheetRestore = function() {
+  let v = null; try { v = JSON.parse(sessionStorage.getItem('pbt_tqOpen') || 'null'); } catch (e) {}
+  if (!v || !v.kind || Date.now() - (v.at || 0) > 45 * 60000) { try { sessionStorage.removeItem('pbt_tqOpen'); } catch (e) {} return false; }
+  if (!window.tqCanQueue() || window.tqSheetIsOpen()) return false;
+  window.tqSheetOpen({ kind: v.kind, sid: v.sid || null }, true); return true;
+};
+(function() { let has = false; try { has = !!sessionStorage.getItem('pbt_tqOpen'); } catch (e) {} if (!has) return;
+  let n = 0; const iv = setInterval(() => { if (++n > 60) { clearInterval(iv); return; } if (window.tqCanQueue()) { clearInterval(iv); setTimeout(() => { try { window.tqSheetRestore(); } catch (e) {} }, 1200); } }, 250); })();
 window.adBroadcastFill = async function() {
   try { const sel = document.getElementById('abAud'); if (!sel) return; const up = await _upcoming(); const keep = sel.value;
     sel.innerHTML = '<option value="all">Everyone on the app</option><option value="g50">5.0+ players</option><option value="g45">4.5+ players</option><option value="g40">4.0+ players</option><option value="g35">3.5+ players</option>' + up.slice(0, 12).map(s => '<option value="' + s.sid + '">Roster: ' + escInfo(s.title) + ' · ' + escInfo(s.date) + '</option>').join(''); if (keep) sel.value = keep; } catch (e) {}
@@ -8742,7 +8903,7 @@ window.createSession = async function() {
       const _bn = document.getElementById('dupSessBanner'); if (_bn) _bn.style.display = 'none';
     }
     openSessionDetail(sid);
-    setTimeout(() => { if (confirm('Session created — you\'ve got spot #1! 🏓\n\nShare the invite link now?')) shareSession(sid); }, 400);
+    setTimeout(() => { if (confirm('Session created — you\'ve got spot #1! 🏓\n\nShare the invite link now?')) window.shareSessionMenu(sid); }, 400);
   } catch(e) { alert('Create failed: ' + (e.message||e)); }
 };
 
@@ -9026,6 +9187,7 @@ function prefillLastPhone() {
 }
 
 function renderSessionDetail(sid, s) {
+  window._sdLast = { sid, s };
   const guestBar = !currentUser
     ? '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;margin-bottom:12px;background:rgba(0,240,255,0.06);border:1px solid rgba(0,240,255,0.3);border-radius:12px;">'
       + '<span style="font-size:12.5px;color:var(--white);font-weight:600;">👋 Viewing as guest</span>'
@@ -9105,7 +9267,7 @@ function renderSessionDetail(sid, s) {
   h += renderSessionInfo(sid, s, isOwner);
 
   h += '<div style="margin-top:18px;">'
-    +'<button onclick="shareSession(\'' + sid + '\')" style="display:block;width:100%;padding:14px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-bottom:8px;">📤 Share Invite Link</button>'
+    +'<button onclick="shareSessionMenu(\'' + sid + '\')" style="display:block;width:100%;padding:14px;background:linear-gradient(135deg,var(--pink),var(--purple));color:white;border:none;border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:13px;letter-spacing:2px;text-transform:uppercase;cursor:pointer;margin-bottom:8px;">📤 Share Invite Link</button>'
     +'<div style="display:flex;gap:8px;margin-bottom:8px;">'
     +'<button onclick="inviteFriends(\'' + sid + '\')" style="flex:1;padding:12px 6px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">🎟 Invite Friends</button>'
     +'<button onclick="postSessionToChat(\'' + sid + '\')" style="flex:1;padding:12px 6px;background:transparent;border:1px solid rgba(0,240,255,0.35);color:var(--cyan);border-radius:12px;font-family:\'Russo One\',sans-serif;font-size:11px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">💬 Post to Chat</button>'
@@ -9952,6 +10114,7 @@ window.openAdminDash = async function() {
   try { window.adAvailNamesFill(); } catch (e) {}
   try { window.renderSmsCard(); } catch (e) {}
   try { window.adBroadcastFill(); } catch (e) {}
+  try { if (window.tqSheetIsOpen()) window.tqSheetClose(); else window.tqCardHome(); } catch (e) {}   // the queue card belongs here unless Share has it open
   try { window.tqRender(); window.tqFocusIfRecent(); } catch (e) {}
   try { window.tqGamesRender(); } catch (e) {}
   try { window.renderOptOuts(); } catch (e) {}
@@ -13378,6 +13541,11 @@ function tqSend(i) { if(window.tqSend && window.tqSend !== tqSend) { window.tqSe
 function tqSkip(i) { if(window.tqSkip && window.tqSkip !== tqSkip) { window.tqSkip(i); return; } __pbtWait(tqSkip, arguments); }
 function tqUndo(i) { if(window.tqUndo && window.tqUndo !== tqUndo) { window.tqUndo(i); return; } __pbtWait(tqUndo, arguments); }
 function tqClear() { if(window.tqClear && window.tqClear !== tqClear) { window.tqClear(); return; } __pbtWait(tqClear, arguments); }
+function tqTplReset() { if(window.tqTplReset && window.tqTplReset !== tqTplReset) { window.tqTplReset(); return; } __pbtWait(tqTplReset, arguments); }
+function tqSheetClose() { if(window.tqSheetClose && window.tqSheetClose !== tqSheetClose) { window.tqSheetClose(); return; } __pbtWait(tqSheetClose, arguments); }
+function shareSessionMenu(s) { if(window.shareSessionMenu && window.shareSessionMenu !== shareSessionMenu) { window.shareSessionMenu(s); return; } __pbtWait(shareSessionMenu, arguments); }
+function shareMenuPick(w) { if(window.shareMenuPick && window.shareMenuPick !== shareMenuPick) { window.shareMenuPick(w); return; } __pbtWait(shareMenuPick, arguments); }
+function shareMenuClose() { if(window.shareMenuClose && window.shareMenuClose !== shareMenuClose) { window.shareMenuClose(); return; } __pbtWait(shareMenuClose, arguments); }
 function tqEdit(i,v) { if(window.tqEdit && window.tqEdit !== tqEdit) { window.tqEdit(i,v); return; } __pbtWait(tqEdit, arguments); }
 function groupTextTournament(s) { if(window.groupTextTournament && window.groupTextTournament !== groupTextTournament) { window.groupTextTournament(s); return; } __pbtWait(groupTextTournament, arguments); }
 function gtPickTpl(k) { if(window.gtPickTpl && window.gtPickTpl !== gtPickTpl) { window.gtPickTpl(k); return; } __pbtWait(gtPickTpl, arguments); }
@@ -13461,7 +13629,8 @@ function histRenameLocal(t)  { if(window.histRenameLocal && window.histRenameLoc
 function adEditPlayerByName(n){ if(window.adEditPlayerByName && window.adEditPlayerByName !== adEditPlayerByName) { window.adEditPlayerByName(n); return; } __pbtWait(adEditPlayerByName, arguments); }
 // Share the Games to Join page itself: just the link, so it drops cleanly into a text. Opens the phone's share sheet; copies the link where there isn't one.
 var GAMES_LINK = 'https://mikek.ai/pbt/?p=games', TOURNEYS_LINK = 'https://mikek.ai/pbt/?p=tournaments', LEAGUES_LINK = 'https://mikek.ai/pbt/?p=leagues';
-function shareEventsPage() { if (window._evTab === 'tourneys') shareGamesPage(TOURNEYS_LINK, 'PB Tourney \u00b7 Tournament Finder'); else if (window._evTab === 'leagues') shareGamesPage(LEAGUES_LINK, 'PB Tourney \u00b7 Leagues'); else shareGamesPage(); }
+// Games tab, signed in: offer the two ways to share (text people one by one, or the phone's share sheet). Everything else goes straight to the share sheet.
+function shareEventsPage() { if (window._evTab === 'tourneys') shareGamesPage(TOURNEYS_LINK, 'PB Tourney \u00b7 Tournament Finder'); else if (window._evTab === 'leagues') shareGamesPage(LEAGUES_LINK, 'PB Tourney \u00b7 Leagues'); else if (window.shareMenuOpen && window.tqCanQueue && window.tqCanQueue()) window.shareMenuOpen({ kind: 'games' }); else shareGamesPage(); }
 function shareGamesPage(link, title) {
   var url = link || GAMES_LINK, done = function (msg) { try { if (window.copiedToast) window.copiedToast(msg); } catch (e) {} };
   var copy = function () {
@@ -13501,7 +13670,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = "v2026-12-14.5";
+window.BUILD_TAG = "v2026-12-16.1";
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
