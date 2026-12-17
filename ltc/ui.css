@@ -635,3 +635,27 @@ body {margin: 0}
   .lt .viewbar {min-height: 42px; padding-block: 3px}
   .lt .railHead, .lt .railEnd, .lt .backbar, .lt .toolsLine, .lt .tr.hd, .lt .dialog .dhead {position: static}
 }
+
+/* The overview is read-only. Each Edit button opens one numbered question. */
+.lt .reviewLink {align-self: flex-start; min-height: 34px}
+.lt .qaHead .h {width: 100%; align-items: flex-start}
+.lt .qaHead .sq {flex-shrink: 0}
+.lt .qaFilters {align-self: flex-start; max-width: 100%}
+.lt .qaFilters button {min-height: 35px}
+.lt .qaItem {display: grid; gap: 8px; padding: 15px 0 20px}
+.lt .qaItem:first-child {padding-top: 0}
+.lt .qaItem + .qaItem {border-top: 1px solid var(--rule)}
+.lt .qaItem h3 {font-size: 15px; line-height: 1.4; letter-spacing: -.13px}
+.lt .qaItem .textlink {min-height: 34px; flex: none; padding-inline: 6px}
+.lt .qaItem .qaText {white-space: pre-wrap; line-height: 1.55; font-size: 15px}
+.lt .qaItem .micro {font-variant-numeric: tabular-nums}
+.lt .qaItem button {scroll-margin-top: 145px}
+.lt .actionrow > * {flex-shrink: 0}
+@media (max-width: 400px) {
+  .lt .qaFilters {width: 100%}
+  .lt .qaFilters button {flex: 1; padding-inline: 5px; font-size: 12.5px}
+  .lt .actionrow .ic {display: none}
+}
+@media (pointer: coarse) {
+  .lt .qaFilters button, .lt .qaItem button, .lt .reviewLink {min-height: 42px}
+}

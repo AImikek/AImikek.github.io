@@ -155,7 +155,8 @@ function create(app){
  const callOps=p=>`<div class="h wrap ops">${phone(p)}${email(p,true)}${B('begin:'+p.id,'Call guide','clipboard','faint','Open the guided call')}</div>`;
  const noteField=p=>`<div class="v g6"><div class="h between"><label class="lbl">Call notes</label><span data-hist="${p.id}">${pane!=='history'&&(p.notes.length>1||p.nextHistory.length)?B('history:'+p.id,'History ('+p.notes.length+')','clock','textlink tiny'):''}</span></div>${input(p,'entry','Call notes','Add a note or call outcome…',2)}</div>`;
  const step=p=>`<div class="stepBox">${I('target')}<label class="fill"><div class="cap">Next step<span class="tinyTime" data-timestamp="${p.id}">${e(p.nextTime)}</span></div><textarea data-step rows="1" data-k="next" data-id="${p.id}" aria-label="Next step" placeholder="Add the next action…">${e(p.next)}</textarea></label>${iconBtn('editstep','edit','Edit next step')}</div>`;
- const log=p=>`<div class="v log">${step(p)}${duo(p)}${noteField(p)}<div data-latest="${p.id}">${memo(p)}</div></div>${saved(p)}`;
+ const review=p=>count(p)?B('answers:'+p.id,`Review answers <span class="count">${count(p)}</span>`,'list','textlink reviewLink'):'';
+ const log=p=>`<div class="v log">${step(p)}${review(p)}${duo(p)}${noteField(p)}<div data-latest="${p.id}">${memo(p)}</div></div>${saved(p)}`;
  const contact=p=>`<div class="v">${field(p,'phone','Phone','Phone',0,'tel')}${field(p,'email','Email address','Email',0,'email')}${field(p,'site','Website','Website')}<div class="h wrap">${p.site?B('site','Website ↗','','textlink'):''}${p.linkedin?B('linkedin','LinkedIn ↗','','textlink'):''}</div>${field(p,'fit','Why this attorney','Practice and experience',2)}<div class="h wrap">${B('edit:'+p.id,'Edit full record','edit','outline')}${B('plain:'+p.id,'Blank email','mail','outline')}</div></div>`;
  function file(p,mode=tab){
   if(!p)return `<div class="empty desktop">${I('user')}Choose an attorney</div>`;
@@ -183,21 +184,25 @@ function create(app){
    <div class="tableBox" role="table" aria-label="${matter[m]} attorneys"><div class="tr hd" role="row">${B('byname','Attorney '+I('sort','mini'),'','','Sort by name')}<span>Decision</span><span>Fee</span><span>Next step</span>${B('bydate','Updated '+I('sort','mini'),'','updated','Sort by last edit')}<span style="text-align:right">Contact</span></div>${a.map(row).join('')||noResults()}</div>
    <div class="h between tfoot"><span>${a.length} of ${total} attorneys</span>${B(full?'collapse':'expand',full?'Collapse all':'Expand all',full?'collapse':'expand','small')}</div></main>`
  }
+ function firstAction(p){
+  if(count(p))return B('answers:'+p.id,'Review answers','list','outline');
+  return guide?B('stage:0','Opening','prev','outline'):B('tab:0','Call log','prev','outline')
+ }
  function question(p){
   const qs=qsets[p.m],k=p.q,[topic,t]=qs[k],has=p.answers[k]?.trim(),end=k===qs.length-1;
   return `<div class="question">
-   <div class="v g12"><div class="h between"><span class="kicker">${topic}</span>${B('questions:'+p.id,'All questions '+progress(p),'list','small faint')}</div>
+   <div class="v g12"><div class="h between wrap"><span class="kicker">${e(topic)}</span>${B('questions:'+p.id,'All questions '+progress(p),'list','small lit')}</div>
    <div class="progressRow" aria-hidden="true">${qs.map((x,i)=>`<span data-segment="${i}" class="${i===k?'now':p.answers[i]?.trim()?'done':''}"></span>`).join('')}</div></div>
-   <div class="v g6"><span class="minor faint">Question ${k+1} of ${qs.length}</span><h2>${e(t)}</h2></div>
+   <div class="v g6" aria-live="polite"><span class="minor faint">Question ${k+1} of ${qs.length}</span><h2>${e(t)}</h2></div>
    <label class="field" style="flex:0 0 auto"><span class="h between"><span class="lbl">Answer</span><span class="micro faint" data-save="${p.id}">${p.stamps[k]?e(p.stamps[k]):has?'Recorded':'Autosaves'}</span></span>
-    <textarea data-k="answer" data-id="${p.id}" aria-label="Answer to question ${k+1}" placeholder="Type what they say…" class="box" rows="${guide?4:3}">${e(p.answers[k])}</textarea></label>
-    <div class="h between actionrow">${B('qprev','Previous','prev','outline','',''+(k===0?'disabled':''))}<div class="h g6">${B('qnext',(end?'Wrap up':'Next question')+I('arrow'),'','solid')}</div></div>
+    <textarea data-k="answer" data-q="${k}" data-id="${p.id}" aria-label="Answer to question ${k+1}" placeholder="Type what they say…" class="box" rows="${guide?4:3}">${e(p.answers[k])}</textarea></label>
+    <div class="h between actionrow">${k?B('qprev','Previous','prev','outline'):`<span data-first-action>${firstAction(p)}</span>`}${B('qnext',(end?'Wrap up':'Next question')+I('arrow'),'','solid')}</div>
    </div>`;
  }
  function opener(p){
-  return `<div class="v g20"><div class="kicker">Opening script</div><p class="excerpt">“${intros[p.m]}”</p><div class="minirow v g6"><h3>Conflict check</h3><p>${parties[p.m]}</p><div class="h wrap">${check('clearance:'+p.id,'Firm confirmed no conflicts',p.cleared)}</div></div><p class="notice">${p.m?'Call first. Share the demand letter only after clearance.':'Share the brief and its access details separately after clearance.'}</p><div class="h end">${B('stage:1','Go to questions '+I('arrow'),'','solid')}</div></div>`
+  return `<div class="v g20"><div class="kicker">Opening script</div><p class="excerpt">“${intros[p.m]}”</p><div class="minirow v g6"><h3>Conflict check</h3><p>${parties[p.m]}</p><div class="h wrap">${check('clearance:'+p.id,'Firm confirmed no conflicts',p.cleared)}</div></div><p class="notice">${p.m?'Call first. Share the demand letter only after clearance.':'Share the brief and its access details separately after clearance.'}</p><div class="h wrap ${count(p)?'between':'end'}">${review(p)}${B('stage:1','Go to questions '+I('arrow'),'','solid')}</div></div>`
  }
- const outcome=p=>`<div class="v"><div class="h between"><h2>Wrap up</h2>${status(p)}</div>${duo(p)}${field(p,'next','Next step','What happens next?',2)}${noteField(p)}${saved(p)}<div class="h between wrap">${B('history:'+p.id,'Past notes','clock','textlink')}${B('finish','Finish call '+I('check'),'','solid')}</div></div>`;
+ const outcome=p=>`<div class="v"><div class="h between"><h2>Wrap up</h2>${status(p)}</div>${review(p)}${duo(p)}${field(p,'next','Next step','What happens next?',2)}${noteField(p)}${saved(p)}<div class="h between wrap">${B('history:'+p.id,'Past notes','clock','textlink')}${B('finish','Finish call '+I('check'),'','solid')}</div></div>`;
  function coaching(p){
   if(!p)return `<div class="h between" style="padding:16px">${B('queue','Call queue','list','outline')}</div>${noResults()}`;
   return `<main class="coach"><aside class="side"><div class="h between"><div>${B('queue','Call queue','list','jump')}</div>${recordNav()}</div>
@@ -217,7 +222,26 @@ function create(app){
  function contactEditor(p,isNew){
   return `${heading(isNew?'Add attorney':'Edit attorney',matter[m]+' · PH4910')}<div class="pair">${field(p,'name','Full name *','First and last name')}${field(p,'firm','Firm','Firm name')}</div><div class="pair">${field(p,'phone','Phone','(305) 555-0100',0,'tel')}${field(p,'email','Email','name@firm.example',0,'email')}</div><div class="pair">${field(p,'site','Website','https://')}${field(p,'city','City','Miami')}</div>${field(p,'fit','Why this attorney','Relevant experience or referral',2)}${field(p,'linkedin','LinkedIn','Optional profile URL')}<div role="alert" class="warn"></div>${foot(isNew?'Add attorney':'Save changes','commit','check')}`
  }
- const topicList=p=>`${heading('Call questions',p.name+' · '+count(p)+' of '+qsets[p.m].length+' answered')}<div class="choose">${qsets[p.m].map(([name],i)=>choose('go:'+i,(i+1)+'. '+name,'',!!p.answers[i]?.trim())).join('')}</div>${B('stage:0','Opening & conflict check','shield','outline')}`;
+ function topicList(p){
+  const qs=qsets[p.m], answered=count(p), only=pane==='answers'&&answered>0;
+  const filters=answered?`<nav aria-label="Show questions" class="seg qaFilters">
+    ${B('questions:'+p.id,'All questions <em>'+qs.length+'</em>','','','',press(!only))}
+    ${B('answers:'+p.id,'Answered <em>'+answered+'</em>','','','',press(only))}
+   </nav>`:'';
+  const items=qs.map(([topic,prompt],i)=>{
+   const answer=p.answers[i], filled=!!answer?.trim();
+   if(only&&!filled)return '';
+   const label=filled?'Edit':'Answer';
+   return `<article class="qaItem">
+     <div class="h between"><span class="kicker">${i+1} · ${e(topic)}</span>
+      ${B('go:'+i,label,filled?'edit':'next','textlink',label+' question '+(i+1)+' · '+topic)}</div>
+     <h3>${e(prompt)}</h3>
+     ${filled?`<p class="qaText">${e(answer)}</p>${p.stamps[i]?`<p class="micro faint">${e(p.stamps[i])}</p>`:''}`:'<p class="minor faint">Not answered</p>'}
+    </article>`
+  }).join('');
+  return `<div class="dhead qaHead v g12"><div class="h between"><div><h2>Questions &amp; answers</h2><p class="byline">${e(p.name)} · ${matter[p.m]}</p></div>${close()}</div>${filters}</div>
+   <div class="qaList">${items}</div>${B('stage:0','Opening & conflict check','shield','outline')}`
+ }
  function brief(){
   return `${heading(m?'Copyright · Photo demand':'Tenant · Lease & escrow','PH4910  /  Case brief')}<div class="v g6"><h3>Case snapshot</h3><p class="smallBody">${m?'A demand concerns six listing photos. Review the registration dates, permission to use the images and the scope of any release with counsel.':'The lease dispute concerns a payment held in escrow, use of the unit and two notices. Check the receipt and the landlord’s confirmation before describing the payment as settled.'}</p></div>
   <div class="settings v g12"><b>Past deadlines · 2026</b>${m?'<div class="h g12"><b>Nov 6</b> Response to photo demand</div>':'<div class="h g12"><b>Oct 28</b> Pay or vacate notice</div><div class="h g12"><b>Oct 30</b> Cure notice</div>'}<span class="minor faint">No new deadline confirmed.</span></div>
@@ -241,7 +265,7 @@ function create(app){
  function dialog(p){
   switch(pane){
    case 'add':case 'edit':return contactEditor(newOne,pane==='add');
-   case 'questions':return topicList(p);
+   case 'questions':case 'answers':return topicList(p);
    case 'brief':return brief();
    case 'how':return `${heading(matter[m]+' call guide','PH4910 · Before you share documents')}
     <div class="v g6"><h3>Opening script</h3><p class="excerpt">“${intros[m]}”</p></div><div class="v g6"><h3>Conflict check</h3><p>${parties[m]}</p>${p?check('clearance:'+p.id,'Cleared by '+e(p.name),p.cleared):''}</div>
@@ -284,7 +308,7 @@ function create(app){
   if(prevPane!==pane)scroll.shade=0;
   app.className='lt '+viewNames[index];
   if(!signed){app.innerHTML=userScreen();return}
-  const overlay=pane?`<div class="shade"><div role="dialog" aria-modal="true" aria-label="${e(pane)}" class="dialog ${['detail','questions','mail','edit','add'].includes(pane)?'wide':''}">${dialog(p)}</div></div>`:'';
+  const overlay=pane?`<div class="shade"><div role="dialog" aria-modal="true" aria-label="${['questions','answers'].includes(pane)?'Questions and answers':e(pane)}" class="dialog ${['detail','questions','answers','mail','edit','add'].includes(pane)?'wide':''}">${dialog(p)}</div></div>`:'';
   const content=!ready?`<div class="empty" role="status">${readError?'Could not load the tracker. Check your connection and try again.':'Opening case files…'}${readError?B('reload','Retry','','outline'):''}</div>`:desk?`<div class="work">${rail()}${file(p)}</div>`:table?rosterTable():coaching(p);
   app.innerHTML=`<div class="screen" ${overlay?'inert':''}>${header()}${content}</div>${overlay}<div class="toast" role="status"></div>`;
   fitStep();showStatus();
@@ -338,7 +362,7 @@ function create(app){
  }
  function stage(p,i){
   p.phase=i;
-  if(i===1&&desk&&pane==='questions'){tab=1;pane='';return}
+  if(i===1&&desk&&['questions','answers'].includes(pane)){tab=1;pane='';mobileList=false;return}
   if(!guide)rememberNext(p);
   setMode(2);scroll.sheetQ=0;scroll.coach=0
  }
@@ -398,7 +422,7 @@ function create(app){
    return
   }
   if(!ready&&!['sync','reload','account','signout','close'].includes(act))return;
-  if(['call','begin','desk','plain','mail','more','detail','history','questions','edit','editnote'].includes(act)&&get(n)){
+  if(['call','begin','desk','plain','mail','more','detail','history','questions','answers','edit','editnote'].includes(act)&&get(n)){
    if(act==='mail')resumeId=id;
    id=n
   }
@@ -465,7 +489,7 @@ function create(app){
    case 'stage':stage(p,n);break;
    case 'go':p.q=n;stage(p,1);break;
    case 'qprev':p.q=Math.max(0,p.q-1);break;
-   case 'qnext':if(p.q<qsets[m].length-1)p.q++;else stage(p,2);break;
+   case 'qnext':if(p.q<qsets[p.m].length-1)p.q++;else stage(p,2);break;
    case 'call':{
     const rec=current(),num=rec.phone.split(/(?:\bext\.?|\bx|[,;])/i)[0].replace(/[^0-9+]/g,'');
     if(!num)throw Error('Check the phone number in Contact.');
@@ -504,9 +528,14 @@ function create(app){
    default:pane=act
   }
   renderDone(msg);
-  const control=app.querySelector('.dialog button')||[...app.querySelectorAll('[data-act]')].find(b=>b.dataset.act===previous&&b.offsetWidth>0);
+  const questionControl=app.querySelector('.question');
+  if(questionControl&&['go','qprev','qnext','stage'].includes(act)){
+   questionControl.scrollIntoView({block:'nearest'});
+   if(act==='go')questionControl.querySelector('textarea').focus({preventScroll:true})
+  }
+  const control=app.querySelector('.qaFilters [aria-pressed=true]')||app.querySelector('.dialog button')||[...app.querySelectorAll('[data-act]')].find(b=>b.dataset.act===previous&&b.offsetWidth>0);
   if(act==='add')app.querySelector('.dialog input')?.focus({preventScroll:true});
-  else if(evt.detail===0)control?.focus({preventScroll:true})
+  else if(evt.detail===0&&act!=='go')control?.focus({preventScroll:true})
   }catch(err){failure(err)}
   finally{if(working&&button.isConnected){button.disabled=false;button.textContent=({commit:pane==='add'?'Add attorney':'Save changes',remove:'Delete attorney',merge:'Review updates',signout:'Sign out'})[act]}working=false}
  });
@@ -550,7 +579,11 @@ function create(app){
   el.dataset.modified='1';
   let field=k;
   if(k==='answer'){
-   p.answers[p.q]=el.value;field='answers.'+p.q;
+   const q=Number(el.dataset.q),wasEmpty=!count(p);
+   p.answers[q]=el.value;field='answers.'+q;
+   if(!el.value.trim())delete p.stamps[q];
+   const first=app.querySelector('[data-first-action]');
+   if(first&&wasEmpty!==(!count(p)))first.innerHTML=firstAction(p);
    app.querySelectorAll('[data-progress="'+key+'"]').forEach(out=>out.textContent=count(p)+'/'+qsets[p.m].length)
   }else if(k==='entry'){
    p.entry=el.value;
@@ -573,7 +606,7 @@ function create(app){
    const hist=app.querySelector('.dialog .noteList');
    if(pane==='history'&&hist)hist.innerHTML=p.notes.map((n,i)=>memo(p,i)).join('');
   }
-  if(k==='answer'&&p.answers[p.q])p.stamps[p.q]=now()+' · MK';
+  if(k==='answer'&&el.value.trim())p.stamps[el.dataset.q]=now()+' · MK';
   if(k==='next'){p.nextTime=now()+' · MK';app.querySelectorAll('[data-timestamp="'+p.id+'"]').forEach(t=>t.textContent=p.nextTime)}
   flush(p.id);
  });
@@ -641,7 +674,7 @@ function create(app){
    const num=uiId(item.id),local=get(num);
    if(local&&(jobs.has(num)||local.typing||busy&&local.id===id))return local;
    const p={...item,dbId:item.id,id:num};
-   if(local){p.q=local.q;p.phase=local.phase;p.entry=local.entry}
+   if(local&&local.m===p.m){p.q=local.q;p.phase=local.phase;p.entry=local.entry}
    return p
   });
   for(const old of before)if(jobs.has(old.id)&&!next.some(r=>r.id===old.id))next.push(old);
