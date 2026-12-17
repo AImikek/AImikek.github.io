@@ -1,4 +1,4 @@
-import * as db from './data.js?v=20261216a';
+import * as db from './data.js?v=20261217history';
 const icons={
  desk:'M3 4h18v16H3zM10 4v16M5 8h3M5 12h3',
  compare:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
@@ -108,7 +108,71 @@ const progress=p=>`<span data-progress="${p.id}">${count(p)}/${qsets[p.m].length
 const flag=p=>iconBtn('flag:'+p.id,p.flag?'fl':'flag',p.flag?'Flagged for Mike · Unflag':'Flag for Mike',p.flag?'lit':'faint',press(p.flag));
 const markers=p=>`<span class="flags">${p.flag?'<span role="img" aria-label="Flagged for Mike" title="Flagged for Mike" class="fl">'+I('fl')+'</span>':''}${p.sent?'<span role="img" aria-label="Email sent" title="Email sent">'+I('sent')+'</span>':''}</span>`;
 const more=p=>iconBtn('more:'+p.id,'more','More attorney actions','faint');
-const memo=(p,n=0)=>p.notes[n]?`<div class="entry"><div class="h between"><span class="noteMeta">${e([p.notes[n].t,p.notes[n].by].filter(Boolean).join(' · '))}</span>${B('editnote:'+p.id+':'+n,'Edit','','textlink')}</div><p>${e(p.notes[n].body)}</p></div>`:'';
+const visibleNotes=p=>p.notes.filter(n=>n!==p.typing && n.body.trim());
+// Older entries contain a month, day and time but no year. Preserve their
+// original labels. A date-only marker must not display an invented clock time.
+function activityDate(raw,anchor){
+ const s=String(raw||'');
+ if(!s||s==='Earlier note')return {time:0,text:'Undated'};
+ const day=/^\d{4}-\d\d-\d\d$/.test(s);
+ const legacy=/^[A-Za-z]{3} \d{1,2}, /.test(s);
+ const date=new Date(day?s+'T00:00:00':legacy?s.replace(', ',' '+anchor.getFullYear()+' '):s);
+ if(!Number.isFinite(date.getTime()))return {time:0,text:s};
+ if(legacy&&date.getTime()>anchor.getTime()+86400000)date.setFullYear(date.getFullYear()-1);
+ return {time:date.getTime(),text:legacy?s:date.toLocaleString('en-US',{month:'short',day:'numeric',...(day?{year:'numeric'}:{hour:'numeric',minute:'2-digit'})})}
+}
+function activities(p){
+ const items=[],anchor=new Date(Math.max(Date.now(),p.time||0));
+ const add=(kind,title,at,by,body='',extra={})=>{
+  const {time,text}=activityDate(at,anchor);
+  items.push({kind,title,body,time,meta:[text,by].filter(Boolean).join(' · '),...extra})
+ };
+ p.notes.forEach((n,i)=>{
+  if(n!==p.typing&&n.body.trim())add('note','Note',n.t,n.by,n.body,{index:i})
+ });
+ p.nextHistory.forEach(n=>{
+  if(n.body.trim())add('target','Previous next step',n.t,n.by,n.body)
+ });
+ // Retain the precision of the original timestamps. Group answers entered
+ // together so the conversation stays easy to scan.
+ const answers=new Map();
+ for(const [q,value] of Object.entries(p.answers)){
+  if(!value.trim())continue;
+  const stamp=p.stamps[q]||'';
+  if(!answers.has(stamp))answers.set(stamp,[]);
+  answers.get(stamp).push(qsets[p.m][q][0])
+ }
+ for(const [stamp,group] of answers){
+  const [t,by]=stamp.split(' · ');
+  add('list',group.length===1?'Answered · '+group[0]:group.length+' questions answered',t,by)
+ }
+ for(const ev of [...(p.events||[])].reverse()){
+  const label={
+   sent:ev.value?'Marked email sent':'Removed email sent mark',
+   flag:ev.value?'Flagged for Mike':'Flag removed',
+   cleared:ev.value?'Conflicts cleared':'Conflict clearance removed',
+   decision:'Decision · '+(ev.value?String(ev.value)[0].toUpperCase()+String(ev.value).slice(1):'No decision')
+  }[ev.kind];
+  if(typeof label==='string')add(({sent:'mail',flag:'flag',cleared:'shield',decision:'check'})[ev.kind],label,ev.at,ev.by)
+ }
+ return items.sort((a,b)=>b.time-a.time)
+}
+function timeline(p){
+ const items=activities(p),notes=items.filter(n=>n.kind==='note');
+ const rows=items.map(n=>{
+   const control=n.kind==='note'?B('editnote:'+p.id+':'+n.index,'Edit','','textlink','Edit note · '+n.meta):
+      n.kind==='list'?B('answers:'+p.id,'Review','','textlink','Review answers'):'';
+   return `<li class="activityItem ${n.kind==='note'?'isNote':''}">
+    <span class="eventIcon">${I(n.kind,'mini')}</span>
+    <div class="h between"><div class="h wrap g6"><strong>${e(n.title)}</strong><span class="noteMeta">${e(n.meta)}</span></div>${control}</div>
+    ${n.body?`<p>${e(n.body)}</p>`:''}
+   </li>`
+ }).join('');
+ return `<div class="h between wrap"><h3>Activity</h3><span class="minor faint">${notes.length} ${notes.length===1?'note':'notes'} · Newest first</span></div>
+  ${rows?`<ol class="activityList">${rows}</ol>`:'<p class="minor faint">No activity recorded yet.</p>'}`
+}
+const activity=p=>`<section aria-label="Activity history" class="activity" data-activity="${p.id}">${timeline(p)}</section>`;
+
 const saved=p=>`<div class="h between save"><span class="h g4" data-save="${p.id}" role="status">${I('check','mini')} ${p.edited?'Saved':'Updated '+e([p.when,p.by].filter(Boolean).join(' · '))}</span>${check('sent:'+p.id,'Email sent',p.sent)}</div>`;
 const blank=()=>({q:'',d:-1,phone:false,email:false,flag:false,passed:false,sort:0});
 const now=()=>new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -153,10 +217,10 @@ function create(app){
  const phone=(p,cls='solid')=>B((p.phone?'call:':'edit:')+p.id,p.phone?'Call '+e(p.phone):'Add phone','phone',cls);
  const email=(p,small=false)=>B('mail:'+p.id,small?tiny('Draft email','notNarrow')+tiny('Email','shortMail'):'Draft email',p.sent?'sent':'mail','outline');
  const callOps=p=>`<div class="h wrap ops">${phone(p)}${email(p,true)}${B('begin:'+p.id,'Call guide','clipboard','faint','Open the guided call')}</div>`;
- const noteField=p=>`<div class="v g6"><div class="h between"><label class="lbl">Call notes</label><span data-hist="${p.id}">${pane!=='history'&&(p.notes.length>1||p.nextHistory.length)?B('history:'+p.id,'History ('+p.notes.length+')','clock','textlink tiny'):''}</span></div>${input(p,'entry','Call notes','Add a note or call outcome…',2)}</div>`;
+ const noteField=p=>`<div class="v g6"><div class="h between"><label class="lbl">Add a note</label>${pane!=='history'?B('history:'+p.id,'History','clock','textlink'):''}</div>${input(p,'entry','Call notes','Log a call, email or follow-up…',2)}</div>`;
  const step=p=>`<div class="stepBox">${I('target')}<label class="fill"><div class="cap">Next step<span class="tinyTime" data-timestamp="${p.id}">${e(p.nextTime)}</span></div><textarea data-step rows="1" data-k="next" data-id="${p.id}" aria-label="Next step" placeholder="Add the next action…">${e(p.next)}</textarea></label>${iconBtn('editstep','edit','Edit next step')}</div>`;
  const review=p=>count(p)?B('answers:'+p.id,`Review answers <span class="count">${count(p)}</span>`,'list','textlink reviewLink'):'';
- const log=p=>`<div class="v log">${step(p)}${review(p)}${duo(p)}${noteField(p)}<div data-latest="${p.id}">${memo(p)}</div></div>${saved(p)}`;
+ const log=p=>`<div class="v log">${step(p)}${review(p)}${duo(p)}${noteField(p)}</div>${saved(p)}${activity(p)}`;
  const contact=p=>`<div class="v">${field(p,'phone','Phone','Phone',0,'tel')}${field(p,'email','Email address','Email',0,'email')}${field(p,'site','Website','Website')}<div class="h wrap">${p.site?B('site','Website ↗','','textlink'):''}${p.linkedin?B('linkedin','LinkedIn ↗','','textlink'):''}</div>${field(p,'fit','Why this attorney','Practice and experience',2)}<div class="h wrap">${B('edit:'+p.id,'Edit full record','edit','outline')}${B('plain:'+p.id,'Blank email','mail','outline')}</div></div>`;
  function file(p,mode=tab){
   if(!p)return `<div class="empty desktop">${I('user')}Choose an attorney</div>`;
@@ -175,7 +239,7 @@ function create(app){
     ${B('detail:'+p.id,e(p.next||'Add next step…'),'','twoline')}
     <span class="faint micro updated" data-updated="${p.id}">${e(p.short)}</span>
     <div class="h end g4">${iconBtn(p.phone?'call:'+p.id:'edit:'+p.id,'phone',p.phone?'Call '+p.name+' · '+p.phone:'Add phone for '+p.name,'faint')}${iconBtn('mail:'+p.id,p.sent?'sent':'mail',(p.sent?'Email sent · Draft again for ':'Draft email for ')+p.name,p.sent?'accent':'faint')}</div>
-    </div>${open?`<div class="moreBody v"><div class="pair"><div class="v g6"><div class="h between"><b>Experience & fit</b><span class="faint micro">${e(p.city)}</span></div><p>${e(p.fit||'No details yet.')}</p><p class="minor faint">${e(p.spoke?'Spoke to '+p.spoke:'No contact yet')}</p></div><div class="v g6"><b>Last call note</b><p>${e(p.entry||p.notes[0]?.body||'No call notes yet.')}</p></div></div><div class="h between wrap"><div class="h">${flag(p)}${check('sent:'+p.id,'Email sent',p.sent)}</div><div class="h wrap">${B('questions:'+p.id,'Questions '+progress(p),'list','small')}${B('detail:'+p.id,'Open file '+I('next','mini'),'','outline small')}</div></div></div>`:''}`
+    </div>${open?`<div class="moreBody v"><div class="pair"><div class="v g6"><div class="h between"><b>Experience & fit</b><span class="faint micro">${e(p.city)}</span></div><p>${e(p.fit||'No details yet.')}</p><p class="minor faint">${e(p.spoke?'Spoke to '+p.spoke:'No contact yet')}</p></div><div class="v g6"><b>Last call note</b><p>${e(p.entry||visibleNotes(p)[0]?.body||'No call notes yet.')}</p></div></div><div class="h between wrap"><div class="h">${flag(p)}${check('sent:'+p.id,'Email sent',p.sent)}</div><div class="h wrap">${B('questions:'+p.id,'Questions '+progress(p),'list','small')}${B('detail:'+p.id,'Open file '+I('next','mini'),'','outline small')}</div></div></div>`:''}`
   };
   return `<main class="sheet"><div class="topline"><div class="h g12"><h1>Attorneys</h1><span class="count">${total}</span></div>${B('add','Add attorney','plus','solid')}</div>
    <div class="toolsLine"><nav class="seg" aria-label="Quick filters">${quick.map(([t,n],i)=>B('quick:'+i,t+' <em>'+n+'</em>','','','',press(fast===i))).join('')}</nav>
@@ -202,7 +266,7 @@ function create(app){
  function opener(p){
   return `<div class="v g20"><div class="kicker">Opening script</div><p class="excerpt">“${intros[p.m]}”</p><div class="minirow v g6"><h3>Conflict check</h3><p>${parties[p.m]}</p><div class="h wrap">${check('clearance:'+p.id,'Firm confirmed no conflicts',p.cleared)}</div></div><p class="notice">${p.m?'Call first. Share the demand letter only after clearance.':'Share the brief and its access details separately after clearance.'}</p><div class="h wrap ${count(p)?'between':'end'}">${review(p)}${B('stage:1','Go to questions '+I('arrow'),'','solid')}</div></div>`
  }
- const outcome=p=>`<div class="v"><div class="h between"><h2>Wrap up</h2>${status(p)}</div>${review(p)}${duo(p)}${field(p,'next','Next step','What happens next?',2)}${noteField(p)}${saved(p)}<div class="h between wrap">${B('history:'+p.id,'Past notes','clock','textlink')}${B('finish','Finish call '+I('check'),'','solid')}</div></div>`;
+ const outcome=p=>`<div class="v"><div class="h between"><h2>Wrap up</h2>${status(p)}</div>${review(p)}${duo(p)}${field(p,'next','Next step','What happens next?',2)}${noteField(p)}${saved(p)}<div class="h between wrap">${B('history:'+p.id,'Full history','clock','textlink')}${B('finish','Finish call '+I('check'),'','solid')}</div>${activity(p)}</div>`;
  function coaching(p){
   if(!p)return `<div class="h between" style="padding:16px">${B('queue','Call queue','list','outline')}</div>${noResults()}`;
   return `<main class="coach"><aside class="side"><div class="h between"><div>${B('queue','Call queue','list','jump')}</div>${recordNav()}</div>
@@ -210,7 +274,7 @@ function create(app){
    <div class="v g6"><div class="h"><div class="fill" style="display:grid">${phone(p,'solid call')}</div><div class="mobile h g4">${iconBtn('mail:'+p.id,p.sent?'sent':'mail','Draft an email')}${more(p)}</div></div>
     <div class="h desktop g6">${B('mail:'+p.id,p.sent?'Email sent':'Draft email',p.sent?'sent':'mail','fill outline')}${flag(p)}${more(p)}</div></div>
    <nav class="toc"><span class="cap faint desktop" style="margin:0 10px 8px">Call guide</span>${phase.map((t,i)=>B('stage:'+i,(i===0?tiny(t)+tiny('Opening','mobile'):t)+(i===1?'<span class="n desktop">'+progress(p)+'</span>':''),['shield','list','clear'][i],'','',press(i===p.phase))).join('')}</nav>
-   <div class="under"><div class="h between"><span class="faint minor">Decision</span>${status(p,'')}</div><div class="h between">${B('history:'+p.id,'Call notes','note','jump')}<span class="micro faint">${p.notes.length+(p.entry?1:0)}</span></div></div>
+   <div class="under"><div class="h between"><span class="faint minor">Decision</span>${status(p,'')}</div><div class="h between">${B('history:'+p.id,'Call notes','note','jump')}<span class="micro faint">${visibleNotes(p).length}</span></div></div>
    </aside><div class="sheetQ">${p.phase===0?opener(p):p.phase===1?question(p):outcome(p)}
     ${p.phase===2?'':`<div style="height:20px"></div><div class="underQ">${I('target')}<div class="fill"><div class="cap faint">Next step</div><p>${e(p.next||'No follow-up yet.')}</p></div>${B('history:'+p.id,'Notes','note','outline small')}</div>`}
    </div></main>`
@@ -279,8 +343,8 @@ function create(app){
    case 'sort':return `${heading('Sort attorneys',matter[m])}<div class="stack">${sorts.map((t,i)=>choose('sortby:'+i,t,'',f.sort===i)).join('')}</div>`;
    case 'detail':return `${heading(p.name,[p.firm,p.city].filter(Boolean).join(' · '))}<div class="portrait"><div class="h">${phone(p)}${email(p,true)}</div><div class="h tools">${status(p)}${flag(p)}${more(p)}</div></div>
     <div class="h wrap">${B('questions:'+p.id,'Questions '+progress(p),'list','outline')}${B('desk:'+p.id,'Open in call desk','desk','outline')}${B('edit:'+p.id,'Contact & fit','user','outline')}</div>${log(p)}`;
-   case 'more':return `${heading(p.name,p.firm)}<div class="stack">${choose('edit:'+p.id,'Edit contact & fit','edit')}${p.site?choose('site','Firm website','brief'):''}${p.linkedin?choose('linkedin','LinkedIn profile','user'):''}${choose('flag:'+p.id,p.flag?'Unflag for Mike':'Flag for Mike','flag',p.flag)}${choose('history:'+p.id,'Call notes & next step','note')}${choose('questions:'+p.id,'Questions '+progress(p),'list')}${choose('plain:'+p.id,'Start blank email','mail')}${choose('delete','Delete attorney','trash',false,'red')}</div>`;
-   case 'history':return `${heading('Call notes',p.name)}${step(p)}${noteField(p)}<div class="noteList">${p.notes.map((n,i)=>memo(p,i)).join('')}</div>${p.nextHistory.length?`<details class="historySection"><summary>Previous next steps (${p.nextHistory.length})</summary>${p.nextHistory.map(s=>`<div class="entry"><span class="faint minor">${e([s.t,s.by].filter(Boolean).join(' · '))}</span><p>${e(s.body)}</p></div>`).join('')}</details>`:''}${saved(p)}`;
+   case 'more':return `${heading(p.name,p.firm)}<div class="stack">${choose('edit:'+p.id,'Edit contact & fit','edit')}${p.site?choose('site','Firm website','brief'):''}${p.linkedin?choose('linkedin','LinkedIn profile','user'):''}${choose('flag:'+p.id,p.flag?'Unflag for Mike':'Flag for Mike','flag',p.flag)}${choose('history:'+p.id,'Correspondence log','note')}${choose('questions:'+p.id,'Questions '+progress(p),'list')}${choose('plain:'+p.id,'Start blank email','mail')}${choose('delete','Delete attorney','trash',false,'red')}</div>`;
+   case 'history':return `${heading('Correspondence log',p.name)}${step(p)}${noteField(p)}${saved(p)}${activity(p)}`;
    case 'editnote':return `${heading('Edit call note',p.name+' · '+[p.notes[noteN].t,p.notes[noteN].by].filter(Boolean).join(' · '))}${field(newOne,'body','Call outcome','Notes',5)}${foot('Save note','savenote','check')}`;
    case 'mail':return mail(p);
    case 'delete':return `${heading('Delete '+p.name+'?','Permanently delete this attorney and their call history? Choose Pass instead to keep the file.')}${foot('Delete attorney','remove','trash','outline red')}`;
@@ -308,7 +372,7 @@ function create(app){
   if(prevPane!==pane)scroll.shade=0;
   app.className='lt '+viewNames[index];
   if(!signed){app.innerHTML=userScreen();return}
-  const overlay=pane?`<div class="shade"><div role="dialog" aria-modal="true" aria-label="${['questions','answers'].includes(pane)?'Questions and answers':e(pane)}" class="dialog ${['detail','questions','answers','mail','edit','add'].includes(pane)?'wide':''}">${dialog(p)}</div></div>`:'';
+  const overlay=pane?`<div class="shade"><div role="dialog" aria-modal="true" aria-label="${['questions','answers'].includes(pane)?'Questions and answers':e(pane)}" class="dialog ${['detail','history','questions','answers','mail','edit','add'].includes(pane)?'wide':''}">${dialog(p)}</div></div>`:'';
   const content=!ready?`<div class="empty" role="status">${readError?'Could not load the tracker. Check your connection and try again.':'Opening case files…'}${readError?B('reload','Retry','','outline'):''}</div>`:desk?`<div class="work">${rail()}${file(p)}</div>`:table?rosterTable():coaching(p);
   app.innerHTML=`<div class="screen" ${overlay?'inert':''}>${header()}${content}</div>${overlay}<div class="toast" role="status"></div>`;
   fitStep();showStatus();
@@ -389,6 +453,14 @@ function create(app){
   const msg=err?.message||'Could not complete that action.';
   const box=app.querySelector('.dialog .warn');
   if(box)box.textContent=msg;else if(!signed)authMessage(msg);else signal(msg);
+ }
+ function refreshActivity(p){
+  const targets=app.querySelectorAll('[data-activity="'+p.id+'"]');
+  if(!targets.length)return;
+  const html=timeline(p);
+  targets.forEach(box=>{
+   if(box.innerHTML!==html)box.innerHTML=html
+  })
  }
  function renderDone(msg){draw();if(msg)signal(msg)}
  let savedFilters=null,working=false;
@@ -592,7 +664,12 @@ function create(app){
    }
    if(!p.typing)return;
    p.typing.body=p.entry;field='notes'
-  }else p[k]=el.value;
+  }else{
+   if(k==='next'&&!el.dataset.editingStep){
+    p.stepEdit={};el.dataset.editingStep='1'
+   }
+   p[k]=el.value
+  }
   schedule(p,[field],750);if(k==='next')fitStep()
  });
  app.addEventListener('focusout',evt=>{
@@ -600,14 +677,14 @@ function create(app){
   if(!k||!p||!el.dataset.modified)return;
   delete el.dataset.modified;
   if(k==='entry'&&p.typing){
+   if(!p.entry.trim()&&p.typing._prefix===undefined&&!jobs.get(p.id)?.running){
+    p.notes=p.notes.filter(n=>n!==p.typing)
+   }
    p.entry='';p.typing=null;el.value='';
-   app.querySelectorAll('[data-latest="'+p.id+'"]').forEach(v=>v.innerHTML=memo(p));
-   if(pane!=='history')app.querySelectorAll('[data-hist="'+p.id+'"]').forEach(v=>{if(p.notes.length>1)v.innerHTML=B('history:'+p.id,'History ('+p.notes.length+')','clock','textlink tiny')});
-   const hist=app.querySelector('.dialog .noteList');
-   if(pane==='history'&&hist)hist.innerHTML=p.notes.map((n,i)=>memo(p,i)).join('');
+   refreshActivity(p);
   }
   if(k==='answer'&&el.value.trim())p.stamps[el.dataset.q]=now()+' · MK';
-  if(k==='next'){p.nextTime=now()+' · MK';app.querySelectorAll('[data-timestamp="'+p.id+'"]').forEach(t=>t.textContent=p.nextTime)}
+  if(k==='next'){delete el.dataset.editingStep;p.nextTime=now()+' · MK';app.querySelectorAll('[data-timestamp="'+p.id+'"]').forEach(t=>t.textContent=p.nextTime)}
   flush(p.id);
  });
  app.addEventListener('keydown',evt=>{
@@ -650,9 +727,19 @@ function create(app){
   job.running=true;clearTimeout(job.timer);failures.delete(key);
   const p=job.p,keys=[...job.dirty];job.dirty.clear();showStatus();
   try{
-   await db.save({...p,id:p.dbId},keys);
+   const edit=p.stepEdit;
+   const history=await db.save({...p,id:p.dbId},keys);
    if(generation!==job.token)return;
    job.running=false;
+   if(history?.events)p.events=history.events;
+   if(history?.steps&&edit===p.stepEdit&&!job.dirty.has('next')){
+    p.nextHistory=history.steps.nextHistory;p.nextTime=history.steps.nextTime;
+    app.querySelectorAll('[data-timestamp="'+key+'"]').forEach(t=>t.textContent=p.nextTime)
+   }
+   if(history?.notes&&!p.typing&&!job.dirty.has('notes')&&!(pane==='editnote'&&id===key)){
+    p.notes=history.notes
+   }
+   if(history)refreshActivity(p);
    if(job.dirty.size){flush(key);return}
    jobs.delete(key)
   }catch(err){

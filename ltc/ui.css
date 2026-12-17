@@ -659,3 +659,31 @@ body {margin: 0}
 @media (pointer: coarse) {
   .lt .qaFilters button, .lt .qaItem button, .lt .reviewLink {min-height: 42px}
 }
+
+/* Correspondence stays in the file's normal scroll area. */
+.lt .activity {margin-top:22px; border-top:1px solid var(--rule); padding-top:18px}
+.lt .dialog .activity,.lt .sheetQ .activity {margin-top:0}
+.lt .activity h3 {font-size:17px; letter-spacing:-.4px}
+.lt .activity > p {margin-top:14px}
+.lt .activityList {list-style:none; margin:14px 0 0; padding:0}
+.lt .activityItem {position:relative; padding:0 0 17px 35px}
+.lt .activityItem:not(:last-child):before {
+  position:absolute; content:""; left:12px; top:25px; bottom:0;
+  width:1px; background:var(--rule);
+}
+.lt .eventIcon {
+  position:absolute; left:0; top:1px; display:grid; place-items:center;
+  width:25px; height:25px; background:var(--soft); color:var(--sub); border-radius:50%;
+}
+.lt .isNote .eventIcon {background:var(--wash); color:var(--tone)}
+.lt .activityItem > .h {min-height:27px}
+.lt .activityItem strong {font-size:13px; line-height:1.5; font-weight:550; margin-right:4px}
+.lt .activityItem .textlink {flex-shrink:0; min-width:40px; justify-content:flex-end}
+.lt .activityItem p {padding-top:3px; line-height:1.58; white-space:pre-wrap}
+.lt .activityItem:not(.isNote) p {color:var(--sub); font-size:13px}
+.lt .activityItem:last-child {padding-bottom:4px}
+@media(max-width:480px) {
+  .lt .activityItem {padding-left:31px}
+  .lt .activityItem .h.wrap {row-gap:0}
+  .lt .activityItem p {font-size:14px}
+}

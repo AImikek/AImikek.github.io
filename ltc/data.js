@@ -82,6 +82,24 @@ function entries(text) {
 const joinEntries = items => items.map((n,i)=>(i ? n._sep || '\n' : '')+n._prefix+n.body).join('');
 const displayStamp = n => n?._prefix ? n.t+' · '+n.by : '';
 
+function stepFields(value) {
+  const steps=entries(value), current=steps.pop();
+  return {next:current?.body ?? '',nextTime:displayStamp(current),nextHistory:steps.reverse()};
+}
+
+// Before a history existed these two markers carried only a date.
+// Retain that date even if the marker is subsequently cleared.
+function activityEvents(data) {
+  const events=Array.isArray(data.activityEvents) ? data.activityEvents.filter(e=>e&&typeof e.at==='string') : [];
+  for (const [kind,enabled,field] of [['sent',data.emailSent,'emailSent'],['flag',data.flaggedTomorrow,'flagged']]) {
+    const at=data[field+'At'];
+    if (enabled && at && !events.some(e=>e.kind===kind)) {
+      events.push({kind,at:str(at),by:initials(data[field+'By']),value:true});
+    }
+  }
+  return events;
+}
+
 function asRow(id, data) {
   const m = data.category === 'copyright' ? 1 : 0;
   const row = {
@@ -90,15 +108,11 @@ function asRow(id, data) {
     sent:!!data.emailSent, sentBy:initials(data.emailSentBy), sentAt:str(data.emailSentAt),
     flag:!!data.flaggedTomorrow, flagBy:initials(data.flaggedBy), flagAt:str(data.flaggedAt),
     cleared:data.conflictCleared === true, phase:0, entry:'',
-    notes:entries(data.additionalNotes).reverse(), answers:{}, stamps:{}
+    notes:entries(data.additionalNotes).reverse(), answers:{}, stamps:{},
+    ...stepFields(data.nextStep), events:activityEvents(data)
   };
   for (const [k,path] of Object.entries(fields)) row[k]=str(data[path]);
   row.linkedin ||= Object.hasOwn(VERIFIED_LINKEDIN,id) ? VERIFIED_LINKEDIN[id] : '';
-  const steps=entries(data.nextStep);
-  const latest=steps.pop();
-  row.next=latest?.body ?? '';
-  row.nextTime=displayStamp(latest);
-  row.nextHistory=steps.reverse();
   const size=m ? 12 : 14;
   for (let q=0; q<size; q++) {
     const raw=str(data.callAnswers?.[q]);
@@ -154,13 +168,18 @@ export function subscribe({onAuth,onRows,onError}) {
   return ()=>{clear();stopAuth();};
 }
 
+// A focus session produces one entry, even if autosave runs several times.
+// If another device changed the action, append to its version as well.
 function serializeSteps(row, previous) {
-  const older=entries(previous);
-  const current=older.pop();
-  if (current && current.body===row.next) return previous;
-  // Keep an empty last entry after a deliberate clear so a prior step does not resurface.
-  if (row.next || older.length) older.push({_prefix:prefix(),_sep:current?._sep,body:str(row.next)});
-  return joinEntries(older);
+  const session=row.stepEdit||{}, raw=str(previous);
+  const continuing=session.written===raw;
+  let base=continuing?session.base:raw;
+  const before=entries(base), last=before.at(-1);
+  if ((last?.body??'')===row.next) return {base,written:base};
+  // An empty tail represents a cleared current action, not an older action.
+  if (last && !last.body.trim()) base=joinEntries(before.slice(0,-1));
+  const written=base+(base?'\n':'')+(session.stamp||prefix())+str(row.next);
+  return {base,written};
 }
 function serializeAnswer(answer, previous) {
   const old=entries(previous);
@@ -183,7 +202,7 @@ function setFlags(patch,row,key) {
 function noteChanges(notes) {
   const chronological=[...notes].reverse();
   const existing=chronological.filter(n=>n._prefix!==undefined);
-  const appended=chronological.filter(n=>n._prefix===undefined);
+  const appended=chronological.filter(n=>n._prefix===undefined && str(n.body).trim());
   const oldText=joinEntries(existing.map(n=>({...n,body:n._original})));
   const newText=joinEntries(existing);
   const originals=existing.map(n=>n.body);
@@ -218,19 +237,25 @@ function noteChanges(notes) {
 export async function save(row,keys) {
   const patch=stamp(), raw=source.get(row.id);
   const answers={};
-  let notes;
+  let notes, steps=false;
+  const events=[];
   for (const k of new Set(keys)) {
     if (Object.hasOwn(fields,k)) patch[fields[k]]=str(row[k]);
     else if (k==='d') {
       if (decisions[row.d]===undefined) throw new Error('Choose a valid decision.');
       patch.decision=decisions[row.d];
+      events.push(['decision','decision',patch.decision]);
     }
     else if (k==='flag'||k==='sent') {
-      if (raw?.[k==='flag'?'flaggedTomorrow':'emailSent']!==row[k]) setFlags(patch,row,k);
+      setFlags(patch,row,k);
+      events.push([k,k==='flag'?'flaggedTomorrow':'emailSent',!!row[k]]);
     }
-    else if (k==='cleared') patch.conflictCleared=!!row.cleared;
+    else if (k==='cleared') {
+      patch.conflictCleared=!!row.cleared;
+      events.push([k,'conflictCleared',patch.conflictCleared]);
+    }
     else if (k==='notes') notes=noteChanges(row.notes);
-    else if (k==='next') patch.nextStep=serializeSteps(row,raw?.nextStep);
+    else if (k==='next') steps=true;
     else if (/^answers?(\.\d+)?$/.test(k)) {
       const q=Number(k.split('.')[1] ?? row.q);
       if (!Number.isInteger(q) || q<0 || q>=(row.m?12:14)) throw new Error('Invalid question.');
@@ -238,25 +263,46 @@ export async function save(row,keys) {
     }
     else throw new Error('Unknown tracker field: '+k);
   }
-  if (!notes && Object.keys(patch).length===2 && !Object.keys(answers).length) return;
+  if (!notes && !steps && Object.keys(patch).length===2 && !Object.keys(answers).length) return;
   const legacyAnswers=Array.isArray(raw?.callAnswers) || raw?.callAnswers===null;
   for (const [q,v] of Object.entries(answers)) patch['callAnswers.'+q]=v;
   const target=ref(row.id);
-  if (!notes && !(legacyAnswers && Object.keys(answers).length)) {
+  if (!notes && !steps && !events.length && !(legacyAnswers && Object.keys(answers).length)) {
     return updateDoc(target,patch);
   }
-  await runTransaction(db,async tx=>{
+  const at=new Date().toISOString();
+  if (steps && row.stepEdit) row.stepEdit.stamp ||= prefix();
+  const result=await runTransaction(db,async tx=>{
     const latest=await tx.get(target);
     if (!latest.exists()) throw new Error('Attorney no longer exists.');
     const data=latest.data(), merged={...patch};
-    if (notes) merged.additionalNotes=notes.merge(data.additionalNotes);
+    const history={};
+    if (notes) {
+      merged.additionalNotes=notes.merge(data.additionalNotes);
+      history.notes=entries(merged.additionalNotes).reverse();
+    }
+    if (steps) {
+      history.stepEdit=serializeSteps(row,data.nextStep);
+      merged.nextStep=history.stepEdit.written;
+      history.steps=stepFields(merged.nextStep);
+    }
+    if (events.length) {
+      const previous=activityEvents(data);
+      for (const [kind,field,value] of events) {
+        if ((data[field]??(kind==='decision'?'':false))!==value) previous.push({kind,value,at,by:'MK'});
+      }
+      history.events=merged.activityEvents=previous;
+    }
     if ((Array.isArray(data.callAnswers)||data.callAnswers===null) && Object.keys(answers).length) {
       for (const q of Object.keys(answers)) delete merged['callAnswers.'+q];
       merged.callAnswers={...data.callAnswers,...answers};
     }
     tx.update(target,merged);
+    return history;
   });
   notes?.done();
+  if (steps && row.stepEdit) Object.assign(row.stepEdit,result.stepEdit);
+  return result;
 }
 
 export async function add(row) {
