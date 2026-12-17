@@ -1,4 +1,4 @@
-import * as db from './data.js?v=20261217mail1';
+import * as db from './data.js?v=20261217cloud1';
 const icons={
  desk:'M3 4h18v16H3zM10 4v16M5 8h3M5 12h3',
  compare:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',

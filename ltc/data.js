@@ -155,6 +155,49 @@ export function watchMail(id,category,receive,fail) {
   return ()=>{stopped=true;stop();};
 }
 
+// Keep the private mail matcher independent of notes, names and tracker order.
+// A blank address keeps the record available for private, ID-based aliases.
+function rosterContact([id,raw]) {
+  const address=typeof raw.email==='string'?raw.email.trim().toLowerCase():'';
+  const valid=address.length<=254 && /^[a-z0-9_+%'-]+(?:\.[a-z0-9_+%'-]+)*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(address);
+  return {id,em:valid?address:'',m:raw.category||'tenant'};
+}
+
+function rosterMirror(current) {
+  let latest, committed, writing=false;
+  return async ()=>{
+    if (!current()) return;
+    const contacts=Array.from(source,rosterContact).sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+    const key=JSON.stringify(contacts);
+    if (latest?.key===key) return;
+    latest={contacts,key};
+    if (writing) return;
+    writing=true;
+    // Coalesce rapid edits. Recheck account and revision after every async read,
+    // including transaction retries, before staging a write.
+    while (current() && latest.key!==committed) {
+      const batch=latest;
+      try {
+        const target=doc(db,'ltcSyncConfig','roster');
+        const ok=await runTransaction(db, async tx=>{
+          const existing=(await tx.get(target)).data()?.contacts;
+          if (!current() || batch!==latest) return false;
+          const same=Array.isArray(existing) && existing.length===batch.contacts.length &&
+            existing.every((v,i)=>v?.id===batch.contacts[i].id && v.em===batch.contacts[i].em && v.m===batch.contacts[i].m);
+          if (!same) tx.set(target,{contacts:batch.contacts,updatedAt:serverTimestamp()});
+          return true;
+        });
+        if (ok) committed=batch.key;
+      } catch {
+        // A mirror failure must never block a tracker save. A future confirmed
+        // snapshot can retry without spinning or logging private addresses.
+        if (latest===batch) { latest=null; break; }
+      }
+    }
+    writing=false;
+  };
+}
+
 export function subscribe({onAuth,onRows,onError}) {
   let stopRows, generation=0;
   function clear() {
@@ -179,6 +222,8 @@ export function subscribe({onAuth,onRows,onError}) {
       }
       activeUser=user;
       onAuth(user);
+      const mirror=rosterMirror(()=>generation===token && activeUser?.uid===user.uid &&
+        activeUser.emailVerified && auth.currentUser?.uid===user.uid && auth.currentUser.emailVerified);
       stopRows=onSnapshot(attorneys, {includeMetadataChanges:true}, snap=>{
         if (generation!==token) return;
         source.clear();
@@ -189,6 +234,7 @@ export function subscribe({onAuth,onRows,onError}) {
         });
         rows.sort((a,b)=>a.m-b.m || a.order-b.order || a.name.localeCompare(b.name));
         onRows(rows,{pending:snap.metadata.hasPendingWrites,fromCache:snap.metadata.fromCache});
+        if (snap.metadata.fromCache===false && snap.metadata.hasPendingWrites===false) void mirror();
       },onError);
     } catch (error) { onError(error); }
   },onError);
