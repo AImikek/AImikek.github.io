@@ -1,0 +1,338 @@
+// Same project, collection and document IDs as the original tracker.
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, deleteDoc, onSnapshot, serverTimestamp, updateDoc, runTransaction, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBF7M6yz7bpEfXWOai5uKYhkKz3u19bFFs",
+  authDomain: "ph4910-lawyer-tracker.firebaseapp.com",
+  projectId: "ph4910-lawyer-tracker",
+  storageBucket: "ph4910-lawyer-tracker.firebasestorage.app",
+  messagingSenderId: "904928341738",
+  appId: "1:904928341738:web:106824414b7ebc76827193"
+};
+const VERIFIED_LINKEDIN = {
+  carlson: "https://www.linkedin.com/company/lscarlsonlaw/",
+  salcines: "https://www.linkedin.com/company/law-offices-of-jacqueline-a-salcines-pa"
+};
+const ownerDigest = "71c460b3254003f3f89617a18cbf7f1edb6b5283e62da3ad936dd55e8f1ed61c";
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const attorneys = collection(db, 'lawyers');
+const decisions = ['', 'priority', 'vetting', 'hold', 'hire', 'pass'];
+const fields = {
+  name:'name', firm:'firm', phone:'phone', email:'email', city:'city',
+  site:'website', linkedin:'linkedin', fit:'fit', spoke:'spokeTo', fee:'feeRetainer'
+};
+const str = v => String(v ?? '');
+const ref = id => doc(attorneys, id);
+const source = new Map();
+let activeUser;
+
+// This check keeps the owner's address off the public login page.
+// Authorization for all reads and writes is enforced by Firestore rules.
+async function isOwner(email) {
+  const normalized = new TextEncoder().encode(str(email).trim().toLowerCase());
+  const digest = await crypto.subtle.digest('SHA-256', normalized);
+  return Array.from(new Uint8Array(digest), x=>x.toString(16).padStart(2,'0')).join('') === ownerDigest;
+}
+function owner() {
+  if (!activeUser || auth.currentUser?.uid !== activeUser.uid) throw new Error('Sign in to your tracker first.');
+  return activeUser.email;
+}
+const stamp = () => ({updatedBy:owner(), updatedAt:serverTimestamp()});
+const today = () => new Date().toISOString().slice(0,10);
+function initials(email) {
+  if (!email) return '';
+  if (str(email).toLowerCase() === activeUser?.email?.toLowerCase()) return 'MK';
+  return str(email).split('@')[0].replace(/[^a-z]/gi,'').slice(0,2).toUpperCase();
+}
+function dateTime(date = new Date()) {
+  const day = date.toLocaleDateString('en-US', {month:'short',day:'numeric'});
+  const hour = date.toLocaleTimeString('en-US', {hour:'numeric',minute:'2-digit'});
+  return day + ', ' + hour;
+}
+function updated(value) {
+  const time = value?.toMillis?.() ?? (value?.seconds != null ? value.seconds*1000 : Date.parse(value));
+  if (!Number.isFinite(time)) return {time:0, when:'—', short:'—'};
+  const date = new Date(time);
+  const [day,hour] = dateTime(date).split(', ');
+  const current = date.toDateString() === new Date().toDateString();
+  return {time, when:(current?'Today':day)+' · '+hour, short:current?hour:day};
+}
+const prefix = () => dateTime()+' · MK — ';
+
+// Keep the original plain-text format. An entry can contain arbitrary line breaks,
+// and text predating timestamped notes must survive the first edit unchanged.
+const stampPattern = /^([A-Za-z]{3} \d{1,2}, \d{1,2}:\d{2}[ \u202f\xa0][AP]M) · ([A-Z?]{1,2}) — /gm;
+function entries(text) {
+  const all = str(text);
+  if (!all) return [];
+  const starts = Array.from(all.matchAll(stampPattern));
+  if (starts[0]?.index !== 0) starts.unshift(Object.assign(['','Earlier note',''], {index:0}));
+  return starts.map((match, i) => {
+    let end = starts[i+1]?.index ?? all.length;
+    const sep = i ? (all[match.index-2] === '\r' ? '\r\n' : '\n') : '';
+    if (starts[i+1]) end -= all[end-2] === '\r' ? 2 : 1;
+    const body = all.slice(match.index+match[0].length, end);
+    return {t:match[1], by:match[2], body, _prefix:match[0], _original:body, _sep:sep};
+  });
+}
+const joinEntries = items => items.map((n,i)=>(i ? n._sep || '\n' : '')+n._prefix+n.body).join('');
+const displayStamp = n => n?._prefix ? n.t+' · '+n.by : '';
+
+function asRow(id, data) {
+  const m = data.category === 'copyright' ? 1 : 0;
+  const row = {
+    id, m, order:Number(data.order) || 99, d:Math.max(0,decisions.indexOf(data.decision)),
+    ...updated(data.updatedAt), by:initials(data.updatedBy),
+    sent:!!data.emailSent, sentBy:initials(data.emailSentBy), sentAt:str(data.emailSentAt),
+    flag:!!data.flaggedTomorrow, flagBy:initials(data.flaggedBy), flagAt:str(data.flaggedAt),
+    cleared:data.conflictCleared === true, phase:0, entry:'',
+    notes:entries(data.additionalNotes).reverse(), answers:{}, stamps:{}
+  };
+  for (const [k,path] of Object.entries(fields)) row[k]=str(data[path]);
+  row.linkedin ||= Object.hasOwn(VERIFIED_LINKEDIN,id) ? VERIFIED_LINKEDIN[id] : '';
+  const steps=entries(data.nextStep);
+  const latest=steps.pop();
+  row.next=latest?.body ?? '';
+  row.nextTime=displayStamp(latest);
+  row.nextHistory=steps.reverse();
+  const size=m ? 12 : 14;
+  for (let q=0; q<size; q++) {
+    const raw=str(data.callAnswers?.[q]);
+    const parts=entries(raw);
+    if (!parts.length) continue;
+    // Multi-entry answers keep the historic stamps in the text area verbatim.
+    row.answers[q]=parts.length===1 ? parts[0].body : raw;
+    row.stamps[q]=displayStamp(parts.at(-1));
+  }
+  row.q=Array.from({length:size},(_,i)=>i).find(i=>!row.answers[i]?.trim()) ?? 0;
+  return row;
+}
+
+export const login = (email,password) => signInWithEmailAndPassword(auth, email.trim(), password);
+export const forgot = email => sendPasswordResetEmail(auth, email.trim());
+export const logout = () => signOut(auth);
+
+export function subscribe({onAuth,onRows,onError}) {
+  let stopRows, generation=0;
+  function clear() {
+    ++generation;
+    stopRows?.();
+    activeUser=null;
+    source.clear();
+  }
+  const stopAuth=onAuthStateChanged(auth, async user=>{
+    clear();
+    const token=generation;
+    if (!user) {onAuth(null); return;}
+    try {
+      const ok=await isOwner(user.email);
+      if (generation!==token) return;
+      if (!ok) {
+        await signOut(auth);
+        onError(new Error('This account does not have access to the tracker.'));
+        return;
+      }
+      activeUser=user;
+      onAuth(user);
+      stopRows=onSnapshot(attorneys, {includeMetadataChanges:true}, snap=>{
+        if (generation!==token) return;
+        source.clear();
+        const rows=snap.docs.map(item=>{
+          const raw=item.data({serverTimestamps:'estimate'});
+          source.set(item.id,raw);
+          return asRow(item.id,raw);
+        });
+        rows.sort((a,b)=>a.m-b.m || a.order-b.order || a.name.localeCompare(b.name));
+        onRows(rows,{pending:snap.metadata.hasPendingWrites,fromCache:snap.metadata.fromCache});
+      },onError);
+    } catch (error) { onError(error); }
+  },onError);
+  return ()=>{clear();stopAuth();};
+}
+
+function serializeSteps(row, previous) {
+  const older=entries(previous);
+  const current=older.pop();
+  if (current && current.body===row.next) return previous;
+  // Keep an empty last entry after a deliberate clear so a prior step does not resurface.
+  if (row.next || older.length) older.push({_prefix:prefix(),_sep:current?._sep,body:str(row.next)});
+  return joinEntries(older);
+}
+function serializeAnswer(answer, previous) {
+  const old=entries(previous);
+  if (old.length===1 && old[0].body===answer) return previous;
+  const parts=entries(answer);
+  if (!parts.length) return '';
+  if (parts.length>1) return answer;
+  return prefix()+parts[0].body;
+}
+function setFlags(patch,row,key) {
+  const flagged=key==='flag', on=!!row[key];
+  const field=flagged?'flagged':'emailSent';
+  patch[flagged?'flaggedTomorrow':'emailSent']=on;
+  patch[field+'By']=on?owner():null;
+  patch[field+'At']=on?today():null;
+}
+
+// Keep history changes separate from unrelated autosaves. If another device added
+// a note in the meantime, append to the latest text instead of losing that note.
+function noteChanges(notes) {
+  const chronological=[...notes].reverse();
+  const existing=chronological.filter(n=>n._prefix!==undefined);
+  const appended=chronological.filter(n=>n._prefix===undefined);
+  const oldText=joinEntries(existing.map(n=>({...n,body:n._original})));
+  const newText=joinEntries(existing);
+  const originals=existing.map(n=>n.body);
+  const additions=appended.map(n=>({body:str(n.body),_prefix:prefix()}));
+  return {
+    merge(text) {
+      const raw=str(text);
+      if (oldText!==newText && !raw.startsWith(oldText)) {
+        throw new Error('This note changed on another device. Reload before editing it again.');
+      }
+      const base=oldText===newText ? raw : newText+raw.slice(oldText.length);
+      if (!additions.length) return base;
+      const suffix=joinEntries(additions);
+      // Two fast saves of the same pending append can race. Retain a second
+      // intentional note if the first one was already part of the original list.
+      if (base.length>newText.length && (base===suffix || base.endsWith('\n'+suffix))) return base;
+      return base+(base?'\n':'')+suffix;
+    },
+    done() {
+      existing.forEach((n,i)=>{n._original=originals[i]});
+      appended.forEach((n,i)=>{
+        const saved=additions[i];
+        n._prefix=saved._prefix;
+        n._original=saved.body;
+        n.t=saved._prefix.split(' · ')[0];
+        n.by='MK';
+      });
+    }
+  };
+}
+
+export async function save(row,keys) {
+  const patch=stamp(), raw=source.get(row.id);
+  const answers={};
+  let notes;
+  for (const k of new Set(keys)) {
+    if (Object.hasOwn(fields,k)) patch[fields[k]]=str(row[k]);
+    else if (k==='d') {
+      if (decisions[row.d]===undefined) throw new Error('Choose a valid decision.');
+      patch.decision=decisions[row.d];
+    }
+    else if (k==='flag'||k==='sent') {
+      if (raw?.[k==='flag'?'flaggedTomorrow':'emailSent']!==row[k]) setFlags(patch,row,k);
+    }
+    else if (k==='cleared') patch.conflictCleared=!!row.cleared;
+    else if (k==='notes') notes=noteChanges(row.notes);
+    else if (k==='next') patch.nextStep=serializeSteps(row,raw?.nextStep);
+    else if (/^answers?(\.\d+)?$/.test(k)) {
+      const q=Number(k.split('.')[1] ?? row.q);
+      if (!Number.isInteger(q) || q<0 || q>=(row.m?12:14)) throw new Error('Invalid question.');
+      answers[q]=serializeAnswer(str(row.answers[q]),raw?.callAnswers?.[q]);
+    }
+    else throw new Error('Unknown tracker field: '+k);
+  }
+  if (!notes && Object.keys(patch).length===2 && !Object.keys(answers).length) return;
+  const legacyAnswers=Array.isArray(raw?.callAnswers) || raw?.callAnswers===null;
+  for (const [q,v] of Object.entries(answers)) patch['callAnswers.'+q]=v;
+  const target=ref(row.id);
+  if (!notes && !(legacyAnswers && Object.keys(answers).length)) {
+    return updateDoc(target,patch);
+  }
+  await runTransaction(db,async tx=>{
+    const latest=await tx.get(target);
+    if (!latest.exists()) throw new Error('Attorney no longer exists.');
+    const data=latest.data(), merged={...patch};
+    if (notes) merged.additionalNotes=notes.merge(data.additionalNotes);
+    if ((Array.isArray(data.callAnswers)||data.callAnswers===null) && Object.keys(answers).length) {
+      for (const q of Object.keys(answers)) delete merged['callAnswers.'+q];
+      merged.callAnswers={...data.callAnswers,...answers};
+    }
+    tx.update(target,merged);
+  });
+  notes?.done();
+}
+
+export async function add(row) {
+  const name=str(row.name).trim();
+  if (!name) throw new Error('Enter a full name.');
+  const category=row.m?'copyright':'tenant';
+  const existing=[...source.values()];
+  if (existing.some(r=>str(r.name).trim().toLowerCase()===name.toLowerCase())) {
+    throw new Error('An attorney with this name is already in the tracker.');
+  }
+  const order=1+Math.max(0,...existing.filter(r=>(r.category || 'tenant')===category).map(r=>Number(r.order)||0));
+  const data={...stamp(),name,category,order,decision:'',nextStep:'',additionalNotes:'',
+    callAnswers:{},emailSent:false,flaggedTomorrow:false};
+  for (const [field,path] of Object.entries(fields)) {
+    if (field!=='linkedin'||row.linkedin) data[path]=str(row[field]).trim();
+  }
+  const base=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,120)||'lawyer';
+  let id=base, suffix=2;
+  while (source.has(id) || id==='temp' || id==='draft') id=base+'-'+suffix++;
+  const target=ref(id);
+  await runTransaction(db, async tx=>{
+    if ((await tx.get(target)).exists()) throw new Error('Attorney already exists. Refresh your list.');
+    tx.set(target,data);
+  });
+  return id;
+}
+export async function remove(id) {
+  owner();
+  if (!source.has(id)) throw new Error('Attorney no longer exists.');
+  await deleteDoc(ref(id));
+}
+
+const textFields = new Set([...Object.values(fields),'nextStep','additionalNotes','emailSentBy','emailSentAt','flaggedBy','flaggedAt']);
+const switches = new Set(['emailSent','flaggedTomorrow','conflictCleared']);
+function importPatch(record,current) {
+  const patch={};
+  for (const [key,value] of Object.entries(record)) {
+    if (['id','updatedBy','updatedAt'].includes(key)) continue;
+    if (key==='callAnswers' && value && typeof value==='object') {
+      if (Array.isArray(current.callAnswers) || current.callAnswers===null) {
+        throw new Error('Edit this attorney’s answers in the tracker first, then retry.');
+      }
+      for (const [q,answer] of Object.entries(value)) {
+        if (!/^(?:[0-9]|1[0-3])$/.test(q) || typeof answer!=='string') throw new Error('Invalid answer in update file.');
+        patch['callAnswers.'+q]=answer;
+      }
+    }
+    else if ((textFields.has(key) && (typeof value==='string' || value===null)) ||
+        (switches.has(key) && typeof value==='boolean') ||
+        (key==='decision' && decisions.includes(value)) ||
+        (key==='category' && ['tenant','copyright'].includes(value)) ||
+        (key==='order' && Number.isInteger(value) && value>0)) patch[key]=value;
+    else throw new Error('Unsupported field or value in update file: '+key);
+  }
+  if (!Object.keys(patch).length) throw new Error('An update has no fields.');
+  if ('name' in patch && !patch.name?.trim()) throw new Error('The name cannot be blank.');
+  return patch;
+}
+export async function importUpdates(file,confirmCallback) {
+  owner();
+  if (!file) throw new Error('Choose a JSON update file.');
+  const {lawyers}=JSON.parse(await file.text());
+  if (!Array.isArray(lawyers) || !lawyers.length || lawyers.length>500) throw new Error('Expected 1–500 attorney updates.');
+  const updates=new Map(), summary=[];
+  for (const record of lawyers) {
+    const id=record?.id, current=source.get(id);
+    if (!current) throw new Error('No matching attorney for '+str(id)+'. Nothing was applied.');
+    if (updates.has(id)) throw new Error('The file lists '+id+' more than once.');
+    const patch=importPatch(record,current);
+    updates.set(id,patch);
+    summary.push(current.name+' — '+Object.keys(patch).join(', '));
+  }
+  const prompt='Apply updates to '+updates.size+' attorney'+(updates.size===1?'':'s')+'?\n\n'+summary.join('\n');
+  if (!(await confirmCallback(prompt))) return 0;
+  const batch=writeBatch(db);
+  for (const [id,patch] of updates) batch.update(ref(id), {...patch,...stamp()});
+  await batch.commit();
+  return updates.size;
+}
