@@ -1,4 +1,4 @@
-import * as db from './data.js?v=20261217cloud1';
+import * as db from './data.js?v=20261217passes1';
 const icons={
  desk:'M3 4h18v16H3zM10 4v16M5 8h3M5 12h3',
  compare:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
@@ -96,6 +96,29 @@ const options=(arr,sel)=>arr.map((t,i)=>opt(i,t,sel)).join('');
 const sel=(what,label,opts,c='box')=>`<select aria-label="${e(label)}" class="${c}" data-pick="${what}">${opts}</select>`;
 const opts=(what,label,content,choices,c='')=>`<label class="pick ${c}">${content}${sel(what,label,choices,'')}${I('down','mini')}</label>`;
 const status=(p,c='lit')=>opts('decision:'+p.id,'Decision for '+p.name,pill(p.d),options(decisions,p.d),c);
+const passKinds={fit:'Not a fit',availability:'Not available'};
+const reopened=p=>p.d===2&&!!p.reopenedAt;
+function decisionDate(raw){
+ if(!raw)return '';
+ const time=new Date(/^\d{4}-\d\d-\d\d$/.test(raw)?raw+'T12:00:00':raw);
+ if(!Number.isFinite(time.getTime()))return '';
+ return time.toLocaleDateString('en-US',{month:'short',day:'numeric',...(time.getFullYear()===new Date().getFullYear()?{}:{year:'numeric'})})
+}
+function decisionNote(p,compact=false){
+ const back=reopened(p);
+ if(p.d!==5&&!back)return '';
+ const when=decisionDate(p.passedAt),why=p.passReason||'No reason recorded';
+ const tag=back?['Reopened',decisionDate(p.reopenedAt)].filter(Boolean).join(' '):passKinds[p.passKind]||'';
+ const copy=back?['Passed'+(when?' '+when:''),why].join(' · '):why;
+ return `<span class="decisionNote${back?' reopened':''}${compact?' compact':''}${p.passReason?'':' missing'}">${tag?'<span class="decisionTag">'+e(tag)+'</span> ':''}<span class="decisionCopy">${e(copy)}</span></span>`
+}
+function decisionActions(p){
+ if(p.d!==5&&!reopened(p))return '';
+ const edit=B('editPass:'+p.id,p.passReason?'Edit reason':'Add reason','','textlink');
+ const reopen=p.d===5?B('reopen:'+p.id,'Reopen in Vetting','vet','textlink'):'';
+ return `<div class="decisionActions">${edit}${reopen}</div>`
+}
+const decisionBlock=p=>decisionNote(p)+decisionActions(p);
 const check=(what,label,yes)=>`<label class="check"><input type="checkbox" data-check="${what}" ${yes?'checked':''}>${label}</label>`;
 const input=(p,key,label,placeholder='',rows=0,cls='',type='text')=>{
  const attr=`data-k="${key}" data-id="${p.id}" placeholder="${e(placeholder)}" class="box ${cls}" aria-label="${e(label)}"`;
@@ -147,6 +170,13 @@ function activities(p,letters=[]){
   add('list',group.length===1?'Answered · '+group[0]:group.length+' questions answered',t,by)
  }
  for(const ev of [...(p.events||[])].reverse()){
+  if(ev.kind==='decision'&&(ev.reasonEdited||ev.value==='pass'||ev.value==='vetting'&&ev.reopenedAt)){
+   const reopened=ev.value==='vetting'&&ev.reopenedAt;
+   const title=ev.reasonEdited?'Pass reason updated':reopened?'Reopened · Vetting':'Decision · Pass';
+   const prior=reopened?['Passed',decisionDate(ev.passedAt)].filter(Boolean).join(' '):'';
+   add('check',title,ev.at,ev.by,[prior,passKinds[ev.passKind],ev.passReason].filter(Boolean).join(' · '));
+   continue
+  }
   const label={
    sent:ev.value?'Marked email sent':'Removed email sent mark',
    flag:ev.value?'Flagged for Mike':'Flag removed',
@@ -201,11 +231,12 @@ function timeline(p,mail={}){
   ${searchMail?'<p hidden class="minor faint" data-empty-mail>No matching emails.</p>':''}`
 }
 const saved=p=>`<div class="h between save"><span class="h g4" data-save="${p.id}" role="status">${I('check','mini')} ${p.edited?'Saved':'Updated '+e([p.when,p.by].filter(Boolean).join(' · '))}</span>${check('sent:'+p.id,'Email sent',p.sent)}</div>`;
-const blank=()=>({q:'',d:-1,phone:false,email:false,flag:false,passed:false,sort:0});
+const blank=()=>({q:'',d:-1,kind:'',phone:false,email:false,flag:false,passed:false,sort:0});
 const now=()=>new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
 function create(app){
  let desk=true,table=false,guide=false,index=0, signed=false, ready=false, account=null;
  let rows=[],m=0,f=blank(),id=-1,tab=0,pane='',undoPane='',mobileList=false,expanded=[],newOne={},drafts={},noteN=0,timer,resumeId=null;
+ let passDraft=null,decisionSaving=false;
  let originalContact={},activeEdit,newId=null, previousRecord=-1, prevMode, prevPane='', prevTab=0, onCall=null;
  const scroll={}, viewNames=['desk','ledger','guide'];
  const current=()=>rows.find(p=>p.id===id), all=()=>rows.filter(p=>p.m===m),get=id=>rows.find(p=>p.id===Number(id));
@@ -246,8 +277,8 @@ function create(app){
  const filtered=()=>f.d!==-1||f.phone||f.email||f.flag||f.passed;
  function list(){
   const q=search(),arr=all().filter(p=>{
-   if(q)return [p.name,p.firm,p.city,p.phone,p.email,p.fit,decisions[p.d],p.next,p.entry,p.spoke,p.fee,...p.notes.map(n=>n.body),...p.nextHistory.map(n=>n.body),...Object.values(p.answers)].join(' ').toLowerCase().includes(q)||(/^[\d ()+-]+$/.test(q)&&q.replace(/\D/g,'')&&p.phone.replace(/\D/g,'').includes(q.replace(/\D/g,'')));
-   return (f.d===-1||p.d===f.d)&&(p.d!==5||f.passed||f.d===5)&&(!f.phone||!!p.phone)&&(!f.email||!!p.email)&&(!f.flag||p.flag)
+   if(q)return [p.name,p.firm,p.city,p.phone,p.email,p.fit,decisions[p.d],p.d===5||reopened(p)?p.passReason:'',p.d===5?passKinds[p.passKind]:'',reopened(p)?'Reopened':'',p.next,p.entry,p.spoke,p.fee,...p.notes.map(n=>n.body),...p.nextHistory.map(n=>n.body),...Object.values(p.answers)].join(' ').toLowerCase().includes(q)||(/^[\d ()+-]+$/.test(q)&&q.replace(/\D/g,'')&&p.phone.replace(/\D/g,'').includes(q.replace(/\D/g,'')));
+   return (f.d===-1||p.d===f.d)&&(!f.kind||p.d===5&&p.passKind===f.kind)&&(p.d!==5||f.passed||f.d===5)&&(!f.phone||!!p.phone)&&(!f.email||!!p.email)&&(!f.flag||p.flag)
   });
   const rank=d=>d===[0,2,0,3][f.sort]?-1:[4,1,2,0,3,5].indexOf(d);
   return arr.sort((a,b)=>(f.sort===6?a.name.localeCompare(b.name):f.sort===5?a.time-b.time:f.sort===4?b.time-a.time:f.sort?rank(a.d)-rank(b.d):0)||a.order-b.order)
@@ -261,13 +292,13 @@ function create(app){
   return `<header class="bar">${brand}${nav()}<div class="fill"></div><div class="h tools g12">${caseInfo()}${table?how():add()}${acct()}</div></header>
     <div class="viewbar"><nav class="seg modes" aria-label="Workspace">${['Call desk','Compare','Guided call'].map((name,i)=>B('mode:'+i,'<span>'+name+'</span>',['desk','compare','guide'][i],'','',press(index===i))).join('')}</nav><button type="button" class="sync" data-act="sync" aria-live="polite"></button></div>`
  }
- const info=()=>search()?'All '+matter[m]+' records · Filters paused':filtered()?[f.d===-1?'':decisions[f.d],f.phone?'Phone':'',f.email?'Email':'',f.flag?'Flagged':'',f.passed&&f.d!==5?'Incl. passed':''].filter(Boolean).join(' · '):'';
+ const info=()=>search()?'All '+matter[m]+' records · Filters paused':filtered()?[f.d===-1?'':decisions[f.d],passKinds[f.kind],f.phone?'Phone':'',f.email?'Email':'',f.flag?'Flagged':'',f.passed&&f.d!==5?'Incl. passed':''].filter(Boolean).join(' · '):'';
  const summary=()=>info()?`<div class="h between g4 accent micro filterLine"><span>${info()}</span>${B('clear','Clear','','textlink')}</div>`:'';
  const finder=()=>`<label class="searchbox">${I('search')}<input type="search" data-query aria-label="Search ${matter[m]} attorneys and notes" placeholder="Search attorneys…" value="${e(f.q)}">${f.q?iconBtn('clear','x','Clear search'):''}</label>`;
  const sortButton=()=>iconBtn('sort','sort','Sort · '+sorts[f.sort],f.sort?'lit':'faint');
  const filterButton=()=>iconBtn('filters','filter','Filters',filtered()?'lit':'faint');
  const noResults=()=>`<div class="empty">${I('search')}<strong>No matching attorneys</strong>${B('reset','Clear search and filters','','outline')}</div>`;
- const person=p=>B('select:'+p.id,`<span class="fill"><span class="ell pname" title="${e(p.name)}">${e(p.name)}</span><span class="ell org" title="${e(p.firm)}">${e(p.firm||p.city||'No firm listed')}</span></span><span class="pmeta">${pill(p.d)}${p.flag||p.sent?markers(p):''}</span>`,'','person','',press(id===p.id));
+ const person=p=>B('select:'+p.id,`<span class="fill"><span class="ell pname" title="${e(p.name)}">${e(p.name)}</span><span class="ell org" title="${e(p.firm)}">${e(p.firm||p.city||'No firm listed')}</span>${decisionNote(p,true)}</span><span class="pmeta">${pill(p.d)}${p.flag||p.sent?markers(p):''}</span>`,'','person','',press(id===p.id));
  const recordNav=()=>{
   const a=callList(),i=a.findIndex(p=>p.id===id);
   return `<div class="h g4">${iconBtn('prev','prev','Previous attorney','',i<=0?'disabled':'')}<span class="micro">${i<0?'–':i+1} / ${a.length}</span>${iconBtn('next','next','Next attorney','',i===a.length-1?'disabled':'')}</div>`
@@ -283,7 +314,7 @@ function create(app){
  const contact=p=>`<div class="v">${field(p,'phone','Phone','Phone',0,'tel')}${field(p,'email','Email address','Email',0,'email')}${field(p,'site','Website','Website')}<div class="h wrap">${p.site?B('site','Website ↗','','textlink'):''}${p.linkedin?B('linkedin','LinkedIn ↗','','textlink'):''}</div>${field(p,'fit','Why this attorney','Practice and experience',2)}<div class="h wrap">${B('edit:'+p.id,'Edit full record','edit','outline')}${B('plain:'+p.id,'Blank email','mail','outline')}</div></div>`;
  function file(p,mode=tab){
   if(!p)return `<div class="empty desktop">${I('user')}Choose an attorney</div>`;
-  return `<main class="file ${mobileList?'desktop':''}"><div class="mobile backbar h between">${B('roster','Attorneys','back','textlink')}${recordNav()}</div><div class="h between hero"><div class="fill"><h1>${e(p.name)}</h1></div><div class="h tools">${status(p)}${flag(p)}${more(p)}</div></div><p class="byline">${e([p.firm,p.city].filter(Boolean).join(' · '))}</p>${callOps(p)}<nav class="localnav">${['Call log','Questions '+`<span class="count">${progress(p)}</span>`,'Contact'].map((t,i)=>B('tab:'+i,t,'','','',press(i===mode))).join('')}</nav>${mode===0?log(p):mode===1?question(p):contact(p)+saved(p)}</main>`;
+  return `<main class="file ${mobileList?'desktop':''}"><div class="mobile backbar h between">${B('roster','Attorneys','back','textlink')}${recordNav()}</div><div class="h between hero"><div class="fill"><h1>${e(p.name)}</h1></div><div class="h tools">${status(p)}${flag(p)}${more(p)}</div></div><p class="byline">${e([p.firm,p.city].filter(Boolean).join(' · '))}</p>${decisionBlock(p)}${callOps(p)}<nav class="localnav">${['Call log','Questions '+`<span class="count">${progress(p)}</span>`,'Contact'].map((t,i)=>B('tab:'+i,t,'','','',press(i===mode))).join('')}</nav>${mode===0?log(p):mode===1?question(p):contact(p)+saved(p)}</main>`;
  }
  function rosterTable(){
   const a=list(),full=a.length&&a.every(p=>expanded.includes(p.id)),total=all().length,
@@ -292,18 +323,18 @@ function create(app){
   const row=p=>{
    const open=expanded.includes(p.id);
    return `<div class="tr ${open?'open':''} ${p.id===id?'marked-row':''}" data-rec="${p.id}" role="row">
-    ${B('row:'+p.id,`<span class="fill"><span class="h g4"><strong class="ell">${e(p.name)}</strong>${p.flag?'<span class="flags fl">'+I('fl')+'</span>':''}</span><span class="ell org" title="${e(p.firm)}">${e(p.firm||p.city||'—')}</span></span>`,open?'down':'next','rec','',`aria-expanded="${open}"`)}
+    ${B('row:'+p.id,`<span class="fill"><span class="h g4"><strong class="ell">${e(p.name)}</strong>${p.flag?'<span class="flags fl">'+I('fl')+'</span>':''}</span><span class="ell org" title="${e(p.firm)}">${e(p.firm||p.city||'—')}</span>${decisionNote(p,true)}</span>`,open?'down':'next','rec','',`aria-expanded="${open}"`)}
     ${status(p,'')}
     <span class="money fitText">${e(p.fee||'—')}</span>
     ${B('detail:'+p.id,e(p.next||'Add next step…'),'','twoline')}
     <span class="faint micro updated" data-updated="${p.id}">${e(p.short)}</span>
     <div class="h end g4">${iconBtn(p.phone?'call:'+p.id:'edit:'+p.id,'phone',p.phone?'Call '+p.name+' · '+p.phone:'Add phone for '+p.name,'faint')}${iconBtn('mail:'+p.id,p.sent?'sent':'mail',(p.sent?'Email sent · Draft again for ':'Draft email for ')+p.name,p.sent?'accent':'faint')}</div>
-    </div>${open?`<div class="moreBody v"><div class="pair"><div class="v g6"><div class="h between"><b>Experience & fit</b><span class="faint micro">${e(p.city)}</span></div><p>${e(p.fit||'No details yet.')}</p><p class="minor faint">${e(p.spoke?'Spoke to '+p.spoke:'No contact yet')}</p></div><div class="v g6"><b>Last call note</b><p>${e(p.entry||visibleNotes(p)[0]?.body||'No call notes yet.')}</p></div></div><div class="h between wrap"><div class="h">${flag(p)}${check('sent:'+p.id,'Email sent',p.sent)}</div><div class="h wrap">${B('questions:'+p.id,'Questions '+progress(p),'list','small')}${B('detail:'+p.id,'Open file '+I('next','mini'),'','outline small')}</div></div></div>`:''}`
+    </div>${open?`<div class="moreBody v">${decisionActions(p)}<div class="pair"><div class="v g6"><div class="h between"><b>Experience & fit</b><span class="faint micro">${e(p.city)}</span></div><p>${e(p.fit||'No details yet.')}</p><p class="minor faint">${e(p.spoke?'Spoke to '+p.spoke:'No contact yet')}</p></div><div class="v g6"><b>Last call note</b><p>${e(p.entry||visibleNotes(p)[0]?.body||'No call notes yet.')}</p></div></div><div class="h between wrap"><div class="h">${flag(p)}${check('sent:'+p.id,'Email sent',p.sent)}</div><div class="h wrap">${B('questions:'+p.id,'Questions '+progress(p),'list','small')}${B('detail:'+p.id,'Open file '+I('next','mini'),'','outline small')}</div></div></div>`:''}`
   };
   return `<main class="sheet"><div class="topline"><div class="h g12"><h1>Attorneys</h1><span class="count">${total}</span></div>${B('add','Add attorney','plus','solid')}</div>
    <div class="toolsLine"><nav class="seg" aria-label="Quick filters">${quick.map(([t,n],i)=>B('quick:'+i,t+' <em>'+n+'</em>','','','',press(fast===i))).join('')}</nav>
    <div class="h g6 searchtools">${finder()}${filterButton()}${sortButton()}${iconBtn(full?'collapse':'expand',full?'collapse':'expand',full?'Collapse all':'Expand all','faint')}</div></div>
-   ${fast===-1?summary():''}
+   ${fast===-1?summary():''}${f.d===5&&!search()?passFilter():''}
    <div class="tableBox" role="table" aria-label="${matter[m]} attorneys"><div class="tr hd" role="row">${B('byname','Attorney '+I('sort','mini'),'','','Sort by name')}<span>Decision</span><span>Fee</span><span>Next step</span>${B('bydate','Updated '+I('sort','mini'),'','updated','Sort by last edit')}<span style="text-align:right">Contact</span></div>${a.map(row).join('')||noResults()}</div>
    <div class="h between tfoot"><span>${a.length} of ${total} attorneys</span>${B(full?'collapse':'expand',full?'Collapse all':'Expand all',full?'collapse':'expand','small')}</div></main>`
  }
@@ -329,7 +360,7 @@ function create(app){
  function coaching(p){
   if(!p)return `<div class="h between" style="padding:16px">${B('queue','Call queue','list','outline')}</div>${noResults()}`;
   return `<main class="coach"><aside class="side"><div class="h between"><div>${B('queue','Call queue','list','jump')}</div>${recordNav()}</div>
-   <div><h1>${e(p.name)}</h1><p class="firm">${e(p.firm)}${p.city?' · '+e(p.city):''}</p></div>
+   <div><h1>${e(p.name)}</h1><p class="firm">${e(p.firm)}${p.city?' · '+e(p.city):''}</p>${decisionBlock(p)}</div>
    <div class="v g6"><div class="h"><div class="fill" style="display:grid">${phone(p,'solid call')}</div><div class="mobile h g4">${iconBtn('mail:'+p.id,p.sent?'sent':'mail','Draft an email')}${more(p)}</div></div>
     <div class="h desktop g6">${B('mail:'+p.id,p.sent?'Email sent':'Draft email',p.sent?'sent':'mail','fill outline')}${flag(p)}${more(p)}</div></div>
    <nav class="toc"><span class="cap faint desktop" style="margin:0 10px 8px">Call guide</span>${phase.map((t,i)=>B('stage:'+i,(i===0?tiny(t)+tiny('Opening','mobile'):t)+(i===1?'<span class="n desktop">'+progress(p)+'</span>':''),['shield','list','clear'][i],'','',press(i===p.phase))).join('')}</nav>
@@ -385,6 +416,67 @@ function create(app){
    <div class="h wrap">${B('copy:body','Copy message','copy','outline')}${B('compose','Open in email app','mail','solid','',p.email?'':'disabled')}</div>
    <div class="minirow v g6">${check('sent:'+p.id,'Mark email sent',p.sent)}<p class="minor faint">The email app opens with the recipient and subject. Paste the copied message, send it there, then mark it sent here.</p></div>`
  }
+ function passFilter(){
+  return `<div class="passFilter" role="group" aria-label="Pass reason">${[['','All'],...Object.entries(passKinds)].map(([kind,label])=>
+   B('passFilter:'+kind,label,'','','',press(f.kind===kind))).join('')}</div>`
+ }
+ function passBox(p){
+  const {editing,kind,reason}=passDraft;
+  const title=editing?(p.passReason?'Edit pass reason':'Add pass reason'):'Pass on this attorney?';
+  const choices=Object.entries(passKinds).map(([k,label])=>B('pickKind:'+k,'<strong>'+label+'</strong><small>'+
+   (k==='fit'?'Practice area, experience or fees':'Timing, trial or caseload')+'</small>','','passKind','',press(kind===k))).join('');
+  return `${heading(title,p.name)}
+   ${!editing&&reopened(p)?decisionNote(p):''}
+   <div class="v g6"><span class="lbl" id="kind-label">Why pass?</span><div class="passKinds" role="group" aria-labelledby="kind-label">${choices}</div></div>
+   <label class="field"><span class="h between"><span class="lbl">One-line reason</span><span class="passCounter">${reason.length} / 160</span></span>
+   <input class="box passReasonBox" data-reason aria-label="One-line reason" aria-describedby="pass-error" required maxlength="160" autocomplete="off" placeholder="e.g. Handles closings only" value="${e(reason)}"></label>
+   <div class="passError warn" role="alert" id="pass-error"></div>
+   ${foot(editing?'Save reason':'Confirm pass','confirmPass',editing?'check':'pass')}`
+ }
+ function showPass(p,editing=false){
+  if(!p||editing&&p.d!==5&&!reopened(p))return;
+  id=p.id;undoPane=pane;
+  passDraft={id:p.id,editing,kind:editing?p.passKind||'':'',reason:editing?p.passReason||'':''};
+  pane='pass';draw();
+  app.querySelector(editing?'.passReasonBox':'.passKind')?.focus({preventScroll:true})
+ }
+ // Decisions are confirmed by the server before changing the visible status.
+ // A rejected save leaves the dialog and its unsaved reason intact.
+ async function recordDecision(p,d,details){
+  if(working||!p)return;
+  const token=generation,editing=details?.editing,back=p.d===5&&d===2;
+  const row={...p,id:p.dbId,d},keys=editing?[]:['d'];
+  if(details){
+   row.passReason=details.reason.trim();row.passKind=details.kind;
+   keys.push('passReason','passKind')
+  }
+  const dialog=app.querySelector('.dialog');
+  const locked=app.querySelectorAll('select[data-pick^="decision:"],.passKind,.passReasonBox,[data-act="confirmPass"],[data-act="confirmHire"],[data-act^="reopen:"]');
+  const submit=dialog?.querySelector('[data-act="confirmPass"],[data-act="confirmHire"]');
+  const label=submit?.innerHTML;
+  working=true;decisionSaving=true;
+  if(submit)submit.textContent='Saving…';
+  locked.forEach(el=>el.disabled=true);showStatus();
+  try{
+   const history=await db.save(row,keys);
+   if(generation!==token)return;
+   const live=get(p.id);
+   if(!live)throw Error('This file is no longer available.');
+   Object.assign(live,{d,time:Date.now(),short:now(),when:'Today',by:'MK'},history?.pass);
+   if(history?.events)live.events=history.events;
+   if(pane==='pass'||pane==='hire'){pane=undoPane;passDraft=null}
+   if(table&&!pane)match();
+   renderDone(editing?'Pass reason saved':back?'Reopened · Now in Vetting':'Decision recorded · '+decisions[d])
+  }catch(err){
+   if(generation!==token)return;
+   if(submit)submit.innerHTML=label;
+   if(pane!=='pass'&&pane!=='hire')draw();
+   failure(err)
+  }finally{
+   locked.forEach(el=>el.disabled=false);
+   working=false;decisionSaving=false;showStatus()
+  }
+ }
  function dialog(p){
   switch(pane){
    case 'add':case 'edit':return contactEditor(newOne,pane==='add');
@@ -397,16 +489,18 @@ function create(app){
    case 'queue':return `${heading('Call queue',matter[m]+' · '+all().length+' attorneys · '+num(2)+' vetting · '+num(5)+' passed')}<div class="h"><div class="fill">${finder()}</div>${sortButton()}${filterButton()}</div>${summary()}<div>${list().map(person).join('')||noResults()}</div>`;
    case 'filters':return `${heading('Filter attorneys',matter[m]+' · '+list().length+' matches')}${search()?'<div class="notice">Search is active. Clear it to apply filters.</div>':''}
    <div class="v g6"><span class="lbl">Decision</span>${sel('fd','Filter by decision',opt(-1,'All decisions',f.d)+options(decisions,f.d))}</div>
+   ${f.d===5?'<div class="v g6"><span class="lbl">Pass reason</span>'+passFilter()+'</div>':''}
    ${check('filter:phone','Has phone',f.phone)}${check('filter:email','Has email',f.email)}${check('filter:flag','Flagged for Mike',f.flag)}${f.d===5?'':check('filter:passed','Include passed attorneys',f.passed)}
     <div class="dfoot">${B('reset','Clear all','','outline')}${B('okay',search()?'Clear search & apply':'Show results','check','solid')}</div>`;
    case 'sort':return `${heading('Sort attorneys',matter[m])}<div class="stack">${sorts.map((t,i)=>choose('sortby:'+i,t,'',f.sort===i)).join('')}</div>`;
-   case 'detail':return `${heading(p.name,[p.firm,p.city].filter(Boolean).join(' · '))}<div class="portrait"><div class="h">${phone(p)}${email(p,true)}</div><div class="h tools">${status(p)}${flag(p)}${more(p)}</div></div>
+   case 'detail':return `${heading(p.name,[p.firm,p.city].filter(Boolean).join(' · '))}${decisionBlock(p)}<div class="portrait"><div class="h">${phone(p)}${email(p,true)}</div><div class="h tools">${status(p)}${flag(p)}${more(p)}</div></div>
     <div class="h wrap">${B('questions:'+p.id,'Questions '+progress(p),'list','outline')}${B('desk:'+p.id,'Open in call desk','desk','outline')}${B('edit:'+p.id,'Contact & fit','user','outline')}</div>${log(p)}`;
    case 'more':return `${heading(p.name,p.firm)}<div class="stack">${choose('edit:'+p.id,'Edit contact & fit','edit')}${p.site?choose('site','Firm website','brief'):''}${p.linkedin?choose('linkedin','LinkedIn profile','user'):''}${choose('flag:'+p.id,p.flag?'Unflag for Mike':'Flag for Mike','flag',p.flag)}${choose('history:'+p.id,'Correspondence log','note')}${choose('questions:'+p.id,'Questions '+progress(p),'list')}${choose('plain:'+p.id,'Start blank email','mail')}${choose('delete','Delete attorney','trash',false,'red')}</div>`;
-   case 'history':return `${heading('Correspondence log',p.name)}${step(p)}${noteField(p)}${saved(p)}${activity(p)}`;
+   case 'history':return `${heading('Correspondence log',p.name)}${decisionBlock(p)}${step(p)}${noteField(p)}${saved(p)}${activity(p)}`;
    case 'editnote':return `${heading('Edit call note',p.name+' · '+[p.notes[noteN].t,p.notes[noteN].by].filter(Boolean).join(' · '))}${field(newOne,'body','Call outcome','Notes',5)}${foot('Save note','savenote','check')}`;
    case 'mail':return mail(p);
    case 'delete':return `${heading('Delete '+p.name+'?','Permanently delete this attorney and their call history? Choose Pass instead to keep the file.')}${foot('Delete attorney','remove','trash','outline red')}`;
+   case 'pass':return passBox(p);
    case 'hire':return `${heading('Confirm hire','Has Mike confirmed the decision to hire '+p.name+'?')}${foot('Confirm hire','confirmHire','check')}`;
    case 'account':return `${heading('Your account',account.email)}<div class="stack">${choose('updates','Apply tracker updates','upload')}${choose('signout','Sign out','exit')}</div>`;
    case 'updates':return `${heading('Apply tracker updates','Owner only')}<div class="v g6"><p>Choose an updates file. Review the matched attorneys and fields before applying changes.</p><label class="field">JSON file<input type="file" accept=".json,application/json" class="box" id="updates-file"></label><p role="alert" class="warn"></p></div>${foot('Review updates','merge','upload')}`
@@ -433,7 +527,7 @@ function create(app){
   if(!p||!signed||!mailFor(p))clearMailbox();
   if(!signed){app.innerHTML=userScreen();return}
   if(p&&((desk&&tab===0)||(guide&&p.phase===2)||pane==='detail'||pane==='history'))loadMailbox(p);
-  const overlay=pane?`<div class="shade"><div role="dialog" aria-modal="true" aria-label="${['questions','answers'].includes(pane)?'Questions and answers':e(pane)}" class="dialog ${['detail','history','questions','answers','mail','edit','add'].includes(pane)?'wide':''}">${dialog(p)}</div></div>`:'';
+  const overlay=pane?`<div class="shade"><div role="dialog" aria-modal="true" aria-label="${pane==='pass'?'Pass reason':['questions','answers'].includes(pane)?'Questions and answers':e(pane)}" class="dialog ${['detail','history','questions','answers','mail','edit','add'].includes(pane)?'wide':''}">${dialog(p)}</div></div>`:'';
   const content=!ready?`<div class="empty" role="status">${readError?'Could not load the tracker. Check your connection and try again.':'Opening case files…'}${readError?B('reload','Retry','','outline'):''}</div>`:desk?`<div class="work">${rail()}${file(p)}</div>`:table?rosterTable():coaching(p);
   app.innerHTML=`<div class="screen" ${overlay?'inert':''}>${header()}${content}</div>${overlay}<div class="toast" role="status"></div>`;
   fitStep();showStatus();filterMail();
@@ -480,7 +574,7 @@ function create(app){
   if(k>=0)onCall={id:p.id,offset:k,next:a[k+1]?.id}
  }
  function beforeClose(){
-  if(pane==='hire'){pane=undoPane;return}
+  if(pane==='hire'||pane==='pass'){passDraft=null;pane=undoPane;return}
   if((pane==='mail'||pane==='edit')&&resumeId!=null){id=resumeId;resumeId=null}
   if(pane==='filters'&&savedFilters){f=savedFilters;savedFilters=null}
   pane='';if(!current())match()
@@ -611,7 +705,39 @@ function create(app){
    case 'remove':
     if(jobs.has(id))throw Error('Wait until this attorney is saved before deleting.');
     await db.remove(p.dbId);rows=rows.filter(r=>r.id!==id);delete drafts[id];beforeClose();match();msg='Attorney deleted';break;
-   case 'confirmHire':p.d=4;update(p,'d');pane=undoPane;msg='Decision recorded · Hire';if(table&&!pane)match();break;
+   case 'confirmHire':await recordDecision(p,4);return;
+   case 'editPass':showPass(get(n),true);return;
+   case 'reopen':{
+    const rec=get(n);if(!rec||rec.d!==5)return;
+    id=n;rememberNext(rec);await recordDecision(rec,2);return
+   }
+   case 'pickKind':{
+    if(pane!=='pass'||!passDraft||!Object.hasOwn(passKinds,arg))return;
+    passDraft.kind=arg;
+    app.querySelectorAll('.passKind').forEach(el=>el.setAttribute('aria-pressed',String(el===button)));
+    app.querySelector('.passError').textContent='';
+    const input=app.querySelector('.passReasonBox');
+    input.placeholder=arg==='fit'?'e.g. Handles closings only':'e.g. In trial until January';
+    input.focus();return
+   }
+   case 'confirmPass':{
+    const d=passDraft;
+    if(pane!=='pass'||!d||d.id!==p?.id)return;
+    const input=app.querySelector('.passReasonBox'),err=app.querySelector('.passError');
+    d.reason=input.value;
+    if(!Object.hasOwn(passKinds,d.kind)){
+     err.textContent='Choose Not a fit or Not available.';
+     app.querySelector('.passKind').focus();return
+    }
+    if(!d.reason.trim()||d.reason.length>160||/[\r\n\u2028\u2029]/.test(d.reason)){
+     err.textContent='Enter a one-line reason of up to 160 characters.';
+     input.setAttribute('aria-invalid','true');input.focus();return
+    }
+    await recordDecision(p,d.editing?p.d:5,d);return
+   }
+   case 'passFilter':
+    if(f.d!==5||arg&&!Object.hasOwn(passKinds,arg))return;
+    f.kind=arg;if(!pane)match();break;
    case 'row':expanded=expanded.includes(n)?expanded.filter(x=>x!==n):[...expanded,n];id=n;break;
    case 'expand':expanded=a.map(p=>p.id);break;
    case 'collapse':expanded=[];break;
@@ -619,7 +745,7 @@ function create(app){
    case 'bydate':f.sort=f.sort===4?5:4;break;
    case 'sortby':f.sort=n;pane=guide?'queue':'';break;
    case 'quick':f=blank();if(n===1)f.d=2;if(n===2)f.flag=true;if(n===3)f.d=5;match();break;
-   case 'passed':if(f.passed||f.d===5){f.passed=false;f.d=-1}else{f.d=-1;f.passed=true}f.q='';match();break;
+   case 'passed':f.kind='';if(f.passed||f.d===5){f.passed=false;f.d=-1}else{f.d=-1;f.passed=true}f.q='';match();break;
    case 'clear':if(search()||f.q)f.q='';else reset();match();break;
    case 'filters':savedFilters={...f};pane='filters';break;
    case 'reset':reset();savedFilters=null;pane=guide?'queue':'';break;
@@ -691,12 +817,15 @@ function create(app){
   const t=evt.target;
   if(t.dataset.pick){
    const [key,num]=t.dataset.pick.split(':'),v=Number(t.value);
-   if(key==='fd')f.d=v;
+   if(key==='fd'){f.d=v;f.kind='';if(v===5)f.passed=false}
    if(key==='to')id=v;
    if(key==='decision'){
     const rec=get(num);id=rec.id;rememberNext(rec);
-    if(v===4&&rec.d!==4){undoPane=pane;pane='hire'}
-    else{rec.d=v;update(rec,'d');if(table&&!pane)match()}
+    if(working||rec.d===v)return;
+    t.value=String(rec.d);
+    if(v===5){showPass(rec);return}
+    if(v===4){undoPane=pane;pane='hire'}
+    else {void recordDecision(rec,v);return}
    }
    renderDone();return
   }
@@ -712,6 +841,12 @@ function create(app){
  });
  app.addEventListener('input',evt=>{
   const el=evt.target;
+  if(el.hasAttribute('data-reason')&&passDraft){
+   passDraft.reason=el.value;
+   el.removeAttribute('aria-invalid');
+   app.querySelector('.passError').textContent='';
+   app.querySelector('.passCounter').textContent=el.value.length+' / 160';return
+  }
   if(el.hasAttribute('data-search-mail')&&mailbox){
    mailbox.query=el.value;filterMail();return
   }
@@ -768,6 +903,9 @@ function create(app){
   flush(p.id);
  });
  app.addEventListener('keydown',evt=>{
+  if(evt.key==='Enter'&&!evt.isComposing&&pane==='pass'&&evt.target.hasAttribute('data-reason')){
+   evt.preventDefault();app.querySelector('[data-act="confirmPass"]')?.click();return
+  }
   if(evt.key==='Escape'&&pane&&!working){evt.preventDefault();beforeClose();renderDone()}
   if(evt.key==='Enter'&&evt.target.hasAttribute('data-query')){evt.preventDefault();if(list().length){pickOne(list()[0].id);pane=table?'detail':'';renderDone()}}
  });
@@ -775,7 +913,7 @@ function create(app){
  const handles=new Map(),jobs=new Map(),failures=new Map();
  let seq=0,cached=false,pendingSnapshot=false,readError=null,generation=0;
  function uiId(dbId){if(!handles.has(dbId))handles.set(dbId,++seq);return handles.get(dbId)}
- const pending=()=>jobs.size>0||pendingSnapshot;
+ const pending=()=>decisionSaving||jobs.size>0||pendingSnapshot;
  function showStatus(){
   const bar=app.querySelector('.sync');if(!bar)return;
   const error=!!(failures.size||readError),offline=!navigator.onLine||cached;
@@ -867,7 +1005,7 @@ function create(app){
    clearMailbox();generation++;signed=!!user;account=user;ready=false;readError=null;cached=false;pendingSnapshot=false;
    for(const j of jobs.values())clearTimeout(j.timer);
    jobs.clear();failures.clear();handles.clear();
-   rows=[];newId=null;m=0;id=-1;pane='';f=blank();expanded=[];drafts={};tab=0;newOne={};activeEdit=null;resumeId=null;onCall=null;originalContact={};setMode(0);
+   rows=[];newId=null;passDraft=null;decisionSaving=false;m=0;id=-1;pane='';f=blank();expanded=[];drafts={};tab=0;newOne={};activeEdit=null;resumeId=null;onCall=null;originalContact={};setMode(0);
    draw()
   },
   onRows:receive,
