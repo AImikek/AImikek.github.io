@@ -1,7 +1,37 @@
 {
- "updated": "2026-12-16",
+ "updated": "2026-12-17",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "n9d092730b9",
+   "tag": "local",
+   "date": "2026-12-16",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/mlp-2027-schedule/",
+   "title": "Boca Raton lands a Major League Pickleball stop for 2027",
+   "summary": "MLP's 2027 schedule puts a regular season event at Boca Paddle on May 27 to 30. Houston and Seattle are also new stops, and the Finals return to New York's Central Park in late August.",
+   "added": "2026-12-17"
+  },
+  {
+   "id": "n8a703a829d",
+   "tag": "tips",
+   "date": "2026-12-16",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/tips/pickleball-instruction-third-shot-drive-vs-drop/",
+   "title": "Why your third-shot drive should set up the point, not end it",
+   "summary": "Coach Caleb Garrard suggests driving at 50 to 70 percent with topspin so the ball dips, aiming low, then staying back to drop the fifth shot before moving in.",
+   "added": "2026-12-17"
+  },
+  {
+   "id": "n820676d1d3",
+   "tag": "tips",
+   "date": "2026-12-16",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/pickleball-coaching-lessons-eric-roddy/",
+   "title": "Three things coaching amateurs taught PPA pro Eric Roddy",
+   "summary": "Roddy writes that consistency matters more than textbook technique up to about 4.5, that there is no longer one right way to play, and that footwork and positioning stay crucial.",
+   "added": "2026-12-17"
+  },
   {
    "id": "nfdba3c21e3",
    "tag": "pro",
@@ -290,16 +320,6 @@
    "url": "https://www.wptv.com/news/local-news/our-community/boca-raton-delray-beach/boca-raton-opens-its-first-climate-controlled-indoor-pickleball-and-padel-club-with-25-courts",
    "title": "Boca Raton gets its first climate-controlled pickleball and padel club",
    "summary": "Boca Paddle by CityPickle is open in Boca Raton with indoor and outdoor courts. You can find it in the Court Finder.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n7ca8bb524e",
-   "tag": "pro",
-   "date": "2026-11-16",
-   "source": "Major League Pickleball",
-   "url": "https://majorleaguepickleball.co/news/major-league-pickleball-names-tanner-groff-commissioner/",
-   "title": "Major League Pickleball names Tanner Groff commissioner",
-   "summary": "Groff comes over from the PPA Tour, where he was senior vice president of events.",
    "added": "2026-12-11"
   }
  ]
