@@ -1,4 +1,4 @@
-import * as db from './data.js?v=20261217history';
+import * as db from './data.js?v=20261217mail1';
 const icons={
  desk:'M3 4h18v16H3zM10 4v16M5 8h3M5 12h3',
  compare:'M3 4h18v16H3zM3 10h18M3 15h18M10 4v16',
@@ -121,7 +121,7 @@ function activityDate(raw,anchor){
  if(legacy&&date.getTime()>anchor.getTime()+86400000)date.setFullYear(date.getFullYear()-1);
  return {time:date.getTime(),text:legacy?s:date.toLocaleString('en-US',{month:'short',day:'numeric',...(day?{year:'numeric'}:{hour:'numeric',minute:'2-digit'})})}
 }
-function activities(p){
+function activities(p,letters=[]){
  const items=[],anchor=new Date(Math.max(Date.now(),p.time||0));
  const add=(kind,title,at,by,body='',extra={})=>{
   const {time,text}=activityDate(at,anchor);
@@ -155,11 +155,39 @@ function activities(p){
   }[ev.kind];
   if(typeof label==='string')add(({sent:'mail',flag:'flag',cleared:'shield',decision:'check'})[ev.kind],label,ev.at,ev.by)
  }
+ for(const letter of letters)add('message','Email',letter.at,'','',{letter});
  return items.sort((a,b)=>b.time-a.time)
 }
-function timeline(p){
- const items=activities(p),notes=items.filter(n=>n.kind==='note');
- const rows=items.map(n=>{
+function messageRow(m,meta,opened){
+ const preview=m.body.replace(/\s+/g,' ').trim();
+ const subject=m.subject.trim()||'(No subject)';
+ const party=m.sent?'To '+m.to:'From '+m.from;
+ const cc=m.cc?' · Cc '+m.cc:'';
+ const title=m.sent?'Email sent':'Email received';
+ // No HTML, remote images, tracking pixels or sender-supplied links.
+ return `<li class="activityItem mailItem">
+   <span class="eventIcon">${I(m.sent?'sent':'mail','mini')}</span>
+   <div class="h between"><div class="h wrap g6"><strong>${title}</strong><span class="noteMeta">${e(meta)}</span></div>
+    <a class="mailOriginal" href="${e(m.url)}" target="_blank" rel="noopener noreferrer" aria-label="Open original in Gmail · ${e(subject)}">${m.attachment?'Attachments · ':''}Gmail ↗</a></div>
+   <details class="mailContent" data-letter="${e(m.id)}" ${opened?'open':''}>
+    <summary><span class="mailSubject">${e(subject)}</span><span class="mailParty">${e(party+cc)}</span>
+     <span class="mailPreview">${e(preview.slice(0,160))}${preview.length>160?'…':''}</span></summary>
+    <div class="mailBody">${opened?e(m.body):''}</div>
+   </details>
+  </li>`
+}
+function timeline(p,mail={}){
+ const letters=mail.items||[],filter=mail.filter||'all';
+ const items=activities(p,letters),notes=items.filter(n=>n.kind==='note');
+ const tabs=letters.length||mail.status==='ready'?`<nav class="mailFilters h g4" aria-label="Activity filter">${[
+   ['all','All'],['notes','Notes ('+notes.length+')'],['email','Emails ('+letters.length+')']
+  ].map(([key,label])=>B('feed:'+key,label,'','mailJump','',press(filter===key))).join('')}</nav>`:
+  `<span class="minor faint">${notes.length} ${notes.length===1?'note':'notes'} · Newest first</span>`;
+ const status=mail.status==='error'?`<div role="alert" class="mailStatus error">Couldn’t load email. ${B('retryMail','Retry','','textlink')}</div>`:
+  mail.status==='loading'?`<div class="mailStatus" role="status">${navigator.onLine?'Loading email…':'Connect to load email.'}</div>`:'';
+ const searchMail=letters.length>6&&filter==='email'?`<label class="searchbox mailSearch">${I('search')}<input type="search" data-search-mail aria-label="Search this file’s emails" placeholder="Search this file’s emails…" value="${e(mail.query)}"></label>`:'';
+ const rows=items.filter(n=>filter==='email'?n.letter:filter==='notes'?n.kind==='note':true).map(n=>{
+   if(n.letter)return messageRow(n.letter,n.meta,mail.open?.has(n.letter.id));
    const control=n.kind==='note'?B('editnote:'+p.id+':'+n.index,'Edit','','textlink','Edit note · '+n.meta):
       n.kind==='list'?B('answers:'+p.id,'Review','','textlink','Review answers'):'';
    return `<li class="activityItem ${n.kind==='note'?'isNote':''}">
@@ -168,11 +196,10 @@ function timeline(p){
     ${n.body?`<p>${e(n.body)}</p>`:''}
    </li>`
  }).join('');
- return `<div class="h between wrap"><h3>Activity</h3><span class="minor faint">${notes.length} ${notes.length===1?'note':'notes'} · Newest first</span></div>
-  ${rows?`<ol class="activityList">${rows}</ol>`:'<p class="minor faint">No activity recorded yet.</p>'}`
+ return `<div class="h between wrap"><h3>Activity</h3>${tabs}</div>${status}${searchMail}
+  ${rows?`<ol class="activityList">${rows}</ol>`:status?'':`<p class="minor faint">${filter==='notes'?'No notes yet.':filter==='email'?'No email has been imported for this file.':'No activity recorded yet.'}</p>`}
+  ${searchMail?'<p hidden class="minor faint" data-empty-mail>No matching emails.</p>':''}`
 }
-const activity=p=>`<section aria-label="Activity history" class="activity" data-activity="${p.id}">${timeline(p)}</section>`;
-
 const saved=p=>`<div class="h between save"><span class="h g4" data-save="${p.id}" role="status">${I('check','mini')} ${p.edited?'Saved':'Updated '+e([p.when,p.by].filter(Boolean).join(' · '))}</span>${check('sent:'+p.id,'Email sent',p.sent)}</div>`;
 const blank=()=>({q:'',d:-1,phone:false,email:false,flag:false,passed:false,sort:0});
 const now=()=>new Date().toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
@@ -182,6 +209,38 @@ function create(app){
  let originalContact={},activeEdit,newId=null, previousRecord=-1, prevMode, prevPane='', prevTab=0, onCall=null;
  const scroll={}, viewNames=['desk','ledger','guide'];
  const current=()=>rows.find(p=>p.id===id), all=()=>rows.filter(p=>p.m===m),get=id=>rows.find(p=>p.id===Number(id));
+ let mailbox;
+ const mailFor=p=>mailbox&&mailbox.dbId===p.dbId&&mailbox.m===p.m?mailbox:undefined;
+ const activity=p=>`<section aria-label="Activity history" class="activity" data-activity="${p.id}">${timeline(p,mailFor(p))}</section>`;
+ function clearMailbox(){
+  const old=mailbox;
+  mailbox=undefined;
+  old?.stop?.()
+ }
+ function loadMailbox(p){
+  if(!p||!signed||!ready||!p.dbId||mailFor(p))return;
+  clearMailbox();
+  const state=mailbox={dbId:p.dbId,m:p.m,filter:'all',query:'',status:'loading',open:new Set(),items:[]};
+  const complete=(items,status)=>{
+   const active=current();
+   if(!signed||!active||state!==mailFor(active))return;
+   state.items=items;state.status=status;
+   if(!items.length)state.filter='all';
+   refreshActivity(active)
+  };
+  const fail=()=>complete([],'error');
+  try{state.stop=db.watchMail(p.dbId,p.m?'copyright':'tenant',items=>complete(items,'ready'),fail)}
+  catch{fail()}
+ }
+ app.addEventListener('toggle',event=>{
+  const details=event.target;
+  if(!details.matches('details[data-letter]')||!details.isConnected||!mailbox)return;
+  const key=details.dataset.letter;
+  const letter=mailbox.items.find(m=>m.id===key);
+  if(!letter)return;
+  if(details.open)mailbox.open.add(key);else mailbox.open.delete(key);
+  details.querySelector('.mailBody').textContent=details.open?letter.body:''
+ },true);
  const num=d=>all().filter(p=>p.d===d).length;
  const search=()=>f.q.trim().toLowerCase();
  const filtered=()=>f.d!==-1||f.phone||f.email||f.flag||f.passed;
@@ -371,11 +430,13 @@ function create(app){
   if(changed||prevTab!==tab)scroll.file=scroll.sheetQ=scroll.coach=0;
   if(prevPane!==pane)scroll.shade=0;
   app.className='lt '+viewNames[index];
+  if(!p||!signed||!mailFor(p))clearMailbox();
   if(!signed){app.innerHTML=userScreen();return}
+  if(p&&((desk&&tab===0)||(guide&&p.phase===2)||pane==='detail'||pane==='history'))loadMailbox(p);
   const overlay=pane?`<div class="shade"><div role="dialog" aria-modal="true" aria-label="${['questions','answers'].includes(pane)?'Questions and answers':e(pane)}" class="dialog ${['detail','history','questions','answers','mail','edit','add'].includes(pane)?'wide':''}">${dialog(p)}</div></div>`:'';
   const content=!ready?`<div class="empty" role="status">${readError?'Could not load the tracker. Check your connection and try again.':'Opening case files…'}${readError?B('reload','Retry','','outline'):''}</div>`:desk?`<div class="work">${rail()}${file(p)}</div>`:table?rosterTable():coaching(p);
   app.innerHTML=`<div class="screen" ${overlay?'inert':''}>${header()}${content}</div>${overlay}<div class="toast" role="status"></div>`;
-  fitStep();showStatus();
+  fitStep();showStatus();filterMail();
   for(const c of Object.keys(scroll)){
    const el=app.querySelector('.'+c);if(el&&el.offsetWidth)el.scrollTop=scroll[c]
   }
@@ -454,13 +515,21 @@ function create(app){
   const box=app.querySelector('.dialog .warn');
   if(box)box.textContent=msg;else if(!signed)authMessage(msg);else signal(msg);
  }
+ function filterMail(){
+  if(mailbox?.filter!=='email')return;
+  const query=mailbox.query.trim().toLowerCase();
+  const hits=new Set(mailbox.items.filter(m=>!query||[m.subject,m.from,m.to,m.cc,m.body].some(t=>t.toLowerCase().includes(query))).map(m=>m.id));
+  app.querySelectorAll('details[data-letter]').forEach(el=>el.closest('li').hidden=!hits.has(el.dataset.letter));
+  app.querySelectorAll('[data-empty-mail]').forEach(el=>el.hidden=hits.size>0)
+ }
  function refreshActivity(p){
   const targets=app.querySelectorAll('[data-activity="'+p.id+'"]');
   if(!targets.length)return;
-  const html=timeline(p);
+  const html=timeline(p,mailFor(p));
   targets.forEach(box=>{
    if(box.innerHTML!==html)box.innerHTML=html
-  })
+  });
+  filterMail()
  }
  function renderDone(msg){draw();if(msg)signal(msg)}
  let savedFilters=null,working=false;
@@ -501,6 +570,13 @@ function create(app){
   if(['merge','commit','signout','remove'].includes(act)){working=true;button.disabled=true;button.textContent='Working…'}
   try{
   switch(act){
+   case 'feed':
+    if(p&&mailFor(p)&&['all','email','notes'].includes(arg)){
+     mailbox.filter=arg;mailbox.query='';refreshActivity(p);
+     if(evt.detail===0)(app.querySelector('.dialog .mailJump[aria-pressed=true]')||app.querySelector('.mailJump[aria-pressed=true]'))?.focus({preventScroll:true})
+    }
+    return;
+   case 'retryMail':clearMailbox();loadMailbox(p);if(p)refreshActivity(p);return;
    case 'reload':location.reload();return;
    case 'sync':
     if(readError){if(!pending())location.reload();else signal('Copy unsaved edits before reloading.');return}
@@ -636,6 +712,9 @@ function create(app){
  });
  app.addEventListener('input',evt=>{
   const el=evt.target;
+  if(el.hasAttribute('data-search-mail')&&mailbox){
+   mailbox.query=el.value;filterMail();return
+  }
   if(el.hasAttribute('data-query')){
    const k=el.selectionStart;
    f.q=el.value;match();draw();
@@ -680,6 +759,7 @@ function create(app){
    if(!p.entry.trim()&&p.typing._prefix===undefined&&!jobs.get(p.id)?.running){
     p.notes=p.notes.filter(n=>n!==p.typing)
    }
+   if(p.entry.trim()&&mailFor(p)?.filter==='email')mailbox.filter='all';
    p.entry='';p.typing=null;el.value='';
    refreshActivity(p);
   }
@@ -770,6 +850,9 @@ function create(app){
   if(newId&&get(newId)){
    pickOne(newId);newId=null;pane=table?'detail':'';draw();return
   }
+  if(mailbox&&(!current()||!mailFor(current()))){
+   clearMailbox();app.querySelectorAll('.mailItem').forEach(node=>node.remove())
+  }
   if(!current()&&!busy)match();
   if(first||(!busy&&!working&&changed&&!pendingSnapshot)){draw()}
   else showStatus()
@@ -781,7 +864,7 @@ function create(app){
  window.addEventListener('online',()=>{flushAll();showStatus()});
  db.subscribe({
   onAuth(user){
-   generation++;signed=!!user;account=user;ready=false;readError=null;cached=false;pendingSnapshot=false;
+   clearMailbox();generation++;signed=!!user;account=user;ready=false;readError=null;cached=false;pendingSnapshot=false;
    for(const j of jobs.values())clearTimeout(j.timer);
    jobs.clear();failures.clear();handles.clear();
    rows=[];newId=null;m=0;id=-1;pane='';f=blank();expanded=[];drafts={};tab=0;newOne={};activeEdit=null;resumeId=null;onCall=null;originalContact={};setMode(0);

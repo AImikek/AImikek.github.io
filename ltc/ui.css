@@ -687,3 +687,70 @@ body {margin: 0}
   .lt .activityItem .h.wrap {row-gap:0}
   .lt .activityItem p {font-size:14px}
 }
+
+/* Email shares the activity timeline. The original and the inline reader are separate targets. */
+.lt .activity > .h {flex-wrap:wrap; row-gap:4px}
+.lt .mailJump {
+  flex:none; min-height:30px; padding-inline:9px; gap:5px;
+  color:var(--sub); font-size:12.5px; font-variant-numeric:tabular-nums;
+}
+.lt .mailJump[aria-pressed=true] {color:var(--tone); background:var(--wash); font-weight:600}
+.lt .mailStatus {
+  display:flex; align-items:center; gap:4px 10px; flex-wrap:wrap;
+  margin-top:10px; font-size:13px; line-height:1.5; color:var(--sub); overflow-wrap:anywhere;
+}
+.lt .mailStatus:empty {display:none}
+.lt .mailStatus:is(.error,[role=alert]) {color:var(--danger)}
+.lt .mailStatus button {flex:none; padding-inline:7px; min-height:30px; color:var(--tone); font-size:13px}
+.lt .mailItem > .h {align-items:baseline; flex-wrap:wrap; row-gap:0}
+.lt .mailItem > .h > :first-child {flex:1 1 140px}
+.lt .mailItem .noteMeta {display:inline-block}
+.lt .mailOriginal {
+  flex:none; display:inline-flex; align-items:center; min-height:27px; margin-left:auto;
+  font-size:12.5px; font-weight:500; white-space:nowrap; text-decoration:none;
+}
+.lt .mailContent {overflow-wrap:anywhere}
+.lt .mailContent > summary {
+  position:relative; display:grid; gap:3px; padding:3px 23px 5px 0;
+  border-radius:4px; list-style:none; cursor:pointer; touch-action:manipulation;
+}
+.lt .mailContent > summary::-webkit-details-marker {display:none}
+.lt .mailContent > summary::after {
+  content:""; position:absolute; top:9px; right:7px; width:8px; height:8px;
+  border:solid var(--sub); border-width:0 1.5px 1.5px 0; transform:rotate(-45deg);
+}
+.lt .mailContent[open] > summary::after {transform:rotate(45deg); top:7px; border-color:var(--tone)}
+.lt .mailSubject {font-size:14px; font-weight:570; color:var(--ink); line-height:1.45}
+.lt .mailParty {font-size:12.5px; color:var(--sub); line-height:1.48}
+.lt .mailPreview {font-size:13.5px; line-height:1.5; color:var(--sub); margin-top:2px}
+.lt .mailContent:not([open]) :is(.mailSubject,.mailPreview) {
+  display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;
+}
+.lt .mailContent[open] .mailPreview, .lt .mailContent > summary span:empty {display:none}
+.lt .mailBody {
+  margin-top:5px; padding:12px 15px; border-radius:var(--round);
+  background:var(--soft); color:var(--ink); font-size:14px; line-height:1.6;
+  white-space:pre-wrap; overflow-wrap:anywhere; tab-size:4;
+}
+@media (hover:hover) {
+  .lt .mailOriginal:hover {text-decoration:underline}
+  .lt .mailContent > summary:hover .mailSubject {color:var(--tone)}
+  .lt .mailContent > summary:hover::after {border-color:var(--tone)}
+}
+@media (max-width:480px) {
+  .lt .mailItem > .h {align-items:flex-start}
+  .lt .mailItem .noteMeta {display:block}
+  .lt .mailBody {padding:11px; font-size:14.5px}
+  .lt .mailContent > summary {padding-right:19px}
+  .lt .mailContent > summary::after {right:4px}
+}
+@media (pointer:coarse) {
+  .lt .mailJump, .lt .mailStatus button, .lt .mailOriginal {min-height:42px}
+  .lt .mailOriginal {padding-inline:6px}
+  .lt .mailContent > summary {min-height:44px}
+}
+.lt .mailSearch {margin:12px 0 4px}
+.lt .mailFilters {flex-wrap:wrap}
+@media(max-width:400px) {
+  .lt .mailJump {padding-inline:6px; font-size:12px}
+}

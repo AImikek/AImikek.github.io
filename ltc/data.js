@@ -130,6 +130,31 @@ export const login = (email,password) => signInWithEmailAndPassword(auth, email.
 export const forgot = email => sendPasswordResetEmail(auth, email.trim());
 export const logout = () => signOut(auth);
 
+// Correspondence stays out of shared roster documents. Don't render a
+// cached message until this session has received an authorized server read.
+export function watchMail(id,category,receive,fail) {
+  owner();
+  if (!source.has(id) || !activeUser.emailVerified) throw Error('Email access unavailable.');
+  const uid=activeUser.uid;
+  const mailbox=collection(db,'ltcMail',uid,'byLawyer',id,'messages');
+  let stopped=false;
+  const current=()=>!stopped && auth.currentUser?.uid===uid && activeUser?.uid===uid && source.has(id);
+  const stop=onSnapshot(mailbox,{includeMetadataChanges:true},snap=>{
+    if (!current() || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+    const messages=[];
+    for(const doc of snap.docs){
+      const msg=doc.data();
+      if(msg.category!==category || !Number.isFinite(Date.parse(msg.at))
+        || !['sent','received'].includes(msg.direction) || !/^[0-9a-f]{8,30}$/i.test(msg.gmailId)) continue;
+      messages.push({id:doc.id,at:msg.at,sent:msg.direction==='sent',from:str(msg.from),to:str(msg.to),
+        cc:str(msg.cc),subject:str(msg.subject),body:str(msg.body),attachment:msg.attachment==='yes',
+        url:'https://mail.google.com/mail/u/?authuser='+encodeURIComponent(str(msg.account))+'#all/'+msg.gmailId});
+    }
+    receive(messages);
+  },()=>{if(current())fail();});
+  return ()=>{stopped=true;stop();};
+}
+
 export function subscribe({onAuth,onRows,onError}) {
   let stopRows, generation=0;
   function clear() {
@@ -139,9 +164,11 @@ export function subscribe({onAuth,onRows,onError}) {
     source.clear();
   }
   const stopAuth=onAuthStateChanged(auth, async user=>{
+    const hadAccount=!!activeUser;
     clear();
     const token=generation;
     if (!user) {onAuth(null); return;}
+    if (hadAccount) onAuth(null);
     try {
       const ok=await isOwner(user.email);
       if (generation!==token) return;
@@ -320,8 +347,8 @@ export async function add(row) {
     if (field!=='linkedin'||row.linkedin) data[path]=str(row[field]).trim();
   }
   const base=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,120)||'lawyer';
-  let id=base, suffix=2;
-  while (source.has(id) || id==='temp' || id==='draft') id=base+'-'+suffix++;
+  // A new attorney with the same name must not inherit a deleted file's mail.
+  const id=base+'-'+doc(attorneys).id;
   const target=ref(id);
   await runTransaction(db, async tx=>{
     if ((await tx.get(target)).exists()) throw new Error('Attorney already exists. Refresh your list.');
