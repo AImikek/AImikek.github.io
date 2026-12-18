@@ -1755,7 +1755,9 @@
    "z": "33167",
    "lat": 25.8987,
    "lng": -80.2214,
-   "io": "Indoor"
+   "io": "Outdoor",
+   "ct": 8,
+   "u": "https://www.thelabpb.com/"
   },
   {
    "n": "Dink Club at the JCC",
