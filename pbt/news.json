@@ -1,7 +1,37 @@
 {
- "updated": "2026-12-17",
+ "updated": "2026-12-18",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "nfa37c85ab5",
+   "tag": "pro",
+   "date": "2026-12-17",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/ppa-tour-major-league-pickleball-2026-record-attendance-ticket-sales-viewership/",
+   "title": "PPA Tour and MLP report record ticket sales, attendance and viewership for 2026",
+   "summary": "The two pro properties announced record-setting business and fan numbers for the year this week.",
+   "added": "2026-12-18"
+  },
+  {
+   "id": "n583b085e97",
+   "tag": "gear",
+   "date": "2026-12-17",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/usa-pickleball-gpf-equipment-standards/",
+   "title": "USA Pickleball and the global federation aim for one paddle standard by 2029",
+   "summary": "A three-year plan running 2027 through 2029 would align how paddles are tested, certified and enforced worldwide, with ASTM International housing the test methods.",
+   "added": "2026-12-18"
+  },
+  {
+   "id": "n1113d97b40",
+   "tag": "pro",
+   "date": "2026-12-17",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/sean-omalley-pickleball-ufc-fighting-pickleballers-clips/",
+   "title": "UFC's Sean O'Malley says pickleball once crowded fighting out of his head",
+   "summary": "On the Pickleballers show, the former bantamweight champion said he got hooked on playing and on watching replays of pro matches.",
+   "added": "2026-12-18"
+  },
   {
    "id": "n9d092730b9",
    "tag": "local",
