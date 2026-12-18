@@ -731,11 +731,31 @@ function addTask(title, due, project){
   persist(t.id,t); return t;
 }
 function upd(id, patch){ const t=tasks.get(id); if(!t) return;
-  if(patch&&('repeat' in patch)){ const sid=t.repeatOf||t.id; const sib=[...tasks.values()].filter(x=>x.id!==id&&(x.repeatOf||x.id)===sid); if(sib.length){ updMany([[id,patch],...sib.map(x=>[x.id,{repeat:patch.repeat||null,pinned:!!(patch.repeat&&patch.repeat.dow&&patch.repeat.dow.length)}])]); return; } }
+  if(patch&&('repeat' in patch)){ const sid=t.repeatOf||t.id; const sib=[...tasks.values()].filter(x=>x.id!==id&&(x.repeatOf||x.id)===sid); if(sib.length){ const on=hasRep({repeat:patch.repeat}); updMany([[id,patch],...sib.map(x=>[x.id,{repeat:on?patch.repeat:null,pinned:on}])]);
+    // stopping a series that was laid out ahead leaves its upcoming copies on the calendar: offer to clear them, never delete silently
+    if(!on){ const td=todayStr(); const up=sib.filter(x=>!x.done&&x.due&&x.due>td).map(x=>x.id); if(up.length) toastAction('Stopped repeating · '+up.length+' upcoming still on your calendar','Remove them',()=>removeMany(up)); }
+    return; } }
   if(patch&&patch.done===true&&!t.done&&hasRep(t)){ updMany([[id,patch]]); return; } const n={...t,...patch,updatedAt:Date.now()}; persist(id,n); }
 // When a repeating task gets checked off by any route, line up its next occurrence so it never drops out of the list
-function nextSpawn(t){ if(!hasRep(t)) return null; const next=nextOccurrence(t.repeat, t.due||todayStr()); if(!next) return null; const sid=t.repeatOf||t.id; if([...tasks.values()].some(x=>x.id!==t.id&&x.repeatOf===sid&&x.due===next&&!x.done)) return null; return {...t,id:uid(),due:next,done:false,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),createdAt:Date.now(),updatedAt:Date.now(),repeatOf:sid,order:null}; }
+function nextSpawn(t){ if(!hasRep(t)) return null; const next=nextOccurrence(t.repeat, t.due||todayStr()); if(!next) return null; const sid=t.repeatOf||t.id;
+  const open=[...tasks.values()].filter(x=>x.id!==t.id&&(x.repeatOf||x.id)===sid&&!x.done&&x.due);
+  if(open.some(x=>x.due===next)) return null;
+  if(t.repeat.every>0 && open.some(x=>x.due>(t.due||''))) return null;   // laid out ahead: the next one already exists, even if this one was moved off its day
+  return {...t,id:uid(),due:next,done:false,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),createdAt:Date.now(),updatedAt:Date.now(),repeatOf:sid,order:null}; }
 // Apply several patches with one render (used for reordering)
+function removeMany(ids){ const hist=[]; ids.forEach(i=>{ const x=tasks.get(i); if(x){ hist.push({id:i,before:snap(x),after:null}); tasks.delete(i); if(sel===i) sel=null; write(base()+'/tasks/'+i,null); } }); if(!hist.length) return; recordHistory(hist); render(); saveLocal(); toastAction('Removed '+hist.length,'Undo',undo); }
+// Lay a repeating task out as real tasks for the months ahead, so each one is on its day whether or not the one before it got checked off.
+// Ids are built from the series and the date, so a double tap or two devices can't make duplicates.
+function scheduleAhead(id, months){ const t=tasks.get(id); if(!t||!hasRep(t)) return 0; const sid=t.repeatOf||t.id; const td=todayStr();
+  const dues=[...tasks.values()].filter(x=>(x.repeatOf||x.id)===sid&&x.due).map(x=>x.due).sort(); const have=new Set(dues);
+  const e=parseYmd(td); e.setMonth(e.getMonth()+(months||6)); const end=ymd(e);
+  let cur=dues.length?dues[dues.length-1]:(t.due||td); if(!(t.repeat.every>0) && cur<td) cur=addDays(td,-1);
+  const now=Date.now(); const made=[];
+  for(let i=0;i<400 && made.length<200;i++){ cur=nextOccurrence(t.repeat,cur); if(!cur||cur>end) break; if(cur<td||have.has(cur)) continue; const nid='rp_'+sid+'_'+cur; if(tasks.has(nid)) continue;
+    made.push({...t,id:nid,due:cur,done:false,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),photos:[],createdAt:now,updatedAt:now,repeatOf:sid,order:null}); }
+  if(!made.length){ toast('Already on your calendar through '+fmtDue(dues[dues.length-1]||td)); return 0; }
+  made.forEach(n=>tasks.set(n.id,n)); recordHistory(made.map(n=>({id:n.id,before:null,after:snap(n)}))); render(); saveLocal(); made.forEach(n=>write(base()+'/tasks/'+n.id,n)); touchActivity();
+  toastAction('Added '+made.length+' · through '+fmtDue(made[made.length-1].due),'Undo',undo); return made.length; }
 function updMany(list){ const now=Date.now(); const hist=[]; const spawned=[]; for(const [id,patch] of list){ const t=tasks.get(id); if(t){ const n={...t,...patch,updatedAt:now}; hist.push({id,before:snap(t),after:snap(n)}); tasks.set(id,n); if(patch&&patch.done===true&&!t.done&&!applyingHistory){ const sp=nextSpawn(t); if(sp){ tasks.set(sp.id,sp); spawned.push(sp); hist.push({id:sp.id,before:null,after:snap(sp)}); } } } } recordHistory(hist); spawned.forEach(sp=>write(base()+'/tasks/'+sp.id,sp)); render(); saveLocal(); for(const [id] of list){ const t=tasks.get(id); if(t) write(base()+'/tasks/'+id, t); } touchActivity(); }
 // Drop task `id` into day `key`, before task `beforeId` (or at the end when null), renumbering that day's order
 function placeInDay(ids, key, beforeId){
@@ -783,13 +803,13 @@ function nextOccurrence(rep, fromKey){ if(Array.isArray(rep)) rep={dow:rep}; if(
 function toggleDone(id){ const t=tasks.get(id); if(!t) return;
   if(!t.done && hasRep(t)){
     // check off this occurrence and line up the next one
-    const next=nextOccurrence(t.repeat, t.due||todayStr());
-    const already=[...tasks.values()].some(x=>x.repeatOf===(t.repeatOf||t.id) && x.due===next && !x.done);
+    const spawn=nextSpawn(t);
     const n={...t,done:true,updatedAt:Date.now()};
-    const spawn=(!already&&next)?{...t,id:uid(),due:next,done:false,subtasks:(t.subtasks||[]).map(s=>({...s,done:false})),createdAt:Date.now(),updatedAt:Date.now(),repeatOf:t.repeatOf||t.id,order:null}:null;
     const hist=[{id:t.id,before:snap(t),after:snap(n)}]; tasks.set(t.id,n); if(spawn){ hist.push({id:spawn.id,before:null,after:snap(spawn)}); tasks.set(spawn.id,spawn); }
     recordHistory(hist); render(); saveLocal(); write(base()+'/tasks/'+t.id,n); if(spawn) write(base()+'/tasks/'+spawn.id,spawn); touchActivity();
-    if(spawn) toast('Done · next '+fmtDue(next)); return;
+    if(spawn) toast('Done · next '+fmtDue(spawn.due));
+    else { const sid=t.repeatOf||t.id; const nx=[...tasks.values()].filter(x=>x.id!==t.id&&(x.repeatOf||x.id)===sid&&!x.done&&x.due&&x.due>(t.due||'')).map(x=>x.due).sort()[0]; if(nx) toast('Done · next '+fmtDue(nx)); }
+    return;
   }
   upd(id,{done:!t.done}); }
 
@@ -1044,7 +1064,7 @@ function renderCal(){
   const sorted=k=>(byDay[k]||[]).sort(daySort);
   // projected future occurrences of repeating tasks (shown faded; tap to make real)
   const series={}; for(const t of tasks.values()){ if(hasRep(t)){ const sid=t.repeatOf||t.id; const g=series[sid]=series[sid]||{tpl:t,dues:new Set(),firstOpen:null}; if(t.due){ g.dues.add(t.due); if(!t.done&&(g.firstOpen===null||t.due<g.firstOpen)) g.firstOpen=t.due; } if(t.updatedAt>(g.tpl.updatedAt||0)) g.tpl=t; } }
-  const ghostsFor=key=>{ if(key<today) return []; const dw=parseYmd(key).getDay(); const out=[]; for(const sid in series){ const g=series[sid]; const r=g.tpl.repeat; if(r.every>0){ const anchor=g.firstOpen||[...g.dues].sort().pop(); if(!anchor||key<=anchor||daysBetween(anchor,key)%Math.round(r.every)!==0) continue; } else { if(!(r.dow||[]).includes(dw)) continue; if(g.firstOpen!==null && key<=g.firstOpen) continue; } if(g.dues.has(key)) continue; out.push({ghost:true,sid,title:g.tpl.title,tpl:g.tpl}); } return out; };
+  const ghostsFor=key=>{ if(key<today) return []; const dw=parseYmd(key).getDay(); const out=[]; for(const sid in series){ const g=series[sid]; const r=g.tpl.repeat; if(r.every>0){ const anchor=[...g.dues].sort().pop(); if(!anchor||key<=anchor||daysBetween(anchor,key)%Math.round(r.every)!==0) continue; } else { if(!(r.dow||[]).includes(dw)) continue; if(g.firstOpen!==null && key<=g.firstOpen) continue; } if(g.dues.has(key)) continue; out.push({ghost:true,sid,title:g.tpl.title,tpl:g.tpl}); } return out; };
   const materialize=(gh,key,done)=>{ const t=gh.tpl; const nt={...t,id:uid(),due:key,done:!!done,subtasks:(t.subtasks||[]).map(x=>({...x,done:false})),photos:[],createdAt:Date.now(),updatedAt:Date.now(),repeatOf:gh.sid,order:null}; persist(nt.id,nt); return nt.id; };
   const isMonth=calMode==='month'; const cols=isMonth?7:days.length;
   const [cy,cm]=calMonth.split('-').map(Number);
@@ -1288,16 +1308,19 @@ function renderPanel(){
 
   const rp=el('div'); rp.appendChild(el('span','lbl','Repeats'));
   const days=el('div','row'); const cur=new Set((t.repeat&&t.repeat.dow)||[]);
-  DOW.forEach((d,i)=>{ const b=el('button','pill'+(cur.has(i)?' on':''), d[0].toUpperCase()+d.slice(1)); b.addEventListener('click',()=>{ const nx=new Set((tasks.get(t.id).repeat||{}).dow||[]); if(nx.has(i)) nx.delete(i); else nx.add(i); const dow=[...nx].sort(); upd(t.id,{repeat:dow.length?{dow}:null, pinned:dow.length?true:(tasks.get(t.id).pinned||false)}); }); days.appendChild(b); });
+  DOW.forEach((d,i)=>{ const b=el('button','pill'+(cur.has(i)?' on':''), d[0].toUpperCase()+d.slice(1)); b.addEventListener('click',()=>{ const nx=new Set((tasks.get(t.id).repeat||{}).dow||[]); if(nx.has(i)) nx.delete(i); else nx.add(i); const dow=[...nx].sort(); upd(t.id,{repeat:dow.length?{dow}:null, pinned:!!dow.length}); }); days.appendChild(b); });
   rp.appendChild(days);
   const ev=el('div','row evrow'); const curEvery=(t.repeat&&t.repeat.every)||0;
   const evb=el('button','pill'+(curEvery?' on':''),'Every'); const evn=document.createElement('input'); evn.type='number'; evn.min='1'; evn.max='365'; evn.className='evn'; evn.value=curEvery||12; evn.setAttribute('aria-label','days');
   const evl=el('span','evl','days'+(curEvery?' · from '+fmtDue(t.due||todayStr()):''));
-  const setEvery=on=>{ const n=Math.max(1,Math.min(365,Math.round(Number(evn.value)||0))); upd(t.id,{repeat:on?{every:n}:null, pinned:on?true:(tasks.get(t.id).pinned||false)}); };
+  const setEvery=on=>{ const n=Math.max(1,Math.min(365,Math.round(Number(evn.value)||0))); upd(t.id,{repeat:on?{every:n}:null, pinned:!!on}); };
   evb.addEventListener('click',()=>setEvery(!curEvery)); evn.addEventListener('change',()=>{ if(curEvery) setEvery(true); });
   ev.append(evb,evn,evl); rp.appendChild(ev);
-  if(curEvery) rp.appendChild(el('p','subnote','Every '+curEvery+' days, counted from this one\'s date. Check it off and the next one appears '+curEvery+' days later. Shift and move commands leave it alone.'));
-  else if(cur.size) rp.appendChild(el('p','subnote','Pinned to these days. When you check it off, the next one appears. The assistant\'s shift and move commands leave it alone.'));
+  if(hasRep(t)){ const sidP=t.repeatOf||t.id, tdP=todayStr(); const upc=[...tasks.values()].filter(x=>(x.repeatOf||x.id)===sidP&&!x.done&&x.due&&x.due>tdP).map(x=>x.due).sort(); const laid=upc.length>1;
+    const ah=el('div','row evrow'); const ab=el('button','pill','📅 Schedule 6 months ahead'); ab.title='Put every one on the calendar now, instead of one at a time'; ab.addEventListener('click',()=>scheduleAhead(t.id,6)); ah.appendChild(ab); rp.appendChild(ah);
+    if(laid) rp.appendChild(el('p','subnote','On your calendar through '+fmtDue(upc[upc.length-1])+' ('+upc.length+' upcoming). Each one is there on its day whether or not you checked off the one before. Shift and move commands leave them alone.'));
+    else if(curEvery) rp.appendChild(el('p','subnote','Every '+curEvery+' days, counted from this one\'s date. Check it off and the next one appears '+curEvery+' days later, or schedule them all ahead. Shift and move commands leave it alone.'));
+    else rp.appendChild(el('p','subnote','Pinned to these days. When you check it off, the next one appears, or schedule them all ahead. The assistant\'s shift and move commands leave it alone.')); }
   pb.appendChild(rp);
   const pj=el('div'); pj.appendChild(el('span','lbl','Project'));
   const psel=el('select','psel'); psel.id='p-proj'; const none=el('option',null,'None'); none.value=''; psel.appendChild(none);
@@ -1483,6 +1506,7 @@ const HELP=[
   <p>Checks today's off (so you get credit for it) and puts a fresh copy on the later day with your notes and open subtasks. Same thing from inside a task: tap <b>Done · follow up later</b> under the title.</p>
   <h3>Repeating tasks</h3>
   <p><span class="say">Medicine every Tuesday and Friday</span><span class="say">Gym every Mon, Wed and Fri</span><span class="say">Anastrozole every 12 days, took it today</span></p>
+  <p>Want every one on the calendar ahead of time, whether or not you checked off the last? Open the task and tap <b>Schedule 6 months ahead</b>.</p>
   <p>Repeating tasks are pinned to their days. Shift, move and spread commands leave them alone, and the preview tells you how many it skipped.</p>
   <div class="tip">Preview first, always. Nothing changes until you confirm, and <kbd>Cmd</kbd>+<kbd>Z</kbd> reverses it if you change your mind.</div>`],
  ['Repeating',`
@@ -1892,7 +1916,7 @@ $('#gPass').addEventListener('keydown',e=>{ if(e.key==='Enter') emailAuth(); });
 function friendlyAuth(e){ const c=(e&&e.code)||''; if(c.includes('wrong-password')||c.includes('invalid-credential')||c.includes('invalid-login')) return 'Wrong email or password.'; if(c.includes('user-not-found')) return 'No account with that email yet. Tap Create an account, or check the spelling.'; if(c.includes('email-already-in-use')) return 'That email already has an account. Sign in instead.'; if(c.includes('weak-password')) return 'Password needs at least 6 characters.'; if(c.includes('invalid-email')) return 'That email looks off.'; if(c.includes('popup-closed')||c.includes('cancelled')) return ''; if(c.includes('unauthorized-domain')) return 'This domain is not authorized for sign-in yet.'; if(c.includes('network')) return 'No connection. Try again when online.'; return 'Sign-in failed. '+(e&&e.message||''); }
 
 /* ---------- stale-build defense: version.json bypasses every cache ---------- */
-const APP_VERSION='v2026-12-18.0448';
+const APP_VERSION='v2026-12-18.0456';
 let newVersion=null;
 const bootAt=Date.now();
 async function hardReload(){ status.textContent='updating…'; $('#updateNow').textContent='Updating…';
