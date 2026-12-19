@@ -1,7 +1,57 @@
 {
- "updated": "2026-12-18",
+ "updated": "2026-12-19",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "nae4fbbf04b",
+   "tag": "pro",
+   "date": "2026-12-18",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/advice-for-new-pickleball-pros/",
+   "title": "Six tips for players who just signed with the PPA Tour",
+   "summary": "An MLP general manager offers six pieces of advice to newly signed PPA pros as they head into the 2027 season.",
+   "added": "2026-12-19"
+  },
+  {
+   "id": "n9ea60cdeba",
+   "tag": "local",
+   "date": "2026-12-18",
+   "source": "WPTV",
+   "url": "https://www.wptv.com/news/local-news/our-community/west-palm-beach/after-year-one-of-the-palm-beach-royals-first-season-theyre-welcoming-fresh-upgrades-in-year-two",
+   "title": "Palm Beach Royals settle into a new Boca Raton home for their second season",
+   "summary": "WPTV reports the team is now based at Boca Paddle by CityPickle, with a pro shop on site and a stadium of about 500 seats planned around its court for a May tournament.",
+   "added": "2026-12-19"
+  },
+  {
+   "id": "n720948a720",
+   "tag": "gear",
+   "date": "2026-12-18",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/pickleball-paddle-reviewers-affiliate-money/",
+   "title": "Selling paddles online is harder than it looks, one pro says",
+   "summary": "After a reviewer claimed $20,000 a month from paddle sales, unsigned pro Greg Dow said on PicklePod that he tried the same thing and sold a single paddle.",
+   "added": "2026-12-19"
+  },
+  {
+   "id": "n56f3a29114",
+   "tag": "tips",
+   "date": "2026-12-18",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/third-shot-pickleball-drop-drive-or-drip-guide/",
+   "title": "Drop, drive or drip: how to pick your third shot",
+   "summary": "The Dink explains when each of the three third-shot options makes sense, based on the ball you want to get back, and how to hit each one.",
+   "added": "2026-12-19"
+  },
+  {
+   "id": "n2007756f91",
+   "tag": "gear",
+   "date": "2026-12-18",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/gear/joola-pro-v-vs-witness-rival-pickleball-paddle-comparison/",
+   "title": "Paddle test: JOOLA Pro V against the Witness Rival",
+   "summary": "The Kitchen runs both paddles through drives, drops, resets, volleys and hands battles and says which kinds of players may prefer each.",
+   "added": "2026-12-19"
+  },
   {
    "id": "nfa37c85ab5",
    "tag": "pro",
@@ -340,16 +390,6 @@
    "url": "https://majorleaguepickleball.co/news/2026-opendoor-pickleball-world-championships-is-biggest-event-in-ppa-mlp-history/",
    "title": "World Championships drew 70,000 fans",
    "summary": "The PPA and MLP call the 2026 World Championships their biggest event yet, reporting 70,000 fans and $2 million in ticket and registration revenue.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n619a70d2dd",
-   "tag": "local",
-   "date": "2026-11-18",
-   "source": "WPTV",
-   "url": "https://www.wptv.com/news/local-news/our-community/boca-raton-delray-beach/boca-raton-opens-its-first-climate-controlled-indoor-pickleball-and-padel-club-with-25-courts",
-   "title": "Boca Raton gets its first climate-controlled pickleball and padel club",
-   "summary": "Boca Paddle by CityPickle is open in Boca Raton with indoor and outdoor courts. You can find it in the Court Finder.",
    "added": "2026-12-11"
   }
  ]
