@@ -16,3 +16,56 @@ main{margin:0 auto}.dashboard-header{margin-bottom:22px}.dashboard-header .eyebr
 
 .highlight-row{background:#d8edf8}[data-theme=dark] .highlight-row{background:#20465c}.referral-card summary:after{content:'＋';color:var(--muted)}.referral-card[open] summary:after{content:'−'}
 @media(max-width:750px){.trend-chart{gap:2px}.trend-column{min-width:4px}.trend-pair{gap:1px}.trend-column small{visibility:hidden!important;white-space:nowrap;font-size:8px}.trend-column:nth-child(7n + 1) small{visibility:visible!important;text-align:left}}
+
+/* 4910 owner access */
+@media(min-width:751px){aside{overflow-y:auto}aside nav{flex-shrink:0}}
+.access-panel h2{margin-bottom:8px}
+.access-panel h3{margin:24px 0 8px}
+.access-panel summary{cursor:pointer;font-size:13px;font-weight:750;margin:19px 0 8px}
+.access-panel .field{font-size:12px}
+.access-panel .metric span{font-size:12px;color:var(--muted)}
+.access-panel .toolbar p{line-height:1.6}
+#access-updated{display:block;color:inherit;font-weight:750}
+.access-filter{max-width:430px}
+#access-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:16px 0 8px}
+#access-form label{margin:0;flex:1 1 240px;min-width:0}
+#access-form button{min-height:42px}
+.access-panel .report-table{min-width:0;table-layout:fixed}
+.access-panel .report-table th,.access-panel .report-table td{vertical-align:middle;text-align:left;padding:11px 6px;font-size:12px;white-space:normal;overflow-wrap:anywhere;line-height:1.5}
+.access-panel .report-table td:first-child{font-weight:750}
+.access-panel .report-table th:first-child{width:27%}
+.access-panel .report-table th{font-size:11px}
+.access-panel .report-table time{font-variant-numeric:tabular-nums}
+.access-panel .report-table small{font-size:11px}
+.access-panel .report-table .access-controls{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.access-panel .report-table button{padding:8px 10px;font-size:11px;border-radius:10px}
+.access-panel .text-button{margin-top:12px}
+.access-panel .notice{overflow-wrap:anywhere}
+.access-panel .pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;line-height:1.4}
+.access-panel .access-active{color:#125a40;background:#dbf7eb}
+[data-theme=dark] .access-panel .access-active{color:#98f0cb;background:#0a4139}
+.access-panel .access-active::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.access-panel .access-empty{padding:10px 0 2px;margin:0}
+.access-panel [data-action=revoke]{color:#962e28}
+[data-theme=dark] .access-panel [data-action=revoke]{color:#ffbaa9}
+#access-pending th:last-child{width:32%}
+@media(max-width:1060px){
+ .access-panel .report-table,.access-panel .report-table tbody,.access-panel .report-table tr{display:block;width:100%}
+ .access-panel .report-table thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .access-panel .report-table tr{padding:12px 0;border-top:1px solid #91aeba48}
+ .access-panel .report-table tr:last-child{padding-bottom:0}
+ .access-panel .report-table td{display:grid;grid-template-columns:minmax(72px,30%) minmax(0,1fr);gap:8px;padding:4px 0;border:0;align-items:center}
+ .access-panel .report-table td::before{content:attr(data-label);color:var(--muted);font-size:11px;font-weight:600}
+ .access-panel .report-table td:first-child,.access-panel .report-table td[data-label="Actions"]{display:block;font-size:14px}
+ .access-panel .report-table td:first-child::before,.access-panel .report-table td[data-label="Actions"]::before,.access-panel .report-table td[data-label="Actions"]:empty{display:none}
+ .access-panel .report-table small{grid-column:2;margin:0}
+ .access-panel .report-table .access-controls{justify-content:flex-start}
+ .access-panel .report-table button{min-height:38px;padding:8px 14px}
+ .access-panel .pill{justify-self:start}
+}
+@media(max-width:550px){
+ #access-form button{width:100%}
+ .access-panel .toolbar .outline{flex:1}
+ .access-panel input[type=email],.access-panel input[type=search]{font-size:16px}
+}
+@media(min-width:1151px){#overview .spaces{grid-template-columns:repeat(5,minmax(0,1fr))}}
