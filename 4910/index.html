@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tSXlya5C9qJP5m/9uYq+jj19aBurwvdgh8KWZsEimDc='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://us-central1-referrals-55bee.cloudfunctions.net; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qqar7/WLcWsr3FStsYsuXtEf5s0x5YSw12PRDjkDJdw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://us-central1-referrals-55bee.cloudfunctions.net; form-action 'none'; base-uri 'none'; object-src 'none'">
 <link rel="icon" href="data:,">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PH4910 Tenant Brief</title>
@@ -385,14 +385,18 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   let authBusy = false, loginStep = "request";
   function safeHash(s) { return /^#[A-Za-z0-9_-]{1,80}$/.test(s) ? s : ""; }
   function readCallback() {
-    const params = new URLSearchParams(location.search);
-    if (!location.search) return null;
+    // New sign-in links keep the code in the fragment, away from the static host.
+    // Continue to accept the previous Firebase redirect for links already in flight.
+    const prefix = "#sign-in?";
+    const direct = location.hash.startsWith(prefix);
+    if (!direct && !location.search) return null;
+    const params = new URLSearchParams(direct ? location.hash.slice(prefix.length) : location.search);
     // Remove all email link parameters before any fetch, navigation, or UI event.
     try { history.replaceState(null, "", location.pathname + safeHash(location.hash)); }
     catch { location.replace(location.pathname); return null; }
-    if (!params.has("oobCode") && !params.has("mode") && !params.has("rid")) return null;
+    if (!direct && !params.has("oobCode") && !params.has("mode") && !params.has("rid")) return null;
     const oobCode = params.get("oobCode"), rid = params.get("rid");
-    if (params.get("mode") !== "signIn" || !oobCode || oobCode.length > 2048 ||
+    if ((!direct && params.get("mode") !== "signIn") || !oobCode || oobCode.length > 2048 ||
         !/^[A-Za-z0-9_-]{32}$/.test(rid || "")) return {invalid:true};
     return {oobCode,rid};
   }
@@ -417,7 +421,7 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
     const confirm = step === "confirm", retry = step === "retry", sent = step === "sent";
     copy.textContent = confirm ? "Confirm the email address that received this link to finish signing in."
       : retry ? "Try loading the brief again, or sign out to use another account."
-      : sent ? "If your email is approved, check your inbox and spam folder. The link expires in 15 minutes."
+      : sent ? "If your address is approved, look for “Your 4910 sign-in link” from m@mikek.ai. The link expires in 15 minutes. Check spam if you don’t see it."
       : instructions;
     info.textContent = message;
     err.textContent = error;
