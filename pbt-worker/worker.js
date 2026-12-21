@@ -270,7 +270,7 @@ async function handleSms(request, env, H, url) {
     if (/^(HELP|INFO)\b/.test(body)) return new Response('<?xml version="1.0" encoding="UTF-8"?><Response><Message>PB Tourney: alerts for pickleball games you joined at mikek.ai/pbt. For help email m@mikek.ai. Msg &amp; data rates may apply. Reply STOP to opt out.</Message></Response>', { headers: { 'Content-Type': 'text/xml' } });
     if ((stop || start) && from && env.FIREBASE_SERVICE_ACCOUNT) {
       try { const hit = await findUidByPhone(env, from); const now = Date.now();
-        if (hit && !hit.d.unclaimed) await fbPatch(env, 'users/' + hit.uid + '/profile', stop ? { smsService: false, smsMarketing: false, smsServiceOptOutAt: now, smsMarketingOptOutAt: now, smsStopVia: 'sms' } : { smsService: true, smsServiceAt: now, smsStopVia: null });
+        if (hit && !hit.d.unclaimed) await fbPatch(env, 'users/' + hit.uid + '/profile', stop ? { smsService: false, smsMarketing: false, smsServiceOptOutAt: now, smsMarketingOptOutAt: now, smsStopVia: 'sms' } : { smsService: true, smsServiceAt: now, smsServiceVia: 'sms', smsStopVia: null });
         await fbPatch(env, 'smsOptOut', { [from.replace(/\D/g, '')]: stop ? { at: now, body } : null });   // null on the parent removes the entry (START clears a STOP)
       } catch (e) {}
     }
@@ -299,7 +299,7 @@ async function handleSms(request, env, H, url) {
         if (stopped) return new Response(JSON.stringify({ error: 'opted_out', message: 'This number replied STOP.' }), { status: 409, headers: H });
         if (kind !== 'claim') { const hit = await findUidByPhone(env, to); const prof = hit && !hit.d.unclaimed ? (await fbGet(env, 'users/' + hit.uid + '/profile')) || {} : {};
           if (kind === 'marketing' && prof.smsMarketing !== true) return new Response(JSON.stringify({ error: 'no_consent', message: 'No marketing opt-in on file for this number.' }), { status: 409, headers: H });
-          if ((kind === 'service' || kind === 'admin') && prof.smsService === false) return new Response(JSON.stringify({ error: 'no_consent', message: 'Game texts are switched off for this member.' }), { status: 409, headers: H }); }
+          if ((kind === 'service' || kind === 'admin') && !textsOn(prof)) return new Response(JSON.stringify({ error: 'no_consent', message: 'This member has not turned on game texts.' }), { status: 409, headers: H }); }
       } catch (e) { if (e && /opted_out|no_consent/.test(String(e))) throw e; }
     }
     const footer = kind === 'marketing' ? ' Reply STOP to opt out.' : '';
@@ -346,7 +346,7 @@ async function spotOpen(request, env, H) {
   if (!phone) { const d = await fbGet(env, 'directory/' + uid); phone = normPhone((d && d.phone) || ''); }
   if (!smsConfigured(env)) out.text = 'texting_not_set_up';
   else if (!phone) out.text = 'no_phone';
-  else if (prof.smsService === false) out.text = 'texts_off';
+  else if (!textsOn(prof)) out.text = 'texts_off';
   else if (await fbGet(env, 'smsOptOut/' + phone.replace(/\D/g, ''))) out.text = 'replied_stop';
   else { try { const body = 'PB Tourney: a spot opened and you\'re IN 🎉 ' + title + ' · ' + when + (s.location ? ' · ' + s.location : '') + '. Details: ' + link + ' (can\'t make it? tap "I\'m out" there)';
       const res = await twilioSend(env, phone, body); out.text = 'sent';
@@ -388,7 +388,7 @@ async function runReminders(env) {
       await fbPatch(env, 'sessions/' + sid, { remind1hAt: Date.now() });
       for (const r of roster) { if (!r.uid) continue; const p = await prof(r.uid); if (p.notif && p.notif.reminders === false) continue;
         try { await post(r.uid, { type: 'reminder', sid, text: '⏰ In about an hour: ' + line + ' · ' + roster.length + ' of ' + (s.spots || 4) + ' confirmed' }); hour++; } catch (e) {}
-        if (smsConfigured(env) && p.smsService !== false) { const phone = normPhone(p.phone || (dir[r.uid] || {}).phone || ''); if (!phone) continue;
+        if (smsConfigured(env) && textsOn(p)) { const phone = normPhone(p.phone || (dir[r.uid] || {}).phone || ''); if (!phone) continue;
           try { const stopped = await fbGet(env, 'smsOptOut/' + phone.replace(/\D/g, '')); if (stopped) continue; await twilioSend(env, phone, 'PB Tourney ⏰ ' + line + ' starts in about an hour. ' + roster.length + '/' + (s.spots || 4) + ' confirmed. Details: ' + site + '?s=' + sid); texts++; } catch (e) {} } }
     }
     // the evening before, in-app only
@@ -400,6 +400,9 @@ async function runReminders(env) {
   }
   return { today, mins, hour, eve, texts };
 }
+// Game texts need an explicit yes (claim question, Profile switch or texting START); never a condition of using the app.
+function textsOn(p) { return !!p && p.smsService === true && !!p.smsServiceVia; }
+
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(runReminders(env).catch(() => {})); },
   async fetch(request, env) {
