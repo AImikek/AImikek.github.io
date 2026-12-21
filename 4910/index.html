@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qqar7/WLcWsr3FStsYsuXtEf5s0x5YSw12PRDjkDJdw='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://us-central1-referrals-55bee.cloudfunctions.net; form-action 'none'; base-uri 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MdXTs9dj0r2QQImZOycZlh2E19OqUNXPL/e7RhDbe6Q='; style-src 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://us-central1-referrals-55bee.cloudfunctions.net; form-action 'none'; base-uri 'none'; object-src 'none'">
 <link rel="icon" href="data:,">
 <style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>PH4910 Tenant Brief</title>
@@ -202,6 +202,25 @@ a.lnk.inl:hover{text-decoration-thickness:2px}
 .tbody p{margin:3px 0 0}
 .tbody .links{margin-top:4px}
 .tx-empty{color:var(--muted)}
+.section-index{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px}
+.section-index .btn{font-size:.84rem;padding:6px 10px}
+.sec-body [id],.evgroup[id]{scroll-margin-top:calc(var(--bar-h,100px) + 14px)}
+.content .record-list{padding:0;margin:0}
+.record-list .tdate strong{display:block;font-family:var(--f-body);font-weight:600;color:var(--fg);font-size:.93rem}
+.record-list .tbody p{margin:4px 0}
+.record-list .tcat{line-height:1.4;letter-spacing:.04em}
+.record-list .tcat::before{flex-shrink:0}
+.record-list .outcome-muted{--cat:var(--muted)}
+.record-list .outcome-warn{--cat:var(--due)}
+.record-list .outcome-ok{--cat:var(--ok)}
+.record-list .outcome-stop{--cat:var(--crit)}
+.record-list .outcome-info{--cat:var(--drive)}
+.record-list .titem{padding-block:15px}
+.record-list a.lnk{margin-inline-start:3px}
+@media(max-width:640px){
+  .record-list .tdate strong{display:inline;margin-right:.7em}
+  .record-list .tdate{margin-bottom:3px}
+}
 
 /* evidence */
 .evgroup h3{font-family:var(--f-display);font-size:1.08rem;font-weight:600;margin:22px 0 6px}
@@ -476,8 +495,13 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   async function call(path, body, account = session, options = {}) {
     const headers = {};
     if (account) headers.Authorization = "Bearer " + account.token;
+    if (path === "/brief") headers.Accept = "application/json; evidence=private-v1";
     if (body !== null) headers["Content-Type"] = "application/json";
     const controller = new AbortController();
+    const fileSignal = path === "/evidence" ? fileController?.signal : null;
+    const cancel = () => controller.abort();
+    if (fileSignal?.aborted) cancel();
+    fileSignal?.addEventListener("abort", cancel, {once:true});
     const timeout = setTimeout(() => controller.abort(), 20000);
     try {
       const r = await fetch(API + path, {
@@ -491,8 +515,12 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
       }
       if (!r.ok) throw Object.assign(new Error("Request failed"), {status:r.status});
       if (path === "/ask") return r;
+      if (path === "/evidence") return await r.arrayBuffer();
       return r.status === 204 ? {} : await r.json();
-    } finally { clearTimeout(timeout); }
+    } finally {
+      clearTimeout(timeout);
+      fileSignal?.removeEventListener("abort", cancel);
+    }
   }
   async function requestLink(email) {
     busy("Requesting a link…");
@@ -642,11 +670,17 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   }
   // Attached evidence is still encrypted, and the key arrives only with the approved brief.
   const unb64 = s => Uint8Array.from(atob(s), ch => ch.charCodeAt(0));
+  // One object URL per attachment. A page belongs to a citation, not the file.
+  const pageSuffix = a => /^#page=[1-9]\d{0,4}$/.test(a.dataset.page || "") ? a.dataset.page : "";
+  const isPrivate = f => Object.hasOwn(f, "privateRef");
+  const transientUrls = new Set();
   let fileUrls = Object.create(null), fileJobs = Object.create(null), fileController = null;
   function revokeFiles() {
     fileController?.abort();
     fileController = null;
     for (const url of Object.values(fileUrls)) URL.revokeObjectURL(url);
+    for (const url of transientUrls) URL.revokeObjectURL(url);
+    transientUrls.clear();
     fileUrls = Object.create(null);
     fileJobs = Object.create(null);
   }
@@ -656,23 +690,38 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
     const f = DATA?.files?.[name], signal = fileController?.signal;
     if (!f || !signal) return Promise.reject(new Error("Unavailable"));
     const job = (async () => {
+      const gated = isPrivate(f);
       let bytes;
-      if (f.b64) bytes = unb64(f.b64);
+      if (!gated && f.b64) bytes = unb64(f.b64);
       else {
         const key = await crypto.subtle.importKey("raw", unb64(DATA.filesKey), "AES-GCM", false, ["decrypt"]);
-        const source = new URL(f.ref, location.href);
-        if (source.origin !== location.origin || !source.pathname.startsWith("/4910/")) throw new Error("Unavailable");
-        const response = await fetch(source, {cache:"force-cache", credentials:"omit", redirect:"error", signal});
-        if (!response.ok) throw new Error("Unavailable");
-        const buf = new Uint8Array(await response.arrayBuffer());
+        let buf;
+        if (gated) {
+          // Never send a private identifier to the static host or reuse a prior grant.
+          if (signal.aborted || expired() || !session || !/^[a-f0-9]{64}$/.test(f.privateRef)) throw new Error("Unavailable");
+          buf = new Uint8Array(await call("/evidence", {id:f.privateRef}));
+        } else {
+          if (!f.ref) throw new Error("Unavailable");
+          const source = new URL(f.ref, location.href);
+          if (source.origin !== location.origin || !source.pathname.startsWith("/4910/")) throw new Error("Unavailable");
+          const response = await fetch(source, {cache:"force-cache", credentials:"omit", redirect:"error", signal});
+          if (!response.ok) throw new Error("Unavailable");
+          buf = new Uint8Array(await response.arrayBuffer());
+        }
         bytes = new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:buf.subarray(0,12)}, key, buf.subarray(12)));
       }
-      if (signal.aborted) throw new Error("Expired");
+      if (signal.aborted || expired()) throw new Error("Expired");
       const url = URL.createObjectURL(new Blob([bytes], {type:f.type || "application/octet-stream"}));
+      if (gated) {
+        transientUrls.add(url);
+        setTimeout(() => { if (transientUrls.delete(url)) URL.revokeObjectURL(url); }, 60000);
+        return url;
+      }
       fileUrls[name] = url;
-      document.querySelectorAll("a[data-file]").forEach(a => { if (a.dataset.file === name) a.href = url; });
+      document.querySelectorAll("a[data-file]").forEach(a => { if (a.dataset.file === name) a.href = url + pageSuffix(a); });
       return url;
     })();
+    if (isPrivate(f)) return job;
     fileJobs[name] = job;
     job.catch(() => { if (fileJobs[name] === job) delete fileJobs[name]; });
     return job;
@@ -680,7 +729,7 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   function materializeFiles() {
     revokeFiles();
     fileController = new AbortController();
-    const signal = fileController.signal, names = Object.keys(DATA.files || {});
+    const signal = fileController.signal, names = Object.keys(DATA.files || {}).filter(n => !isPrivate(DATA.files[n]));
     let i = 0;
     const next = () => {
       if (signal.aborted || i >= names.length) return;
@@ -691,20 +740,40 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   function linkFiles(scope) {
     scope.querySelectorAll('a[href^="evidence/"], a[data-file]').forEach((a) => {
       let name = a.dataset.file;
-      if (!name) { name = a.getAttribute("href").slice(9); try { name = decodeURIComponent(name); } catch (e) {} }
-      if (!DATA || !DATA.files || !DATA.files[name]) return;
+      if (!name) {
+        name = a.getAttribute("href").slice(9);
+        const pdf = name.match(/^(.+\.pdf)(#page=[1-9]\d{0,4})$/i);
+        if (pdf) { name = pdf[1]; a.dataset.page = pdf[2]; }
+        try { name = decodeURIComponent(name); } catch (e) {}
+      }
+      // Keep even an unresolved citation local. An attachment name is never a public path.
+      if (!DATA) return;
       a.dataset.file = name; a.target = "_blank"; a.rel = "noopener";
-      a.href = fileUrls[name] || "#";
+      a.href = fileUrls[name] ? fileUrls[name] + pageSuffix(a) : "#";
       if (a.dataset.fileBound) return;
       a.dataset.fileBound = "1";
-      a.addEventListener("click", (ev) => {
-        if (fileUrls[name]) { a.href = fileUrls[name]; return; }
+      const openFile = (ev) => {
+        if (ev.type === "auxclick" && ev.button !== 1) return;
+        if (fileUrls[name]) { a.href = fileUrls[name] + pageSuffix(a); return; }
         ev.preventDefault();
+        if (!session || expired() || root.inert) return;
+        const account = session;
         const w = window.open("", "_blank");
-        try { if (w) { w.opener = null; w.document.title = "Opening file"; w.document.body.textContent = "Opening the file..."; } } catch (e) {}
-        loadFile(name).then((u) => { if (w) w.location.href = u; else window.open(u, "_blank", "noopener"); })
-          .catch(() => { try { if (w) w.close(); } catch (e) {} toast("That file could not be loaded. Check the connection and try again."); });
-      });
+        if (!w) return toast("Allow pop-ups for this site to open the file.");
+        w.opener = null;
+        try { w.sessionStorage?.removeItem(sessionKey); } catch {}
+        w.document.title = "Opening file";
+        w.document.body.textContent = "Opening the file...";
+        loadFile(name).then(u => {
+          if (account !== session || expired()) return w.close();
+          w.location.replace(u + pageSuffix(a));
+        }).catch(() => {
+          try { w.close(); } catch {}
+          if (account === session) toast("That file could not be loaded. Check the connection and try again.");
+        });
+      };
+      a.addEventListener("click", openFile);
+      a.addEventListener("auxclick", openFile);
     });
   }
 
@@ -885,7 +954,7 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
     $$("[data-dmg]",root).forEach(dmgApply);
     if (barObserver) { try { barObserver.disconnect(); } catch (e) {} }
     try { barObserver = new ResizeObserver(() => document.documentElement.style.setProperty("--bar-h", bar.offsetHeight + "px")); barObserver.observe(bar); } catch (e) {}
-    if (safeHash(location.hash)) { const t = document.getElementById(location.hash.slice(1)); if (t && t.tagName === "DETAILS") { t.open = true; t.scrollIntoView(); } else if (t && t.closest("details.m-sec")) { t.closest("details.m-sec").open = true; t.scrollIntoView(); } }
+    if (safeHash(location.hash)) goTo(location.hash.slice(1));
     requestAnimationFrame(trackMemo);
   }
   // The section you jumped to stays selected until you scroll yourself, so the highlight
@@ -893,11 +962,15 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   // section near the bottom cannot scroll all the way up under the bar.
   let pinnedId = null, shownCur = null;
   function goTo(id) {
-    const d = document.getElementById(id); if (!d) return;
+    const target = document.getElementById(id);
+    const d = target?.closest("details.m-sec"); if (!d) return;
     if (d.hidden) { const q = $("#brief-search"); if (q) { q.value = ""; q.dispatchEvent(new Event("input")); } }
-    d.open = true;
-    pinnedId = id;
-    d.scrollIntoView({ block: "start" });
+    for (let p = target; p; p = p.parentElement) {
+      if (p.tagName === "DETAILS") p.open = true;
+      if (p === d) break;
+    }
+    pinnedId = d.id;
+    target.scrollIntoView({ block: "start" });
     trackMemo();
   }
   // The section in view is the one crossing a reading line just under the sticky bar. A jump
@@ -985,7 +1058,7 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   }
   function codeLinks() {
     const map = {};
-    $$("a.lnk").forEach((a) => { const m = a.textContent.trim().match(/^([A-Z]\d{2,3}[a-c]?)(?:\s|$)/); if (m && !map[m[1]]) map[m[1]] = a.dataset.file ? "evidence/" + encodeURIComponent(a.dataset.file) : a.getAttribute("href"); });
+    $$("a.lnk").forEach((a) => { const m = a.textContent.trim().match(/^([A-Z]\d{2,3}[a-c]?)(?:\s|$)/); if (m && !map[m[1]]) map[m[1]] = a.dataset.file ? "evidence/" + encodeURIComponent(a.dataset.file) + pageSuffix(a) : a.getAttribute("href"); });
     return map;
   }
   function renderAnswer(box, text, done) {
@@ -1068,7 +1141,10 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
     box.querySelectorAll("*").forEach((n) => {
       [...n.attributes].forEach((at) => { if (/^on/i.test(at.name) || (at.name === "href" && /^\s*javascript:/i.test(at.value))) n.removeAttribute(at.name); });
       if (n.tagName === "A") {
-        if (n.dataset.file) { n.setAttribute("href", "evidence/" + n.dataset.file); n.removeAttribute("data-file"); n.removeAttribute("data-file-bound"); }
+        if (n.dataset.file) {
+          n.setAttribute("href", "evidence/" + n.dataset.file + pageSuffix(n));
+          delete n.dataset.file; delete n.dataset.fileBound; delete n.dataset.page;
+        }
         else if (/^blob:/i.test(n.getAttribute("href") || "")) n.removeAttribute("href");
         n.setAttribute("target", "_blank"); n.setAttribute("rel", "noopener");
       }
@@ -1137,10 +1213,7 @@ details.emails{margin-top:20px} details.emails summary{cursor:pointer;font-weigh
   document.addEventListener("click", (ev) => {
     const b=ev.target.closest("button[data-jump]");
     if (!b || editing || !DATA) return;
-    const id=b.dataset.jump;
-    if (id==="trial" || id==="damages") { goTo(id); return; }
-    const section=document.getElementById(id);
-    if (section) section.scrollIntoView({block:"start"});
+    goTo(b.dataset.jump);
   });
   function toggleEdit() {
     if (!canEdit || !session) return;
