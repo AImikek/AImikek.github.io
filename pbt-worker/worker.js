@@ -358,7 +358,10 @@ async function spotOpen(request, env, H) {
     try { await sendEmailJs({ to_email: prof.email, to_name: prof.name || entry.name || 'Player', headline: 'You\'re off the waitlist and CONFIRMED! 🎉', session_title: title, session_when: when,
         session_where: s.location || '', session_level: s.level ? 'Level ' + s.level : '', session_link: link, share_text: share, share_url: 'https://wa.me/?text=' + encodeURIComponent(share) }); out.email = 'sent'; }
     catch (e) { out.email = 'failed: ' + String(e && e.message || e).slice(0, 80); } }
-  await fbPatch(env, mark, { text: out.text, email: out.email });
+  // phone notification
+  try { const pr = await pushToUid(env, uid, { title: 'You\'re IN 🎉', body: title + ' · ' + when + (s.location ? ' · ' + s.location : '') + '. A spot opened up for you.', url: link, tag: 'pbt-' + sid });
+    out.push = pushConfigured(env) ? (pr.sent ? 'sent' : 'no_device') : 'not_set_up'; } catch (e) { out.push = 'failed'; }
+  await fbPatch(env, mark, { text: out.text, email: out.email, push: out.push || null });
   return J(out);
 }
 // ═══════════════════════════════ REMINDERS (cron, every 10 min) ═══════════════════════════════
@@ -375,7 +378,7 @@ async function runReminders(env) {
   const sessions = await fbGet(env, 'sessions') || {}; const dir = await fbGet(env, 'directory') || {};
   const profCache = {}; const prof = async uid => profCache[uid] || (profCache[uid] = (await fbGet(env, 'users/' + uid + '/profile')) || {});
   const site = 'https://mikek.ai/pbt/';
-  let hour = 0, eve = 0, texts = 0, mails = 0;
+  let hour = 0, eve = 0, texts = 0, mails = 0, pushes = 0;
   for (const [sid, s] of Object.entries(sessions)) {
     if (!s || !s.date || !s.startTime) continue;
     const roster = arr(s.roster); if (!roster.length) continue;
@@ -391,7 +394,8 @@ async function runReminders(env) {
         if (smsConfigured(env) && textsOn(p)) { const phone = normPhone(p.phone || (dir[r.uid] || {}).phone || ''); if (!phone) continue;
           try { const stopped = await fbGet(env, 'smsOptOut/' + phone.replace(/\D/g, '')); if (stopped) continue; await twilioSend(env, phone, 'PB Tourney ⏰ ' + line + ' starts in about an hour. ' + roster.length + '/' + (s.spots || 4) + ' confirmed. Details: ' + site + '?s=' + sid); texts++; } catch (e) {} }
         if (p.email) { const link = site + '?s=' + sid; const when = fmtDay(s.date) + ' · ' + fmtT(s.startTime) + (s.endTime ? '–' + fmtT(s.endTime) : '');
-          try { await sendEmailJs({ to_email: p.email, to_name: p.name || r.name || 'Player', headline: '⏰ Your game starts in about an hour', session_title: s.title || 'Your game', session_when: when, session_where: s.location || '', session_level: roster.length + ' of ' + (s.spots || 4) + ' confirmed', session_link: link, share_text: '', share_url: link }); mails++; } catch (e) {} } }
+          try { await sendEmailJs({ to_email: p.email, to_name: p.name || r.name || 'Player', headline: '⏰ Your game starts in about an hour', session_title: s.title || 'Your game', session_when: when, session_where: s.location || '', session_level: roster.length + ' of ' + (s.spots || 4) + ' confirmed', session_link: link, share_text: '', share_url: link }); mails++; } catch (e) {} }
+        try { const pr = await pushToUid(env, r.uid, { title: '⏰ Game in about an hour', body: line + ' · ' + roster.length + '/' + (s.spots || 4) + ' confirmed', url: site + '?s=' + sid, tag: 'pbt-' + sid }); pushes += pr.sent; } catch (e) {} }
     }
     // the evening before, in-app only
     if (s.date === tomorrow && !s.remindEveAt && mins >= 18 * 60 && mins < 18 * 60 + 15) {
@@ -400,10 +404,91 @@ async function runReminders(env) {
         try { await post(r.uid, { type: 'reminder', sid, text: '📅 Tomorrow: ' + line + ' · ' + roster.length + ' of ' + (s.spots || 4) + ' confirmed' }); eve++; } catch (e) {} }
     }
   }
-  return { today, mins, hour, eve, texts, mails };
+  return { today, mins, hour, eve, texts, mails, pushes };
 }
 // Game texts need an explicit yes (claim question, Profile switch or texting START); never a condition of using the app.
 function textsOn(p) { return !!p && p.smsService === true && !!p.smsServiceVia; }
+
+// ═══════════════════════════════ PHONE (WEB PUSH) NOTIFICATIONS ═══════════════════════════════
+// Lock-screen notifications for the game alerts. Subscriptions live at users/<uid>/pushSubs/<key>
+// ({endpoint, keys:{p256dh, auth}}), written by the member's own device. Messages are encrypted per
+// RFC 8291 (aes128gcm) and signed with VAPID (RFC 8292). Secret: VAPID_PRIVATE_KEY (the "d" value).
+const VAPID_PUBLIC = 'BDyLqIRvNA1rzpbVL7nX3ziKkPCcwTLahW2Su_nyMcPualdN9hAOOmDj48Mrv9cRe2VNYlsspH_weRvITTY-3Mg';
+const VAPID_SUB = 'mailto:m@mikek.ai';
+const b64u = { enc: u => { let s = ''; const a = new Uint8Array(u); for (let i = 0; i < a.length; i++) s += String.fromCharCode(a[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec: s => { s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; } };
+const cat = (...xs) => { const n = xs.reduce((a, x) => a + x.length, 0); const o = new Uint8Array(n); let p = 0; for (const x of xs) { o.set(x, p); p += x.length; } return o; };
+const utf8 = s => new TextEncoder().encode(s);
+async function hmac(key, data) { const k = await crypto.subtle.importKey('raw', key, { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']); return new Uint8Array(await crypto.subtle.sign('HMAC', k, data)); }
+function pushConfigured(env) { return !!(env.VAPID_PRIVATE_KEY && env.FIREBASE_SERVICE_ACCOUNT); }
+// RFC 8291 encryption. opts.salt / opts.asKeys only for the test vector.
+async function pushEncrypt(payload, p256dh, authSecret, opts) {
+  opts = opts || {};
+  const ua = typeof p256dh === 'string' ? b64u.dec(p256dh) : p256dh, auth = typeof authSecret === 'string' ? b64u.dec(authSecret) : authSecret;
+  const as = opts.asKeys || await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, ['deriveBits']);
+  const asPub = new Uint8Array(await crypto.subtle.exportKey('raw', as.publicKey));
+  const uaKey = await crypto.subtle.importKey('raw', ua, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
+  const ecdh = new Uint8Array(await crypto.subtle.deriveBits({ name: 'ECDH', public: uaKey }, as.privateKey, 256));
+  const prkKey = await hmac(auth, ecdh);
+  const ikm = (await hmac(prkKey, cat(utf8('WebPush: info'), new Uint8Array([0]), ua, asPub, new Uint8Array([1])))).slice(0, 32);
+  const salt = opts.salt || crypto.getRandomValues(new Uint8Array(16));
+  const prk = await hmac(salt, ikm);
+  const cek = (await hmac(prk, cat(utf8('Content-Encoding: aes128gcm'), new Uint8Array([0, 1])))).slice(0, 16);
+  const nonce = (await hmac(prk, cat(utf8('Content-Encoding: nonce'), new Uint8Array([0, 1])))).slice(0, 12);
+  const key = await crypto.subtle.importKey('raw', cek, 'AES-GCM', false, ['encrypt']);
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv: nonce }, key, cat(typeof payload === 'string' ? utf8(payload) : payload, new Uint8Array([2]))));
+  return cat(salt, new Uint8Array([0, 0, 16, 0]), new Uint8Array([asPub.length]), asPub, ct);
+}
+let _vapidKey = null;
+async function vapidAuth(env, endpoint) {
+  if (!_vapidKey) { const pub = b64u.dec(VAPID_PUBLIC);
+    _vapidKey = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: b64u.enc(pub.slice(1, 33)), y: b64u.enc(pub.slice(33, 65)), d: env.VAPID_PRIVATE_KEY, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']); }
+  const aud = new URL(endpoint).origin;
+  const unsigned = b64u.enc(utf8(JSON.stringify({ typ: 'JWT', alg: 'ES256' }))) + '.' + b64u.enc(utf8(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: VAPID_SUB })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, _vapidKey, utf8(unsigned)));
+  return 'vapid t=' + unsigned + '.' + b64u.enc(sig) + ', k=' + VAPID_PUBLIC;
+}
+async function pushOne(env, sub, msg) {
+  const body = await pushEncrypt(JSON.stringify(msg), sub.keys.p256dh, sub.keys.auth);
+  const r = await fetch(sub.endpoint, { method: 'POST', headers: { 'Authorization': await vapidAuth(env, sub.endpoint), 'Content-Encoding': 'aes128gcm', 'Content-Type': 'application/octet-stream', 'TTL': '86400', 'Urgency': 'high' }, body });
+  return r.status;
+}
+// msg: {title, body, url, tag}. Returns {sent, gone, failed}.
+async function pushToUid(env, uid, msg) {
+  const out = { sent: 0, gone: 0, failed: 0 };
+  if (!pushConfigured(env) || !uid) return out;
+  const subs = (await fbGet(env, 'users/' + uid + '/pushSubs')) || {};
+  for (const [k, sub] of Object.entries(subs)) {
+    if (!sub || !sub.endpoint || !sub.keys) continue;
+    try { const st = await pushOne(env, sub, msg);
+      if (st === 404 || st === 410) { out.gone++; await fbPatch(env, 'users/' + uid + '/pushSubs', { [k]: null }); }
+      else if (st >= 200 && st < 300) out.sent++; else out.failed++;
+    } catch (e) { out.failed++; } }
+  return out;
+}
+async function pushRoute(route, request, env, H) {
+  const J = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: H });
+  if (route === '/push/status') return J({ configured: pushConfigured(env), publicKey: VAPID_PUBLIC });
+  const auth = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '');
+  const user = auth ? await verifyUser(auth) : null;
+  if (!user) return J({ error: 'Sign in first.' }, 401);
+  if (!pushConfigured(env)) return J({ error: 'not_configured' }, 503);
+  const b = await request.json().catch(() => ({}));
+  if (route === '/push/test') return J(await pushToUid(env, user.uid, { title: 'PB Tourney 🏓', body: 'Phone notifications are on. You\'ll get game alerts here.', url: 'https://mikek.ai/pbt/', tag: 'pbt-test' }));
+  if (route === '/push/notify') {
+    // game alerts only; the sender must be Mike, or the host of the game the person is in
+    const to = String(b.uid || ''), sid = String(b.sid || ''), text = String(b.body || '').trim().slice(0, 180);
+    if (!to || !text) return J({ error: 'uid and body required' }, 400);
+    let ok = user.uid === ADMIN_UID;
+    if (!ok && sid) { const s = await fbGet(env, 'sessions/' + sid);
+      const inIt = s && [].concat(Array.isArray(s.roster) ? s.roster : Object.values(s.roster || {}), Array.isArray(s.waitlist) ? s.waitlist : Object.values(s.waitlist || {})).some(r => r && r.uid === to);
+      ok = !!(s && s.ownerUid === user.uid && inIt); }
+    if (!ok) return J({ error: 'Only the organizer of this game can send that.' }, 403);
+    const url = 'https://mikek.ai/pbt/' + (sid ? '?s=' + encodeURIComponent(sid) : '');
+    return J(await pushToUid(env, to, { title: String(b.title || 'PB Tourney').slice(0, 60), body: text, url, tag: String(b.tag || ('pbt-' + (sid || 'msg'))).slice(0, 60) }));
+  }
+  return J({ error: 'unknown' }, 404);
+}
 
 export default {
   async scheduled(event, env, ctx) { ctx.waitUntil(runReminders(env).catch(() => {})); },
@@ -422,6 +507,7 @@ export default {
         return new Response(txt, { headers: { 'Content-Type': 'text/vcard; charset=utf-8', 'Content-Disposition': 'inline; filename="' + name + '"', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
       } catch (e) { return new Response('bad card', { status: 400 }); }
     }
+    if (url.pathname.startsWith('/push/')) { try { return await pushRoute(url.pathname.replace(/\/+$/, ''), request, env, H); } catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 500, headers: H }); } }
     if (url.pathname.startsWith('/sms/')) { try { return await handleSms(request, env, H, url); } catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 500, headers: H }); } }
     if (url.pathname.startsWith('/pay/')) { try { return await handlePay(request, env, H, url); } catch (e) { return new Response(JSON.stringify({ error: String(e && e.message || e) }), { status: 500, headers: H }); } }
     if (request.method !== 'POST') return new Response(JSON.stringify({ ok: true, service: 'pbt-assistant', payments: !!(env.STRIPE_SECRET_KEY && env.FIREBASE_SERVICE_ACCOUNT), sms: smsConfigured(env) }), { headers: H });
