@@ -1339,25 +1339,25 @@
       <div class="gender-card sms-card" id="cSmsNo" onclick="consentPick(false)"><div class="gender-icon">🔕</div><div class="gender-label">No thanks</div><div class="sms-sub">app alerts only</div></div>
     </div>
     <input type="checkbox" id="cSms" style="display:none;">
-    <div style="font-size:10.5px;color:var(--muted);font-weight:600;text-align:center;line-height:1.45;">A few a month, optional. Reminders for games you join stay on. Msg &amp; data rates may apply · reply STOP anytime · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--cyan);">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--cyan);">Privacy</a></div>
+    <div style="font-size:10.5px;color:var(--muted);font-weight:600;text-align:center;line-height:1.45;">A few a month, optional. Msg &amp; data rates may apply · reply STOP anytime · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--cyan);">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--cyan);">Privacy</a></div>
   </div>
 </div>
 
 <!-- GAME TEXTS GATE (claiming a spot needs game texts on) -->
 <div id="textsGateOverlay" class="hidden" style="position:fixed;inset:0;z-index:958;background:rgba(4,6,15,0.78);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0;">
-  <div style="width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 20px 22px;">
+  <div style="width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 20px 22px;max-height:92vh;overflow-y:auto;">
     <div style="width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;"></div>
-    <div style="font-family:'Russo One',sans-serif;font-size:16px;color:var(--white);margin-bottom:6px;">Turn on game texts to grab your spot 📱</div>
-    <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px;line-height:1.45;">Everyone in a game gets the same three texts, so nobody is left waiting on you:</div>
-    <div style="background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:4px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;color:var(--white);">
-      <div style="padding:9px 0;border-bottom:1px solid var(--border);">🎉 A spot opens up for you</div>
-      <div style="padding:9px 0;border-bottom:1px solid var(--border);">⏰ One hour before your game</div>
-      <div style="padding:9px 0;">📣 A message from the organizer</div>
+    <div style="font-family:'Russo One',sans-serif;font-size:16px;color:var(--white);margin-bottom:6px;">Want game texts? 📱</div>
+    <div style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:10px;line-height:1.45;">Optional. Your spot is yours either way. Texts just make sure you never miss:</div>
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:12px;padding:4px 14px;margin-bottom:12px;font-size:13.5px;font-weight:700;color:var(--white);">
+      <div style="padding:9px 0;border-bottom:1px solid var(--border);">🎉 A waitlist spot opening up for you</div>
+      <div style="padding:9px 0;border-bottom:1px solid var(--border);">⏰ A reminder one hour before your game</div>
+      <div style="padding:9px 0;">📣 Important updates from the organizer</div>
     </div>
-    <div id="textsGateStop" style="display:none;font-size:12px;color:var(--yellow);font-weight:700;margin-bottom:10px;line-height:1.4;">You replied STOP to our texts before. After this, text START to that same number so they can reach you again.</div>
-    <button id="textsGateYes" onclick="textsGateAnswer(true)" style="width:100%;padding:15px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:14px;font-family:'Russo One',sans-serif;font-size:15px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Turn on texts &amp; continue</button>
-    <button onclick="textsGateAnswer(false)" style="width:100%;padding:12px;margin-top:8px;background:transparent;color:var(--muted);border:none;font-weight:700;font-size:13px;cursor:pointer;">Not now</button>
-    <div style="font-size:10.5px;color:var(--muted);font-weight:600;text-align:center;line-height:1.45;margin-top:4px;">Only about games you're in. Msg &amp; data rates may apply · reply STOP anytime · <a href="terms.html" target="_blank" rel="noopener" style="color:var(--cyan);">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--cyan);">Privacy</a></div>
+    <div id="textsGateStop" style="display:none;font-size:12px;color:var(--yellow);font-weight:700;margin-bottom:10px;line-height:1.4;">You replied STOP to our texts before. If you say yes, also text START to that same number so they can reach you again.</div>
+    <button id="textsGateYes" onclick="textsGateAnswer(true)" style="width:100%;padding:15px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:14px;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Yes, text me about my games</button>
+    <button id="textsGateNo" onclick="textsGateAnswer(false)" style="width:100%;padding:13px;margin-top:8px;background:transparent;color:var(--white);border:1px solid var(--border);border-radius:14px;font-weight:700;font-size:13.5px;cursor:pointer;">No thanks, just grab my spot</button>
+    <div id="textsGateFine" style="font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:10px;">By tapping "Yes, text me about my games" you agree to receive automated text messages from PB Tourney at <span id="textsGatePhone">your mobile number</span> about games you join: waitlist spot alerts, 1-hour game reminders and organizer updates. Message frequency varies with your games. Msg &amp; data rates may apply. Reply STOP to cancel, HELP for help. Consent is not required to play or to buy anything. <a href="terms.html" target="_blank" rel="noopener" style="color:var(--cyan);">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener" style="color:var(--cyan);">Privacy</a></div>
   </div>
 </div>
 
@@ -1461,7 +1461,7 @@
   <label class="flabel">📱 Text messages</label>
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:16px;">
     <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;">
-      <span><span style="font-size:13.5px;font-weight:700;color:var(--white);">Games I'm in</span><div style="font-size:11px;color:var(--muted);font-weight:600;">needed to hold a spot · spot opened · 1-hour reminder · organizer messages</div></span>
+      <span><span style="font-size:13.5px;font-weight:700;color:var(--white);">Games I'm in</span><div style="font-size:11px;color:var(--muted);font-weight:600;">optional · waitlist spot opened · 1-hour reminder · organizer updates</div></span>
       <input type="checkbox" id="smsToggle" style="width:22px;height:22px;accent-color:var(--cyan);" onchange="setSmsPref('service', this.checked)">
     </label>
     <label style="display:flex;align-items:center;justify-content:space-between;cursor:pointer;margin-top:12px;">
@@ -5939,7 +5939,7 @@ window.notify = async function(toUid, n, opts) {
       if (n.dedupe && Object.values(box).some(x => x && x.dedupe === n.dedupe)) return false; } catch (e) {}
   }
   await window.pushNotif(toUid, n);
-  if (opts.sms && prof.smsService !== false) {
+  if (opts.sms && window.textsOn(prof)) {
     let phone = window.normPhone(prof.phone || ''); if (!phone) { try { phone = window.normPhone(((await loadChatDir())[toUid] || {}).phone || ''); } catch (e) {} }
     if (phone) { try { await window.sendSms(phone, opts.sms, opts.smsKind || 'service'); } catch (e) {} }
   }
@@ -5973,7 +5973,7 @@ window.notifySpotOpen = async function(sid, s, person) {
   window._lastSpotOpen = r;
   if ((!r || r.skipped === 'no_service_account' || r.error) && isAdmin()) {   // server can't look people up yet → Mike's own device tries the text
     const prof = await _profOf(person.uid); let phone = window.normPhone(prof.phone || '');
-    if (phone && prof.smsService !== false) { try { await window.sendSms(phone, 'PB Tourney: a spot opened and you\'re IN 🎉 ' + _sessLine(s) + '. Details: ' + _sessLink(sid) + ' (can\'t make it? tap "I\'m out" there)', 'service'); } catch (e) {} }
+    if (phone && window.textsOn(prof)) { try { await window.sendSms(phone, 'PB Tourney: a spot opened and you\'re IN 🎉 ' + _sessLine(s) + '. Details: ' + _sessLink(sid) + ' (can\'t make it? tap "I\'m out" there)', 'service'); } catch (e) {} }
   }
   return r;
 };
@@ -9861,7 +9861,7 @@ window.refundEveryone = async function(sid, s) {
 window.claimSpot = async function(sid) {
   if (!currentUser) { guestSignIn('Sign in with your phone to claim your spot 🏓'); return; }
   if (!currentUser) { alert('Sign in to claim a spot!'); return; }
-  if (!(await window.textsGate())) return;   // game texts are required to hold a spot (asked before the roster is read, so the read stays fresh)
+  await window.textsGate();   // optional ask: texts are offered, never required to claim (carrier rule)
   const snap = await get(ref(db, 'sessions/' + sid));
   const s = snap.val(); if (!s) return;
   const roster = s.roster ? (Array.isArray(s.roster)?s.roster:Object.values(s.roster)) : [];
@@ -12430,8 +12430,8 @@ window.selectGender = function(g) {
 
 const TOS_VERSION = 2;
 // Two kinds of texts, stored separately so a future SMS provider knows exactly who may get what:
-//  • smsService   — games you're in (reminders, spot opened, results). Part of having an account; disclosed in the
-//                   Terms line under "Let's Play". Opt-out anytime (Profile or STOP).
+//  • smsService   — games you're in (spot opened, 1-hour reminder, organizer updates). Explicit opt-in only (see
+//                   textsOn); never required. Opt-out anytime (Profile or STOP).
 //  • smsMarketing — new games & events. Needs an explicit Yes (TCPA "prior express written consent"); never
 //                   pre-selected and never required to use the app.
 window.smsRecord = function(kind, on) {
@@ -12445,41 +12445,46 @@ window.smsRecord = function(kind, on) {
 window.consentPick = async function(on) {
   window.pickSms('c', on);
   const upd = { tosVersion: TOS_VERSION, tosAcceptedAt: Date.now(), ...window.smsRecord('marketing', on) };
-  if (userProfile.smsService === undefined) Object.assign(upd, window.smsRecord('service', true));
   try { await update(ref(db, 'users/' + currentUser.uid + '/profile'), upd); } catch(e) {}
   userProfile = Object.assign({}, userProfile, upd);
   document.getElementById('consentOverlay').classList.add('hidden');
   copiedToast(on ? '🏓 You\'ll hear about new games' : '👍 App alerts only');
 };
 window.acceptConsent = function() { window.consentPick(!!document.getElementById('cSms')?.checked); };
-// ═══════════ 📱 GAME TEXTS ARE REQUIRED TO HOLD A SPOT ═══════════
-// Claiming a spot (or a waitlist place) needs game texts on, plus the three alert types that can text you (spot opened,
-// 1-hour reminder, organizer messages). While you hold a spot they can't be switched off in the app. Replying STOP to a
-// text always works (carrier rule) and the app simply asks again at the next claim.
+// ═══════════ 📱 GAME TEXTS: OPTIONAL, EXPLICIT OPT-IN ═══════════
+// Carriers (Twilio toll-free verification) require that texting is never a condition of using the app. So:
+//  • Game texts only go to members who explicitly said yes (the claim-time question, the Profile switch, or texting START).
+//    That is recorded as smsService === true plus smsServiceVia ('claim' | 'profile' | 'sms').
+//  • Claiming a spot asks once ("Yes, text me" / "No thanks, just grab my spot"); either answer continues the claim.
+//    A "No thanks" is remembered and we don't ask again for 30 days.
 const TEXT_KINDS = ['spot', 'reminders', 'admin'];
-window.textsMissing = function(p) { p = p || userProfile || {}; const np = p.notif || {}; const out = []; if (p.smsService === false) out.push('sms'); TEXT_KINDS.forEach(k => { if (np[k] === false) out.push(k); }); return out; };
+window.textsOn = function(p) { p = p || {}; return p.smsService === true && !!p.smsServiceVia; };
+window.textsMissing = function(p) { p = p || userProfile || {}; const np = p.notif || {}; const out = []; if (!window.textsOn(p)) out.push('sms'); TEXT_KINDS.forEach(k => { if (np[k] === false) out.push(k); }); return out; };
 let _textsGateDone = null;
 window.textsGate = function() {
-  const o = document.getElementById('textsGateOverlay');
+  const o = document.getElementById('textsGateOverlay'); const p = userProfile || {};
   if (!currentUser || !o || !window.textsMissing().length) return Promise.resolve(true);
-  const st = document.getElementById('textsGateStop'); if (st) st.style.display = (userProfile && userProfile.smsStopVia === 'sms') ? 'block' : 'none';
+  if (p.smsServiceDeclinedAt && Date.now() - p.smsServiceDeclinedAt < 30 * 864e5) return Promise.resolve(false);
+  if (p.smsService === false && p.smsServiceOptOutAt && Date.now() - p.smsServiceOptOutAt < 30 * 864e5) return Promise.resolve(false);
+  const st = document.getElementById('textsGateStop'); if (st) st.style.display = (p.smsStopVia === 'sms') ? 'block' : 'none';
+  const ph = document.getElementById('textsGatePhone'); if (ph) ph.textContent = (currentUser.phoneNumber || p.phone || 'your mobile number');
   if (_textsGateDone) { try { _textsGateDone(false); } catch (e) {} }
   o.classList.remove('hidden');
   return new Promise(res => { _textsGateDone = res; });
 };
 window.textsGateAnswer = async function(yes) {
+  let upd;
   if (yes) {
-    const upd = window.smsRecord('service', true); upd.smsServiceVia = 'claim';
+    upd = window.smsRecord('service', true); upd.smsServiceVia = 'claim'; upd.smsServiceDeclinedAt = null;
     const np = Object.assign({}, (userProfile && userProfile.notif) || {}); TEXT_KINDS.forEach(k => delete np[k]);
     upd.notif = Object.keys(np).length ? np : null;
-    try { await update(ref(db, 'users/' + currentUser.uid + '/profile'), upd); } catch (e) { copiedToast('Could not save, try again'); return; }
-    userProfile = Object.assign({}, userProfile, upd); if (!upd.notif) delete userProfile.notif;
-    const t = document.getElementById('smsToggle'); if (t) t.checked = true;
-    try { window.renderNotifPrefs(); } catch (e) {}
-  }
+  } else upd = { smsServiceDeclinedAt: Date.now() };
+  try { await update(ref(db, 'users/' + currentUser.uid + '/profile'), upd); } catch (e) { if (yes) { copiedToast('Could not save, try again'); return; } }
+  userProfile = Object.assign({}, userProfile, upd); if (yes && !upd.notif) delete userProfile.notif; if (yes) delete userProfile.smsServiceDeclinedAt;
+  if (yes) { const t = document.getElementById('smsToggle'); if (t) t.checked = true; try { window.renderNotifPrefs(); } catch (e) {} }
   const o = document.getElementById('textsGateOverlay'); if (o) o.classList.add('hidden');
   const done = _textsGateDone; _textsGateDone = null;
-  if (yes) copiedToast('📱 Game texts on'); else copiedToast('Game texts are needed to hold a spot');
+  if (yes) copiedToast('📱 Game texts on');
   if (done) done(!!yes);
 };
 window.myUpcomingSpots = async function() {
@@ -12490,13 +12495,9 @@ window.myUpcomingSpots = async function() {
   const mine = a => arr(a).some(r => r && r.uid === currentUser.uid);
   return Object.entries(all).filter(([sid, s]) => s && s.date >= today && (mine(s.roster) || mine(s.waitlist))).map(([sid, s]) => ({ sid, title: s.title || 'a game', date: s.date })).sort((a, b) => a.date < b.date ? -1 : 1);
 };
-window.textsHeldNote = function(held) {
-  const names = held.slice(0, 3).map(h => { const d = new Date(h.date + 'T12:00'); return h.title + ' (' + d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) + ')'; }).join(', ') + (held.length > 3 ? ' and ' + (held.length - 3) + ' more' : '');
-  alert('Game texts stay on while you\'re in a game, so nobody is left waiting on you.\n\nYou\'re in: ' + names + '.\n\nTap "I\'m out" there first if you want them off.');
-};
 window.setSmsPref = async function(kind, on) {
-  if (kind === 'service' && !on) { const held = await window.myUpcomingSpots(); if (held.length) { const t0 = document.getElementById('smsToggle'); if (t0) t0.checked = true; window.textsHeldNote(held); return; } }
   const upd = window.smsRecord(kind, on);
+  if (kind === 'service') { if (on) { upd.smsServiceVia = 'profile'; upd.smsServiceDeclinedAt = null; } }
   try { await update(ref(db, 'users/' + currentUser.uid + '/profile'), upd); } catch(e) {}
   userProfile = Object.assign({}, userProfile, upd);
   const t = document.getElementById(kind === 'service' ? 'smsToggle' : 'smsMktToggle'); if (t) t.checked = !!on;
@@ -12584,7 +12585,6 @@ window.saveProfile = async function() {
   userProfile = { ...userProfile, name, gender: selectedGender || userProfile.gender || null };
   if (isFirstSave) {
     userProfile.tosVersion = TOS_VERSION; userProfile.tosAcceptedAt = Date.now();
-    Object.assign(userProfile, window.smsRecord('service', true));                                   // games you join — part of the account (Terms line)
     if (window._smsPicked_p && smsBox) Object.assign(userProfile, window.smsRecord('marketing', !!smsBox.checked));   // new games — only what they actually tapped
   }
   await set(ref(db, 'users/' + currentUser.uid + '/profile'), userProfile);
@@ -12740,7 +12740,7 @@ window.openProfile = function() {
   window.renderAdminIssues();
   if (isAdmin() && !window._adminAudit) window.adminAudit({ fix: false }).catch(() => {});
   // sms
-  const st = document.getElementById('smsToggle'); if (st) st.checked = userProfile.smsService !== false;
+  const st = document.getElementById('smsToggle'); if (st) st.checked = window.textsOn(userProfile);
   const sm = document.getElementById('smsMktToggle'); if (sm) sm.checked = userProfile.smsMarketing === true;
   if (window._wireProfileAutosave) window._wireProfileAutosave();
   wireProfileAutoSave();
@@ -13778,7 +13778,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = "v2026-12-17.1";
+window.BUILD_TAG = "v2026-12-21.1";
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
