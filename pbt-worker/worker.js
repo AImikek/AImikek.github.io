@@ -464,6 +464,7 @@ async function pushToUid(env, uid, msg) {
       if (st === 404 || st === 410) { out.gone++; await fbPatch(env, 'users/' + uid + '/pushSubs', { [k]: null }); }
       else if (st >= 200 && st < 300) out.sent++; else out.failed++;
     } catch (e) { out.failed++; } }
+  if (out.gone && !out.sent) { try { const left = (await fbGet(env, 'users/' + uid + '/pushSubs')) || {}; if (!Object.keys(left).length) await fbPatch(env, 'users/' + uid + '/profile/push', { on: false, why: 'off', at: Date.now() }); } catch (e) {} }
   return out;
 }
 async function pushRoute(route, request, env, H) {
