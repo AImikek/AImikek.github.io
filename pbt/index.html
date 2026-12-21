@@ -2247,6 +2247,7 @@
       <div id="adAvMsg" style="font-size:11px;color:var(--yellow);font-weight:700;margin-top:6px;min-height:0;"></div>
     </div>
     <div class="adsec-card" id="adSmsCard" style="display:none;"></div>
+    <details class="adsec" id="adSecPush"><summary>📲 Phone notifications <span id="adPushN" class="adn"></span></summary><div id="adPush" style="margin:8px 0 6px;"></div></details>
     <details class="adsec" id="adSecOptOuts"><summary>🔕 Opt-outs <span id="adOptN" class="adn"></span></summary><div id="adOptOuts" style="margin:8px 0 6px;"></div></details>
     <div class="adsec-card" id="adBroadcastCard">
       <div style="font-family:'Russo One',sans-serif;font-size:11px;letter-spacing:2px;color:var(--aqua);text-transform:uppercase;margin-bottom:6px;">📣 Message members</div>
@@ -2970,7 +2971,7 @@ async function bootApp() {
     if (['wins','avg','auto'].includes(userProfile.rankRule)) { rankRule = userProfile.rankRule; try { localStorage.setItem('pbt_rankRule', rankRule); } catch(e) {} }
     if (userProfile.mergedInto && userProfile.mergedInto !== uid && !window._mergedWarned) { window._mergedWarned = true;
       setTimeout(async () => { alert('This sign-in was combined into your main PB Tourney account' + (userProfile.mergedIntoPhone ? ' (' + userProfile.mergedIntoPhone + ')' : '') + '.\n\nPlease sign in with that phone number — your games, DPR and chats are all there.'); try { await signOut(auth); } catch (e) {} }, 300); return; }
-    if (userProfile.name && !window._pushChecked) { window._pushChecked = true; setTimeout(async () => { try { if (window.pushSupport() === 'ok' && Notification.permission === 'granted') await window.pushEnable(true); else await window.pushHomeScreenNudge(); } catch (e) {} }, 2500); }   // keeps this phone's subscription fresh
+    if (userProfile.name && !window._pushChecked) { window._pushChecked = true; setTimeout(async () => { try { if (window.pushSupport() === 'ok' && Notification.permission === 'granted') await window.pushEnable(true); else { window.pushMark(await window.pushState()); await window.pushHomeScreenNudge(); } } catch (e) {} }, 2500); }   // keeps this phone's subscription fresh
     if (userProfile.name && !window._dirHealed) { window._dirHealed = true; setTimeout(() => window.healMyDirectory().catch(() => {}), 800); setTimeout(() => window.maybeAskLastName().catch(() => {}), 1400); }
     updateProfileDisplay();
     if (wasNew && !userProfile.name) {
@@ -6108,6 +6109,24 @@ window.renderOptOuts = async function() {
   el.innerHTML = (all.length ? all.map(r => '<div class="chat-row" ' + (r.uid ? 'onclick="adOpenPlayer(\'' + r.uid + '\')" style="cursor:pointer;"' : '') + '><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:13.5px;color:var(--white);">' + escInfo(r.name) + '</div><div style="font-size:11.5px;color:var(--muted);font-weight:600;">' + escInfo(r.bits.join(' · ')) + '</div></div></div>').join('') : '<div style="color:var(--muted);font-weight:600;font-size:12px;padding:8px;">Nobody has opted out of anything.</div>')
     + '<div style="font-size:11px;color:var(--muted);font-weight:600;margin-top:8px;line-height:1.5;">✉️ Email unsubscribes are kept by EmailJS: <a href="https://dashboard.emailjs.com/admin/suppressions" target="_blank" rel="noopener" style="color:var(--cyan);">Suppressions list</a>. Sends to those addresses are blocked there automatically.</div>';
 };
+// Who gets lock-screen alerts (from profile.push, which each member's own device keeps up to date)
+const PUSH_WHY = { home: 'not on Home Screen yet', blocked: 'tapped Don\'t Allow', browser: 'browser can\'t do it', off: 'hasn\'t turned it on' };
+window.PUSH_NUDGE = 'Hey! Quick one so you never miss a spot opening in our games: open PB Tourney from your Home Screen (in Safari: Share, then Add to Home Screen) and tap Allow when it asks about notifications. mikek.ai/pbt';
+window.renderPushAdmin = async function() {
+  const el = document.getElementById('adPush'); if (!el || !isAdmin()) return;
+  const dir = await loadChatDir(); const on = [], off = [];
+  for (const [u, d] of Object.entries(dir)) { if (!d || d.unclaimed || u.length < 20 || !d.name) continue; const p = await _profOf(u); const ps = p.push;
+    if (ps && ps.on) on.push({ name: d.name, uid: u, sub: ps.device === 'iphone' ? 'iPhone' : ps.device === 'android' ? 'Android' : 'computer', at: ps.at || 0 });
+    else off.push({ name: d.name, uid: u, sub: ps ? (PUSH_WHY[ps.why] || 'off') + (ps.device === 'iphone' ? ' · iPhone' : ps.device === 'android' ? ' · Android' : '') : 'hasn\'t opened the new app yet', at: (ps && ps.at) || 0 }); }
+  on.sort((a, b) => b.at - a.at); off.sort((a, b) => (b.at - a.at) || a.name.localeCompare(b.name));
+  const n = document.getElementById('adPushN'); if (n) n.textContent = on.length + ' on';
+  const row = r => '<div class="chat-row" onclick="adOpenPlayer(\'' + r.uid + '\')" style="cursor:pointer;"><div style="flex:1;min-width:0;"><div style="font-weight:800;font-size:13.5px;color:var(--white);">' + escInfo(r.name) + '</div><div style="font-size:11.5px;color:var(--muted);font-weight:600;">' + escInfo(r.sub) + '</div></div></div>';
+  el.innerHTML = '<div style="font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px;">' + on.length + ' on · ' + off.length + ' not yet</div>'
+    + '<button onclick="copyPushNudge()" style="width:100%;padding:10px;margin-bottom:8px;background:transparent;color:var(--cyan);border:1px solid var(--border);border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">📋 Copy a "turn on notifications" text</button>'
+    + '<details open><summary style="font-size:12px;font-weight:800;color:var(--white);cursor:pointer;">Not on yet (' + off.length + ')</summary>' + (off.map(row).join('') || '<div style="font-size:12px;color:var(--muted);">Everyone is on 🎉</div>') + '</details>'
+    + '<details style="margin-top:6px;"><summary style="font-size:12px;font-weight:800;color:var(--white);cursor:pointer;">On (' + on.length + ')</summary>' + (on.map(row).join('') || '<div style="font-size:12px;color:var(--muted);">Nobody yet</div>') + '</details>';
+};
+window.copyPushNudge = async function() { try { await navigator.clipboard.writeText(window.PUSH_NUDGE); copiedToast('📋 Copied, paste it in your texts'); } catch (e) { copiedToast('Could not copy'); } };
 window.adBroadcast = async function() {
   if (!isAdmin()) return;
   const text = (document.getElementById('abText').value || '').trim(); const aud = document.getElementById('abAud').value; const asText = document.getElementById('abSms').checked;
@@ -10256,6 +10275,7 @@ window.openAdminDash = async function() {
   try { window.tqRender(); window.tqFocusIfRecent(); } catch (e) {}
   try { window.tqGamesRender(); } catch (e) {}
   try { window.renderOptOuts(); } catch (e) {}
+  try { window.renderPushAdmin(); } catch (e) {}
   try { window.weeklyDigest().catch(() => {}); } catch (e) {}
   document.getElementById('adStats').innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);font-weight:600;padding:20px;">Loading...</div>';
   const safeGet = async (p) => { try { return (await get(ref(db, p))).val() || {}; } catch(e) { return {}; } };
@@ -12604,7 +12624,7 @@ window.pushEnable = function(quiet) {
   if (window.pushSupport() !== 'ok') { window.renderPushUI(); return Promise.resolve(false); }
   const ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
   return Promise.resolve(ask).then(async perm => {
-    if (perm !== 'granted') { if (!quiet) copiedToast('Notifications are blocked for this site'); window.renderPushUI(); return false; }
+    if (perm !== 'granted') { if (!quiet) copiedToast('Notifications are blocked for this site'); window.pushMark(perm === 'denied' ? 'denied' : 'off'); window.renderPushUI(); return false; }
     const reg = await navigator.serviceWorker.ready;
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _u8(PUSH_KEY) });
@@ -12612,13 +12632,22 @@ window.pushEnable = function(quiet) {
     await set(ref(db, 'users/' + currentUser.uid + '/pushSubs/' + key), { endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, at: Date.now(), device: _isIOS() ? 'iphone' : (/Android/.test(navigator.userAgent) ? 'android' : 'computer') });
     try { localStorage.setItem('pbt_pushKey', key); } catch (e) {}
     if (!quiet) copiedToast('📲 Phone notifications on');
-    window.renderPushUI(); return true;
+    window.pushMark('on'); window.renderPushUI(); return true;
   }).catch(e => { copiedToast('Could not turn on notifications'); window.renderPushUI(); return false; });
+};
+window.pushMark = async function(st) {
+  if (!currentUser) return;
+  const dev = _isIOS() ? 'iphone' : (/Android/.test(navigator.userAgent) ? 'android' : 'computer');
+  const v = st === 'on' ? { on: true, device: dev } : { on: false, device: dev, why: st === 'ios-install' ? 'home' : st === 'denied' ? 'blocked' : st === 'unsupported' ? 'browser' : 'off' };
+  const cur = (userProfile && userProfile.push) || {};
+  if (cur.on === v.on && cur.why === v.why && cur.device === v.device) return;
+  v.at = Date.now();
+  try { await update(ref(db, 'users/' + currentUser.uid + '/profile'), { push: v }); userProfile = Object.assign({}, userProfile, { push: v }); } catch (e) {}
 };
 window.pushDisable = async function() {
   try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
     if (sub) { const key = await _pushKey(sub.endpoint); await set(ref(db, 'users/' + currentUser.uid + '/pushSubs/' + key), null); await sub.unsubscribe(); } } catch (e) {}
-  copiedToast('📵 Phone notifications off'); window.renderPushUI();
+  copiedToast('📵 Phone notifications off'); window.pushMark('off'); window.renderPushUI();
 };
 window.pushTest = async function() { const r = await pushCall('/push/test', {}).catch(() => null);
   copiedToast(r && r.sent ? '📲 Test sent, check your phone' : (r && r.error === 'not_configured' ? 'Almost ready: Mike is switching this on' : 'Could not send a test')); };
@@ -12666,12 +12695,13 @@ window.pushGateAnswer = function(yes) {
   if (yes && mode === 'ok') { window.pushEnable().then(finish); return; }   // started from the tap
   finish(false);
 };
-// iPhone opened from the Home Screen for the first time: offer it once, the claim sheet can't reach them otherwise
+// Opened from the Home Screen (iPhone or Android) and not decided yet: ask on every open until they tap Allow or
+// Don't Allow. Once they answer, the browser itself stops showing the prompt, so this can't nag past a decision.
 window.pushHomeScreenNudge = async function() {
-  if (!currentUser || !_isIOS() || !_isStandalone()) return;
-  try { if (localStorage.getItem('pbt_pushIosNudged')) return; } catch (e) {}
+  if (!currentUser || !_isStandalone()) return;
+  if (window.pushSupport() !== 'ok' || Notification.permission !== 'default') return;
+  try { if (sessionStorage.getItem('pbt_pushNudged')) return; sessionStorage.setItem('pbt_pushNudged', '1'); localStorage.removeItem('pbt_pushAsk'); } catch (e) {}
   if ((await window.pushState()) !== 'off') return;
-  try { localStorage.setItem('pbt_pushIosNudged', '1'); localStorage.removeItem('pbt_pushAsk'); } catch (e) {}
   window.pushGate();
 };
 // sends the lock-screen version of a game alert (the server checks the sender may)
@@ -13972,7 +14002,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = "v2026-12-21.3";
+window.BUILD_TAG = "v2026-12-21.4";
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
