@@ -375,7 +375,7 @@ async function runReminders(env) {
   const sessions = await fbGet(env, 'sessions') || {}; const dir = await fbGet(env, 'directory') || {};
   const profCache = {}; const prof = async uid => profCache[uid] || (profCache[uid] = (await fbGet(env, 'users/' + uid + '/profile')) || {});
   const site = 'https://mikek.ai/pbt/';
-  let hour = 0, eve = 0, texts = 0;
+  let hour = 0, eve = 0, texts = 0, mails = 0;
   for (const [sid, s] of Object.entries(sessions)) {
     if (!s || !s.date || !s.startTime) continue;
     const roster = arr(s.roster); if (!roster.length) continue;
@@ -389,7 +389,9 @@ async function runReminders(env) {
       for (const r of roster) { if (!r.uid) continue; const p = await prof(r.uid); if (p.notif && p.notif.reminders === false) continue;
         try { await post(r.uid, { type: 'reminder', sid, text: '⏰ In about an hour: ' + line + ' · ' + roster.length + ' of ' + (s.spots || 4) + ' confirmed' }); hour++; } catch (e) {}
         if (smsConfigured(env) && textsOn(p)) { const phone = normPhone(p.phone || (dir[r.uid] || {}).phone || ''); if (!phone) continue;
-          try { const stopped = await fbGet(env, 'smsOptOut/' + phone.replace(/\D/g, '')); if (stopped) continue; await twilioSend(env, phone, 'PB Tourney ⏰ ' + line + ' starts in about an hour. ' + roster.length + '/' + (s.spots || 4) + ' confirmed. Details: ' + site + '?s=' + sid); texts++; } catch (e) {} } }
+          try { const stopped = await fbGet(env, 'smsOptOut/' + phone.replace(/\D/g, '')); if (stopped) continue; await twilioSend(env, phone, 'PB Tourney ⏰ ' + line + ' starts in about an hour. ' + roster.length + '/' + (s.spots || 4) + ' confirmed. Details: ' + site + '?s=' + sid); texts++; } catch (e) {} }
+        if (p.email) { const link = site + '?s=' + sid; const when = fmtDay(s.date) + ' · ' + fmtT(s.startTime) + (s.endTime ? '–' + fmtT(s.endTime) : '');
+          try { await sendEmailJs({ to_email: p.email, to_name: p.name || r.name || 'Player', headline: '⏰ Your game starts in about an hour', session_title: s.title || 'Your game', session_when: when, session_where: s.location || '', session_level: roster.length + ' of ' + (s.spots || 4) + ' confirmed', session_link: link, share_text: '', share_url: link }); mails++; } catch (e) {} } }
     }
     // the evening before, in-app only
     if (s.date === tomorrow && !s.remindEveAt && mins >= 18 * 60 && mins < 18 * 60 + 15) {
@@ -398,7 +400,7 @@ async function runReminders(env) {
         try { await post(r.uid, { type: 'reminder', sid, text: '📅 Tomorrow: ' + line + ' · ' + roster.length + ' of ' + (s.spots || 4) + ' confirmed' }); eve++; } catch (e) {} }
     }
   }
-  return { today, mins, hour, eve, texts };
+  return { today, mins, hour, eve, texts, mails };
 }
 // Game texts need an explicit yes (claim question, Profile switch or texting START); never a condition of using the app.
 function textsOn(p) { return !!p && p.smsService === true && !!p.smsServiceVia; }
