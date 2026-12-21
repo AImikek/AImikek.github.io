@@ -1344,6 +1344,15 @@
 </div>
 
 <!-- GAME TEXTS GATE (claiming a spot needs game texts on) -->
+<div id="pushGateOverlay" class="hidden" style="position:fixed;inset:0;z-index:957;background:rgba(4,6,15,0.78);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0;">
+  <div style="width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 20px 22px;max-height:92vh;overflow-y:auto;">
+    <div style="width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;"></div>
+    <div id="pushGateTitle" style="font-family:'Russo One',sans-serif;font-size:16px;color:var(--white);margin-bottom:6px;">Get game alerts on your lock screen 📲</div>
+    <div id="pushGateText" style="font-size:13px;color:var(--muted);font-weight:600;margin-bottom:14px;line-height:1.5;">So you see it right away when a spot opens, an hour before your game, and when the organizer has news.</div>
+    <button id="pushGateYes" onclick="pushGateAnswer(true)" style="width:100%;padding:15px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:14px;font-family:'Russo One',sans-serif;font-size:14px;letter-spacing:1px;text-transform:uppercase;cursor:pointer;">Turn on notifications</button>
+    <button id="pushGateNo" onclick="pushGateAnswer(false)" style="width:100%;padding:12px;margin-top:8px;background:transparent;color:var(--muted);border:none;font-weight:700;font-size:13px;cursor:pointer;">Not now</button>
+  </div>
+</div>
 <div id="alertsGateOverlay" class="hidden" style="position:fixed;inset:0;z-index:959;background:rgba(4,6,15,0.78);backdrop-filter:blur(4px);display:flex;align-items:flex-end;justify-content:center;padding:0;">
   <div style="width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:20px 20px 0 0;padding:18px 20px 22px;max-height:92vh;overflow-y:auto;">
     <div style="width:36px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 14px;"></div>
@@ -1468,6 +1477,16 @@
   </div><div class="pf-block">
   <label class="flabel">🔔 Notifications</label>
   <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:4px 14px 6px;margin-bottom:16px;"><div id="notifPrefs"></div><div style="font-size:10.5px;color:var(--muted);font-weight:600;padding:8px 0 4px;">Chatty types are capped at a dozen a day. A waitlist spot opening, the 1-hour reminder and organizer messages also email you, and text you if game texts are on. These three stay on while you're in a game.</div></div>
+
+  </div><div class="pf-block">
+  <label class="flabel">📲 Phone notifications</label>
+  <div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:16px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <span><span style="font-size:13.5px;font-weight:700;color:var(--white);">Lock screen alerts</span><div id="pushStatus" style="font-size:11px;color:var(--muted);font-weight:600;">spot opened · 1-hour reminder · organizer updates</div></span>
+      <button id="pushBtn" onclick="pushTap()" style="flex-shrink:0;padding:9px 14px;background:linear-gradient(135deg,var(--cyan),var(--blue));color:#04060F;border:none;border-radius:10px;font-weight:800;font-size:12.5px;cursor:pointer;">Turn on</button>
+    </div>
+    <div id="pushHelp" style="display:none;font-size:11.5px;color:var(--muted);font-weight:600;line-height:1.5;margin-top:10px;"></div>
+  </div>
 
   </div><div class="pf-block">
   <label class="flabel">📱 Text messages</label>
@@ -2951,6 +2970,7 @@ async function bootApp() {
     if (['wins','avg','auto'].includes(userProfile.rankRule)) { rankRule = userProfile.rankRule; try { localStorage.setItem('pbt_rankRule', rankRule); } catch(e) {} }
     if (userProfile.mergedInto && userProfile.mergedInto !== uid && !window._mergedWarned) { window._mergedWarned = true;
       setTimeout(async () => { alert('This sign-in was combined into your main PB Tourney account' + (userProfile.mergedIntoPhone ? ' (' + userProfile.mergedIntoPhone + ')' : '') + '.\n\nPlease sign in with that phone number — your games, DPR and chats are all there.'); try { await signOut(auth); } catch (e) {} }, 300); return; }
+    if (userProfile.name && !window._pushChecked) { window._pushChecked = true; setTimeout(async () => { try { if (window.pushSupport() === 'ok' && Notification.permission === 'granted') await window.pushEnable(true); else await window.pushHomeScreenNudge(); } catch (e) {} }, 2500); }   // keeps this phone's subscription fresh
     if (userProfile.name && !window._dirHealed) { window._dirHealed = true; setTimeout(() => window.healMyDirectory().catch(() => {}), 800); setTimeout(() => window.maybeAskLastName().catch(() => {}), 1400); }
     updateProfileDisplay();
     if (wasNew && !userProfile.name) {
@@ -5951,6 +5971,7 @@ window.notify = async function(toUid, n, opts) {
       if (n.dedupe && Object.values(box).some(x => x && x.dedupe === n.dedupe)) return false; } catch (e) {}
   }
   await window.pushNotif(toUid, n);
+  if (NOTIF_CRITICAL.has(n.type)) window.pushSend(toUid, n);
   if (opts.sms && window.textsOn(prof)) {
     let phone = window.normPhone(prof.phone || ''); if (!phone) { try { phone = window.normPhone(((await loadChatDir())[toUid] || {}).phone || ''); } catch (e) {} }
     if (phone) { try { await window.sendSms(phone, opts.sms, opts.smsKind || 'service'); } catch (e) {} }
@@ -5975,7 +5996,7 @@ window.notifySpotOpen = async function(sid, s, person) {
   if (!person || !person.uid) return;
   // in-app right away; the text + email go out from the server (it looks up their phone and email privately,
   // so it works no matter who freed the spot, not just when Mike does)
-  await window.notify(person.uid, { type: 'spotOpen', sid, text: '🎉 You\'re in! ' + _sessLine(s) });
+  await window.notify(person.uid, { type: 'spotOpen', sid, nopush: true, text: '🎉 You\'re in! ' + _sessLine(s) });
   let r = null;
   try {
     if (aiUrl === null) { try { aiUrl = (await get(ref(db, 'config/assistantUrl'))).val() || ''; } catch (e) { aiUrl = ''; } }
@@ -9874,6 +9895,7 @@ window.claimSpot = async function(sid) {
   if (!currentUser) { guestSignIn('Sign in with your phone to claim your spot 🏓'); return; }
   if (!currentUser) { alert('Sign in to claim a spot!'); return; }
   if (!(await window.alertsGate())) return;   // app alerts + email are required to hold a spot
+  await window.pushGate();   // lock-screen notifications: asked here, can't be forced (browser rule)
   await window.textsGate();   // optional ask: texts are offered, never required to claim (carrier rule)
   const snap = await get(ref(db, 'sessions/' + sid));
   const s = snap.val(); if (!s) return;
@@ -12552,6 +12574,113 @@ window.emailKeep = async function(v) {
   const ee = document.getElementById('editEmail'); if (ee) ee.value = old; window.textsHeldNote(held, 'Your email stays on file');
   return old;
 };
+// ═══════════ 📲 LOCK-SCREEN (WEB PUSH) NOTIFICATIONS ═══════════
+// The device subscribes with the PB Tourney public key and saves the subscription to users/<uid>/pushSubs/<key>;
+// the worker encrypts and sends. iPhones only allow this once PB Tourney is added to the Home Screen (iOS 16.4+).
+const PUSH_KEY = 'BDyLqIRvNA1rzpbVL7nX3ziKkPCcwTLahW2Su_nyMcPualdN9hAOOmDj48Mrv9cRe2VNYlsspH_weRvITTY-3Mg';
+const _isIOS = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const _u8 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const b = atob(s); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+window.pushSupport = function() {
+  const has = ('serviceWorker' in navigator) && ('PushManager' in window) && ('Notification' in window);
+  if (_isIOS() && !_isStandalone()) return 'ios-install';
+  if (!has) return 'unsupported';
+  if (Notification.permission === 'denied') return 'denied';
+  return 'ok';
+};
+window.pushState = async function() {
+  const sup = window.pushSupport(); if (sup !== 'ok') return sup;
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+    return (sub && Notification.permission === 'granted') ? 'on' : 'off'; } catch (e) { return 'off'; }
+};
+async function _pushKey(endpoint) { const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint))); return Array.from(h.slice(0, 12), b => b.toString(16).padStart(2, '0')).join(''); }
+async function pushCall(route, body) {
+  if (aiUrl === null) { try { aiUrl = (await get(ref(db, 'config/assistantUrl'))).val() || ''; } catch (e) { aiUrl = ''; } }
+  if (!aiUrl) return null;
+  const r = await fetch(aiUrl.replace(/\/+$/, '') + route, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + await aiToken() }, body: JSON.stringify(body || {}) });
+  return r.json().catch(() => null);
+}
+// Must be started straight from a tap (iPhone rule): the permission request is the first thing it does.
+window.pushEnable = function(quiet) {
+  if (window.pushSupport() !== 'ok') { window.renderPushUI(); return Promise.resolve(false); }
+  const ask = Notification.permission === 'granted' ? Promise.resolve('granted') : Notification.requestPermission();
+  return Promise.resolve(ask).then(async perm => {
+    if (perm !== 'granted') { if (!quiet) copiedToast('Notifications are blocked for this site'); window.renderPushUI(); return false; }
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: _u8(PUSH_KEY) });
+    const j = sub.toJSON(); const key = await _pushKey(j.endpoint);
+    await set(ref(db, 'users/' + currentUser.uid + '/pushSubs/' + key), { endpoint: j.endpoint, keys: { p256dh: j.keys.p256dh, auth: j.keys.auth }, at: Date.now(), device: _isIOS() ? 'iphone' : (/Android/.test(navigator.userAgent) ? 'android' : 'computer') });
+    try { localStorage.setItem('pbt_pushKey', key); } catch (e) {}
+    if (!quiet) copiedToast('📲 Phone notifications on');
+    window.renderPushUI(); return true;
+  }).catch(e => { copiedToast('Could not turn on notifications'); window.renderPushUI(); return false; });
+};
+window.pushDisable = async function() {
+  try { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
+    if (sub) { const key = await _pushKey(sub.endpoint); await set(ref(db, 'users/' + currentUser.uid + '/pushSubs/' + key), null); await sub.unsubscribe(); } } catch (e) {}
+  copiedToast('📵 Phone notifications off'); window.renderPushUI();
+};
+window.pushTest = async function() { const r = await pushCall('/push/test', {}).catch(() => null);
+  copiedToast(r && r.sent ? '📲 Test sent, check your phone' : (r && r.error === 'not_configured' ? 'Almost ready: Mike is switching this on' : 'Could not send a test')); };
+window.pushTap = async function() {
+  const st = await window.pushState();
+  if (st === 'on') { const held = await window.myUpcomingSpots(); if (held.length) { window.pushTest(); return; } window.pushDisable(); return; }
+  window.pushEnable();
+};
+const PUSH_HELP = {
+  'ios-install': 'On iPhone, phone notifications work once PB Tourney is on your Home Screen: tap the Share button, then <b>Add to Home Screen</b>, open PB Tourney from there, and tap Turn on.',
+  'denied': 'Notifications are blocked for PB Tourney in this browser. Turn them on in your phone or browser settings for mikek.ai, then come back here.',
+  'unsupported': 'This browser can\'t show phone notifications. Try Chrome or Safari, or add PB Tourney to your Home Screen.'
+};
+window.renderPushUI = async function() {
+  const btn = document.getElementById('pushBtn'), stEl = document.getElementById('pushStatus'), help = document.getElementById('pushHelp'); if (!btn) return;
+  const st = await window.pushState();
+  const held = st === 'on' ? (await window.myUpcomingSpots()).length : 0;
+  btn.style.display = (st === 'on' || st === 'off') ? '' : 'none';
+  btn.textContent = st === 'on' ? (held ? 'Send test' : 'Turn off') : 'Turn on';
+  btn.style.background = st === 'on' ? 'transparent' : 'linear-gradient(135deg,var(--cyan),var(--blue))'; btn.style.color = st === 'on' ? 'var(--white)' : '#04060F'; btn.style.border = st === 'on' ? '1px solid var(--border)' : 'none';
+  stEl.innerHTML = st === 'on' ? '<span style="color:var(--aqua)">On for this phone</span> · spot opened · 1-hour reminder · organizer updates' + (held ? ' · stays on while you\'re in a game' : '') : 'spot opened · 1-hour reminder · organizer updates';
+  help.style.display = PUSH_HELP[st] ? 'block' : 'none'; help.innerHTML = PUSH_HELP[st] || '';
+};
+let _pushGateDone = null;
+window.pushGate = async function() {
+  if (!currentUser) return true;
+  const st = await window.pushState(); if (st === 'on' || st === 'denied' || st === 'unsupported') return true;
+  const k = st === 'ios-install' ? 'pbt_pushAskIos' : 'pbt_pushAsk'; let last = 0; try { last = +localStorage.getItem(k) || 0; } catch (e) {}
+  if (Date.now() - last < (st === 'ios-install' ? 14 : 3) * 864e5) return true;
+  try { localStorage.setItem(k, String(Date.now())); } catch (e) {}
+  const o = document.getElementById('pushGateOverlay'); if (!o) return true;
+  const ios = st === 'ios-install';
+  document.getElementById('pushGateTitle').textContent = ios ? 'Get game alerts on your lock screen 📲' : 'Get game alerts on your lock screen 📲';
+  document.getElementById('pushGateText').innerHTML = ios ? 'On iPhone it takes one step: tap the <b>Share</b> button below, then <b>Add to Home Screen</b>. Open PB Tourney from your Home Screen and you\'ll be asked to turn notifications on. Your spot is saved either way.' : 'So you see it right away when a spot opens, an hour before your game, and when the organizer has news.';
+  document.getElementById('pushGateYes').textContent = ios ? 'Got it' : 'Turn on notifications';
+  document.getElementById('pushGateNo').style.display = ios ? 'none' : '';
+  o.dataset.mode = ios ? 'ios' : 'ok';
+  if (_pushGateDone) { try { _pushGateDone(false); } catch (e) {} }
+  o.classList.remove('hidden');
+  return new Promise(res => { _pushGateDone = res; });
+};
+window.pushGateAnswer = function(yes) {
+  const o = document.getElementById('pushGateOverlay'); const mode = o && o.dataset.mode;
+  const finish = v => { if (o) o.classList.add('hidden'); const d = _pushGateDone; _pushGateDone = null; if (d) d(v); };
+  if (yes && mode === 'ok') { window.pushEnable().then(finish); return; }   // started from the tap
+  finish(false);
+};
+// iPhone opened from the Home Screen for the first time: offer it once, the claim sheet can't reach them otherwise
+window.pushHomeScreenNudge = async function() {
+  if (!currentUser || !_isIOS() || !_isStandalone()) return;
+  try { if (localStorage.getItem('pbt_pushIosNudged')) return; } catch (e) {}
+  if ((await window.pushState()) !== 'off') return;
+  try { localStorage.setItem('pbt_pushIosNudged', '1'); localStorage.removeItem('pbt_pushAsk'); } catch (e) {}
+  window.pushGate();
+};
+// sends the lock-screen version of a game alert (the server checks the sender may)
+const PUSH_TITLE = { spotOpen: 'You\'re IN 🎉', reminder: '⏰ Game reminder', admin: '📣 PB Tourney', invite: '🏓 Game invite', sessUpdate: '📣 Game update' };
+window.pushSend = function(toUid, n) {
+  if (!n || !PUSH_TITLE[n.type] || n.nopush) return;
+  if (!isAdmin() && !n.sid) return;
+  pushCall('/push/notify', { uid: toUid, sid: n.sid || '', title: PUSH_TITLE[n.type], body: String(n.text || '').slice(0, 180), tag: 'pbt-' + (n.sid || n.type) }).catch(() => {});
+};
 window.myUpcomingSpots = async function() {
   if (!currentUser) return [];
   let all = {}; try { all = (await get(ref(db, 'sessions'))).val() || {}; } catch (e) { return []; }
@@ -12758,7 +12887,7 @@ window._wireProfileAutosave = function() {
 };
 
 window.openProfile = function() {
-  window._pushNav('profile');
+  window._pushNav('profile'); try { window.renderPushUI(); } catch (e) {}
   window.hideAllPages();
   // my DPR, computed from every logged game (shows from the very first game, provisional under 10)
   (async () => {
@@ -13843,7 +13972,7 @@ function enableCourtLocation(){ if(window.enableCourtLocation && window.enableCo
 function openCourtSubmit()   { if(window.openCourtSubmit && window.openCourtSubmit !== openCourtSubmit) { window.openCourtSubmit(); return; } __pbtWait(openCourtSubmit, arguments); }
 function submitCourt()       { if(window.submitCourt && window.submitCourt !== submitCourt) { window.submitCourt(); return; } __pbtWait(submitCourt, arguments); }
 function sharePage(k)        { if(window.sharePage && window.sharePage !== sharePage) { window.sharePage(k); return; } __pbtWait(sharePage, arguments); }
-window.BUILD_TAG = "v2026-12-21.2";
+window.BUILD_TAG = "v2026-12-21.3";
 (function(){ var bt=document.getElementById('buildTag'); if(bt) bt.textContent='PB Tourney build '+window.BUILD_TAG+(window.__duoInfo?' \u00b7 '+window.__duoInfo:''); console.log('PB Tourney', window.BUILD_TAG); })();
 // ── STALE-BUILD DEFENSE: compare against version.json (bypasses all caches) ──
 (function(){
