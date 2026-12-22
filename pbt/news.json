@@ -1,7 +1,57 @@
 {
- "updated": "2026-12-21",
+ "updated": "2026-12-22",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "nac1a2a21b0",
+   "tag": "gear",
+   "date": "2026-12-21",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/gear/ppa-tour-gold-medals-by-paddle-brand-2026-joola-franklin/",
+   "title": "JOOLA paddles took about a third of PPA Tour golds in 2026",
+   "summary": "The Kitchen counted 144 gold medals across 18 U.S. PPA events this year and found 34% went to players using a JOOLA paddle.",
+   "added": "2026-12-22"
+  },
+  {
+   "id": "n7faf77d38e",
+   "tag": "gear",
+   "date": "2026-12-21",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/rpm-diesel-paddle/",
+   "title": "RPM's Diesel paddle ships with a shape unlike anything else out there",
+   "summary": "James Ignatowich's paddle began shipping Dec. 20. The Dink explains how its square shoulders fit elongated length and widebody width, and what that costs.",
+   "added": "2026-12-22"
+  },
+  {
+   "id": "n721ff7432c",
+   "tag": "pro",
+   "date": "2026-12-21",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/ppa-malibu-showcase-recap-from-qualifiers-to-champions-new-stars-emerge-in-the-2026-finale/",
+   "title": "PPA closes 2026 with its first Malibu Showcase and new names on top",
+   "summary": "The PPA Tour ended its 2026 calendar at Pepperdine University. The Dink's recap says the first Malibu Showcase brought plenty of surprises.",
+   "added": "2026-12-22"
+  },
+  {
+   "id": "n2279fec3c2",
+   "tag": "pro",
+   "date": "2026-12-21",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/dj-young-retires-from-pro-pickleball-at-26/",
+   "title": "DJ Young steps away from pro pickleball at age 26",
+   "summary": "The former world champion announced his retirement, saying the sport gave him lasting friendships and memories.",
+   "added": "2026-12-22"
+  },
+  {
+   "id": "n1541818cdf",
+   "tag": "tips",
+   "date": "2026-12-21",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/usa-pickleball-2027-rulebook/",
+   "title": "What changes in USA Pickleball's 2027 rulebook",
+   "summary": "The Dink walks through ten updates, including coaching between points, stricter paddle enforcement and new serving penalties.",
+   "added": "2026-12-22"
+  },
   {
    "id": "nb53e8ba144",
    "tag": "gear",
@@ -350,56 +400,6 @@
    "url": "https://thekitchenpickle.com/blogs/gear/5-upcoming-pickleball-paddle-releases-were-excited-about-december-2026/",
    "title": "Five paddle releases to watch this month",
    "summary": "A busy stretch for new paddles. The Kitchen picks five upcoming releases worth a look.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "nb55a5653e9",
-   "tag": "local",
-   "date": "2026-12-06",
-   "source": "APP Tour",
-   "url": "https://www.theapp.global/news/2026-tour-championships-recap",
-   "title": "Megan Fudge wins hometown gold at the APP Tour Championships",
-   "summary": "The Fort Lauderdale resident took gold at the four-day season finale in her home city, which the APP says produced a new all-time leader in women's gold medals.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n3674eefab1",
-   "tag": "local",
-   "date": "2026-12-05",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/app-tour-postpones-its-first-two-u-s-stops-of-2027/",
-   "title": "APP Tour postpones its Boca Raton and Palm Beaches opens",
-   "summary": "The APP's 2027 season was due to start in South Florida. With both stops postponed, its first U.S. main tour event is now Seattle in April.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n9dba5c2ed6",
-   "tag": "tips",
-   "date": "2026-12-04",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/two-to-one-pickleball-stop-getting-jammed/",
-   "title": "Stop getting jammed at your body",
-   "summary": "Get ready with two hands on the paddle and release to one when the ball comes at you. Seven keys to make that move quick and clean.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n962a7dc9c4",
-   "tag": "tips",
-   "date": "2026-12-04",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/when-to-attack-in-pickleball-7-signals-5-0s-use/",
-   "title": "Seven signs it is time to attack",
-   "summary": "The cues 5.0 players use to decide which balls to speed up and which to leave alone.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n50133c8123",
-   "tag": "pro",
-   "date": "2026-11-24",
-   "source": "Major League Pickleball",
-   "url": "https://majorleaguepickleball.co/news/2026-opendoor-pickleball-world-championships-is-biggest-event-in-ppa-mlp-history/",
-   "title": "World Championships drew 70,000 fans",
-   "summary": "The PPA and MLP call the 2026 World Championships their biggest event yet, reporting 70,000 fans and $2 million in ticket and registration revenue.",
    "added": "2026-12-11"
   }
  ]
