@@ -34,6 +34,15 @@ repeat: { type: ['array', 'null'], items: { type: 'integer', minimum: 0, maximum
           }
         }
       },
+      projectCopy: {
+        type: 'object',
+        description: 'Duplicate a whole project (a reusable list such as a packing list) into a new project with everything unchecked. The original is left as it is. Leave changes empty.',
+        properties: {
+          from: { type: 'string', description: 'The project to copy, exactly as named in the PROJECTS list.' },
+          name: { type: 'string', description: 'Name for the new project. If the user gave none, use "<original name> copy".' }
+        },
+        required: ['from']
+      },
       answer: { type: 'string', description: 'For questions (what\'s left tomorrow?): the answer, as short lines.' }
     },
     required: ['summary', 'changes']
@@ -58,6 +67,7 @@ Rules of thumb:
 - "done with X, follow up <day>" / "finished X, revisit in 2 days" / "did X, check again Monday": one change with n and followUp=<that date>. Nothing else for that task.
 - Subtasks (the app also calls them steps or a checklist): "add subtasks to X: a, b, c" / "add a subtask to call each surgeon" followed by names and numbers = one change for task X with addSubtasks, one entry per item, keeping names and phone numbers together. Existing subtasks are shown indented under each task as "  - [ ] text" (open) or "  - [x] text" (done); use checkSubtasks / removeSubtasks by their text. You ARE capable of this; never say you cannot.
 - If the instruction is a pasted list plus a line like "add it to the <name> task", find that task by its title words.
+- Projects are reusable lists (PROJECTS below; each task line shows its project). "duplicate / copy / clone the <project> project (and rename it to X / call it X)", or "make me a fresh <project> for <trip>", = projectCopy with from = that project's name and name = X, and an empty changes list. Never recreate the items one by one, and never say you cannot copy a project.
 - Never delete unless the user clearly asks to delete/remove/clear. "delete completed" = only done tasks.
 - Never invent tasks that aren't in the list. Refer to tasks by their #number only.
 - If nothing matches, return an empty changes list and explain in summary.
