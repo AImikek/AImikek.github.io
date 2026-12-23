@@ -1,7 +1,57 @@
 {
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "ndf551d003d",
+   "tag": "local",
+   "date": "2026-12-22",
+   "source": "WPTV",
+   "url": "https://www.wptv.com/sports/palm-beach-royals/palm-beach-royals-pickleball-team-hosts-fan-day-in-boca-raton-bringing-supporters-court-side",
+   "title": "Palm Beach Royals bring fans onto the court at Boca Paddle",
+   "summary": "The Royals held a fan day at Boca Paddle in Boca Raton, where Reserve Club members got team gear and played alongside the team's pros.",
+   "added": "2026-12-23"
+  },
+  {
+   "id": "na72c51c4fd",
+   "tag": "gear",
+   "date": "2026-12-22",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/fitbit-air-pickleball/",
+   "title": "Fitbit Air gets a dedicated pickleball workout mode",
+   "summary": "Google's December update adds a pickleball workout to the Fitbit Air, along with improved calorie and step tracking.",
+   "added": "2026-12-23"
+  },
+  {
+   "id": "n2dce499823",
+   "tag": "pro",
+   "date": "2026-12-22",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/collin-johns-retirement/",
+   "title": "Collin Johns retires from full-time pro pickleball",
+   "summary": "Collin Johns says the Malibu event was his last as a full-time touring pro. He finishes with 35 PPA men's doubles titles, most of them won with his brother Ben.",
+   "added": "2026-12-23"
+  },
+  {
+   "id": "n0eda551833",
+   "tag": "tips",
+   "date": "2026-12-22",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/pickleball-warm-up-60-seconds/",
+   "title": "One minute to warm up? A PPA pro says spend it on resets",
+   "summary": "Eric Roddy lays out the 60-second warm-up he would use before a first match and explains why the reset is the shot he would practice.",
+   "added": "2026-12-23"
+  },
+  {
+   "id": "n0b3b89fc52",
+   "tag": "tips",
+   "date": "2026-12-22",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/mari-humberg-pickleball-fundamentals/",
+   "title": "Mari Humberg: learn the fundamentals before copying pro shots",
+   "summary": "On the PicklePod, PPA pro Mari Humberg says most players should build fundamentals first and that imitating the pros can slow their progress.",
+   "added": "2026-12-23"
+  },
   {
    "id": "nac1a2a21b0",
    "tag": "gear",
@@ -350,56 +400,6 @@
    "url": "https://thekitchenpickle.com/blogs/news/jack-sock-pickleballers-season-5-episode-10-pro-pickleball-pro-tennis/",
    "title": "Jack Sock on why he left tennis for pickleball",
    "summary": "The Wimbledon champion and Olympic gold medalist tells the story behind his 2023 switch on the Pickleballers show.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "nd8bcfcb388",
-   "tag": "gear",
-   "date": "2026-12-09",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/gear/franklin-whip-pickleball-paddles-released-details-tech-explainer/",
-   "title": "Anna Leigh Waters' Franklin WHIP paddle is out",
-   "summary": "The blacked-out prototype with the question mark she has used on tour is now a paddle you can buy. The Kitchen walks through the tech and the details.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "nbbd97772cb",
-   "tag": "pro",
-   "date": "2026-12-09",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/mlb-lockout-pro-pickleball-tv-opportunity/",
-   "title": "Could a baseball lockout open TV time for pro pickleball?",
-   "summary": "If MLB loses a big part of its 2027 season, networks and streamers will have summer hours to fill. A look at what that could mean for the pro game.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n5b9b13ba51",
-   "tag": "tips",
-   "date": "2026-12-08",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/tips/pickleball-instruction-simple-process-to-hit-better-shots/",
-   "title": "A simple routine for hitting better shots",
-   "summary": "Consistency comes down to mechanics. This lesson lays out a repeatable process you can take to the court.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n30368a21dd",
-   "tag": "gear",
-   "date": "2026-12-08",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/usa-pickleball-reviewer-loophole/",
-   "title": "The approval stamp can go on a paddle before the test",
-   "summary": "A report on how a paddle can carry a USA Pickleball approved mark before it is tested, and a UPA-A official's claim that some brands use that gap for hotter review samples.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "nf0adc91915",
-   "tag": "gear",
-   "date": "2026-12-07",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/gear/5-upcoming-pickleball-paddle-releases-were-excited-about-december-2026/",
-   "title": "Five paddle releases to watch this month",
-   "summary": "A busy stretch for new paddles. The Kitchen picks five upcoming releases worth a look.",
    "added": "2026-12-11"
   }
  ]
