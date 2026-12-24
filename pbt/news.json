@@ -1,7 +1,47 @@
 {
- "updated": "2026-12-23",
+ "updated": "2026-12-24",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "ne8898551f5",
+   "tag": "pro",
+   "date": "2026-12-23",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/is-pickleball-harder-than-tennis-mari-humberg/",
+   "title": "Easy to start, brutal to master: Mari Humberg compares pickleball and tennis",
+   "summary": "The PPA pro, who played Division I tennis at Louisville, weighs in on which sport is harder.",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "ne5627ad2ec",
+   "tag": "pro",
+   "date": "2026-12-23",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/2026-pro-pickleball-predictions-revisited/",
+   "title": "A writer grades his 26 pro pickleball predictions for 2026: 11 hits",
+   "summary": "Erik Tice goes back through the calls he made for The Dink in January and tallies which ones came true.",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "n665bd928d1",
+   "tag": "pro",
+   "date": "2026-12-23",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/national-junior-pickleball-is-going-bigger-in-2027/",
+   "title": "National Junior Pickleball plans a bigger 2027",
+   "summary": "The junior circuit is lining up nine tour stops, more camps and three international trips for next year, The Dink reports.",
+   "added": "2026-12-24"
+  },
+  {
+   "id": "n0c71e804b3",
+   "tag": "pro",
+   "date": "2026-12-23",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/kiora-kunimoto-ppa-tour-malibu-showcase-anna-leigh-waters/",
+   "title": "Kiora Kunimoto, 18, wins her first PPA Tour singles title in Malibu",
+   "summary": "The Kitchen looks at Kunimoto after her breakthrough singles win over Isabella Dunlap at the Malibu Showcase and asks whether she could be the one to beat Anna Leigh Waters.",
+   "added": "2026-12-24"
+  },
   {
    "id": "ndf551d003d",
    "tag": "local",
@@ -51,6 +91,16 @@
    "title": "Mari Humberg: learn the fundamentals before copying pro shots",
    "summary": "On the PicklePod, PPA pro Mari Humberg says most players should build fundamentals first and that imitating the pros can slow their progress.",
    "added": "2026-12-23"
+  },
+  {
+   "id": "n108243cd46",
+   "tag": "gear",
+   "date": "2026-12-21",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/gear/rpm-diesel-pickleball-paddle-review-2026/",
+   "title": "The Kitchen reviews the RPM Diesel and its unusual shape",
+   "summary": "After months of teasers the paddle is out, and the reviewers confirm it is unlike anything else on the market while asking whether different means better.",
+   "added": "2026-12-24"
   },
   {
    "id": "nac1a2a21b0",
@@ -350,56 +400,6 @@
    "url": "https://www.thedinkpickleball.com/pickleball-slam-5-tiafoe-paul/",
    "title": "Pickleball Slam 5 is set for March 1 in Southern California",
    "summary": "Tennis stars Frances Tiafoe and Tommy Paul will lead rival teams, with pickleball pros Anna Bright and Parris Todd among the players.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n1d54a7b679",
-   "tag": "pro",
-   "date": "2026-12-10",
-   "source": "PPA Tour",
-   "url": "https://www.ppatour.com/veolia-malibu-showcase-storylines/",
-   "title": "Malibu Showcase could produce a first-time PPA winner",
-   "summary": "Several stars are sitting out the PPA's Dec 14-20 stop at Pepperdine, which opens the door for a new champion. Layne Sleeth is seeded first in two events.",
-   "added": "2026-12-13"
-  },
-  {
-   "id": "n9cd807e5f3",
-   "tag": "pro",
-   "date": "2026-12-10",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/james-ignatowich-ben-johns-paddle-brand/",
-   "title": "Ignatowich: a Ben Johns paddle brand could be worth up to $100 million",
-   "summary": "On The Dink's PicklePod, RPM founder James Ignatowich said a paddle company built around Ben Johns could reach $80 to $100 million in value within two years.",
-   "added": "2026-12-12"
-  },
-  {
-   "id": "n7c4ceff669",
-   "tag": "local",
-   "date": "2026-12-10",
-   "source": "WPTV",
-   "url": "https://www.wptv.com/sports/palm-beach-royals-pickleball-ambassadors-teach-the-sport-to-middle-schoolers-at-the-boys-girls-clubs-of-delray-beach",
-   "title": "Palm Beach Royals ambassadors run a pickleball clinic for Delray Beach middle schoolers",
-   "summary": "Ambassadors from South Florida's Major League Pickleball team taught middle school students at the Boys & Girls Clubs of Delray Beach. For some it was a first lesson.",
-   "added": "2026-12-12"
-  },
-  {
-   "id": "n7a37c43d2d",
-   "tag": "gear",
-   "date": "2026-12-10",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/gear/thrive-fury-2-pickleball-paddle-review-details-specs-tech-breakdown/",
-   "title": "Thrive opens pre-orders for the Fury 2, a Gen 3 paddle built to last longer",
-   "summary": "Thrive designed the Fury 2 to resist the core breakdown common in Gen 3 paddles and to add feel on soft shots. Pre-orders are open, with launch set for Jan. 1.",
-   "added": "2026-12-12"
-  },
-  {
-   "id": "n451b66dbfe",
-   "tag": "pro",
-   "date": "2026-12-10",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/news/jack-sock-pickleballers-season-5-episode-10-pro-pickleball-pro-tennis/",
-   "title": "Jack Sock on why he left tennis for pickleball",
-   "summary": "The Wimbledon champion and Olympic gold medalist tells the story behind his 2023 switch on the Pickleballers show.",
    "added": "2026-12-11"
   }
  ]
