@@ -1,7 +1,37 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-25",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "nc84512fb3d",
+   "tag": "pro",
+   "date": "2026-12-24",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/pickleball-age-divisions-poll/",
+   "title": "Dink readers vote to keep age brackets at amateur tournaments",
+   "summary": "In a newsletter poll of 1,398 votes, only 16% wanted amateur events to switch to brackets based purely on skill level.",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "n70c1ab2783",
+   "tag": "gear",
+   "date": "2026-12-24",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/gear/friday-aura-pro-tour-vs-rpm-jade-pickleball-paddle-comparison/",
+   "title": "Paddle test: Friday Aura Pro Tour against the RPM Jade",
+   "summary": "The Kitchen compares two Gen 4 foam paddles on spin, power and feel to see how they stack up on court.",
+   "added": "2026-12-25"
+  },
+  {
+   "id": "n2b76190cfc",
+   "tag": "tips",
+   "date": "2026-12-24",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/stop-pop-up-your-dink-5-fixes-for-the-kitchen/",
+   "title": "Five ways to stop floating your dinks",
+   "summary": "The Dink says pop-ups usually come from shot choice and footwork rather than hand skill, and offers five fixes to stop giving opponents easy attacks.",
+   "added": "2026-12-25"
+  },
   {
    "id": "ne8898551f5",
    "tag": "pro",
@@ -370,36 +400,6 @@
    "url": "https://www.thedinkpickleball.com/pickleball-paddle-grit-james-ignatowich/",
    "title": "Where paddle grit really comes from",
    "summary": "Most shoppers rub the paddle face first. A paddle brand founder explains what creates that grit and why the roughest paddle on the shelf tends to sell.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n38f591d706",
-   "tag": "gear",
-   "date": "2026-12-11",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/gear/franklin-whip-vs-enhance-echo-pickleball-paddle-comparison/",
-   "title": "Paddle test: Franklin WHIP against the Enhance Echo",
-   "summary": "The Kitchen drills a range of shots with both paddles and compares how each one performs.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n3527032748",
-   "tag": "tips",
-   "date": "2026-12-11",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/pickleball-changes-what-you-missed/",
-   "title": "Ten things that changed in pickleball in the last two years",
-   "summary": "A 4.6 player came back after two years away and asked what he missed. A rundown of the changes that matter most to rec and intermediate players.",
-   "added": "2026-12-11"
-  },
-  {
-   "id": "n2e9a150e06",
-   "tag": "pro",
-   "date": "2026-12-11",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/pickleball-slam-5-tiafoe-paul/",
-   "title": "Pickleball Slam 5 is set for March 1 in Southern California",
-   "summary": "Tennis stars Frances Tiafoe and Tommy Paul will lead rival teams, with pickleball pros Anna Bright and Parris Todd among the players.",
    "added": "2026-12-11"
   }
  ]
