@@ -1,7 +1,17 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "n60d9090ccf",
+   "tag": "local",
+   "date": "2026-12-26",
+   "source": "CBS12",
+   "url": "https://cbs12.com/news/local/lantana-pickleball-courts-opening-update-additional-cracks-final-inspection-tennis-court-conversion-bicentennial-park-sportsmans-park-palm-beach-county-florida-news-december-26-2026",
+   "title": "Lantana's new pickleball courts stay closed while cracks get fixed",
+   "summary": "The town says the converted tennis court still needs a final engineering inspection and repairs to newly found cracks. No opening date has been set.",
+   "added": "2026-12-27"
+  },
   {
    "id": "nc84512fb3d",
    "tag": "pro",
@@ -391,16 +401,6 @@
    "title": "Luzz releases Tama Shimabukuro's first signature paddle",
    "summary": "The Inferno2 M3 Signature Edition is listed at $259 and is approved by both USAP and UPA-A. Luzz says the first batch is limited and starts shipping December 14.",
    "added": "2026-12-14"
-  },
-  {
-   "id": "ne83ceaa6f0",
-   "tag": "gear",
-   "date": "2026-12-11",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/pickleball-paddle-grit-james-ignatowich/",
-   "title": "Where paddle grit really comes from",
-   "summary": "Most shoppers rub the paddle face first. A paddle brand founder explains what creates that grit and why the roughest paddle on the shelf tends to sell.",
-   "added": "2026-12-11"
   }
  ]
 }
