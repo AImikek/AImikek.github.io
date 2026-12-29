@@ -1,7 +1,57 @@
 {
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "ned56416af0",
+   "tag": "pro",
+   "date": "2026-12-28",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/best-major-league-pickleball-matches-2026/",
+   "title": "The Kitchen picks the best Major League Pickleball matches of 2026",
+   "summary": "A look back at the standout matches of the May to August MLP season, from an opening weekend thriller to the Finals in New York City.",
+   "added": "2026-12-29"
+  },
+  {
+   "id": "ndef6e86759",
+   "tag": "gear",
+   "date": "2026-12-28",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/gear/most-popular-pickleball-paddles-of-2026-the-kitchen-community/",
+   "title": "The paddles Kitchen readers liked most in 2026",
+   "summary": "The Kitchen ranks the year's most popular paddles using thousands of responses to polls of its Facebook community and readership of its paddle articles.",
+   "added": "2026-12-29"
+  },
+  {
+   "id": "ndedf58fa96",
+   "tag": "pro",
+   "date": "2026-12-28",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/new-york-times-pickleball-growth/",
+   "title": "The Dink: club closures in a Times report point to leases, not fading demand",
+   "summary": "Responding to a New York Times piece on struggling pickleball clubs, The Dink says the closures are real but reflect real estate costs more than a slowdown in the sport.",
+   "added": "2026-12-29"
+  },
+  {
+   "id": "n3d8672e304",
+   "tag": "pro",
+   "date": "2026-12-28",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/jw-johnson-no-1-doubles-player-on-dupr/",
+   "title": "JW Johnson ends 2026 as the top-rated doubles player on DUPR",
+   "summary": "Johnson holds a 7.047 men's doubles rating, the highest on DUPR, after passing Ben Johns (7.032) in late October.",
+   "added": "2026-12-29"
+  },
+  {
+   "id": "n0a06e716dc",
+   "tag": "tips",
+   "date": "2026-12-28",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/5-wall-drills-to-win-every-hands-battle-in-pickleball/",
+   "title": "Five solo wall drills to sharpen your hands at the kitchen line",
+   "summary": "Coach Elliott Schupp shares five drills you can do alone against a wall to build the technique and reaction time that decide fast exchanges at the net.",
+   "added": "2026-12-29"
+  },
   {
    "id": "n60d9090ccf",
    "tag": "local",
@@ -351,56 +401,6 @@
    "title": "Tony Roig's plan for 2027: learn to handle the lobbers",
    "summary": "The coach expects more lobs next year, especially third shots lobbed from the baseline, and says players can learn to neutralize them, starting with moving back safely.",
    "added": "2026-12-16"
-  },
-  {
-   "id": "na2785d21f4",
-   "tag": "pro",
-   "date": "2026-12-14",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/news/jack-sock-jannik-sinner-pickleball-top-three-pro-tennis-pickleballers/",
-   "title": "Jack Sock doubts Jannik Sinner could reach pickleball's top three",
-   "summary": "The former tennis top-10 player, now on the PPA Tour, said on a podcast that even six months of training would not get the tennis No. 2 there, least of all in doubles.",
-   "added": "2026-12-15"
-  },
-  {
-   "id": "n9d39ea6e72",
-   "tag": "pro",
-   "date": "2026-12-14",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/james-ignatowich-staying-ready/",
-   "title": "Ignatowich says he could rank 15th to 20th if he returned to the pro tour now",
-   "summary": "James Ignatowich has not played a UPA event in a year. On a podcast he said he is keeping in shape and would land in the top 15 to 20 if he came back.",
-   "added": "2026-12-15"
-  },
-  {
-   "id": "n8046314c73",
-   "tag": "pro",
-   "date": "2026-12-14",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/news/roger-federer-pickleball-rick-liorti-toronto-rafael-nadal-pro-tennis/",
-   "title": "Roger Federer laughs off the idea of taking up pickleball",
-   "summary": "Asked whether he would start playing pickleball in retirement, the tennis great laughed and said no.",
-   "added": "2026-12-15"
-  },
-  {
-   "id": "n24caae3038",
-   "tag": "pro",
-   "date": "2026-12-14",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/ppa-malibu-showcase-preview-wide-open-draws-breakthrough-opportunities-and-a-bold-triple-crown-prediction/",
-   "title": "PPA closes its 2026 season this week with a first-time stop in Malibu",
-   "summary": "The Malibu Showcase runs Dec. 14 to 20 at Pepperdine and carries 500 ranking points. Several top names are skipping it, so the draws look more open than usual.",
-   "added": "2026-12-15"
-  },
-  {
-   "id": "na059f4d8c8",
-   "tag": "gear",
-   "date": "2026-12-13",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/tama-shimabukuro-luzz-signature-paddle/",
-   "title": "Luzz releases Tama Shimabukuro's first signature paddle",
-   "summary": "The Inferno2 M3 Signature Edition is listed at $259 and is approved by both USAP and UPA-A. Luzz says the first batch is limited and starts shipping December 14.",
-   "added": "2026-12-14"
   }
  ]
 }
