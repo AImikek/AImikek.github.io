@@ -1,7 +1,27 @@
 {
- "updated": "2026-12-29",
+ "updated": "2026-12-30",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "ne5dbb34c51",
+   "tag": "tips",
+   "date": "2026-12-29",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/pickleball-new-years-resolutions-2027/",
+   "title": "Nine pickleball resolutions The Dink suggests for 2027",
+   "summary": "The Dink lists nine New Year goals for players, including dropping the excuses, drilling more and getting up to the kitchen line.",
+   "added": "2026-12-30"
+  },
+  {
+   "id": "n61eb14f19c",
+   "tag": "pro",
+   "date": "2026-12-29",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/best-ppa-tour-matches-2026/",
+   "title": "The Kitchen looks back at the PPA Tour's best matches of 2026",
+   "summary": "A year-end roundup of memorable 2026 PPA Tour matches, from championship battles and comebacks to upsets and breakout performances.",
+   "added": "2026-12-30"
+  },
   {
    "id": "ned56416af0",
    "tag": "pro",
@@ -380,26 +400,6 @@
    "url": "https://www.thedinkpickleball.com/pickleball-age-divisions-debate/",
    "title": "Should amateur tournaments drop age brackets? Pros and insiders are split",
    "summary": "A post on X arguing that amateur events should be divided by rating alone drew replies from a podcast host, a PPA pro and a DUPR founder, and they did not all agree.",
-   "added": "2026-12-16"
-  },
-  {
-   "id": "nc96567e3e4",
-   "tag": "local",
-   "date": "2026-12-15",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/pickleball-inc-hyperspace-ventures-4m-investment/",
-   "title": "Palm Beach Royals owner puts another $4 million into pro pickleball's parent company",
-   "summary": "Hyperspace Ventures, which owns MLP's Palm Beach Royals, added $4 million to its stake in Pickleball Inc., the parent of the PPA Tour, MLP and DUPR. Its total is now above $9 million.",
-   "added": "2026-12-16"
-  },
-  {
-   "id": "n07356fb3a5",
-   "tag": "tips",
-   "date": "2026-12-15",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/tips/tony-roig-pickleball-lob-defense-strategy-2027-bootcamp/",
-   "title": "Tony Roig's plan for 2027: learn to handle the lobbers",
-   "summary": "The coach expects more lobs next year, especially third shots lobbed from the baseline, and says players can learn to neutralize them, starting with moving back safely.",
    "added": "2026-12-16"
   }
  ]
