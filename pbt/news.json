@@ -1,7 +1,47 @@
 {
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "ndb13dc8157",
+   "tag": "gear",
+   "date": "2026-12-30",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/gear/best-pickleball-paddles-2026/",
+   "title": "The Kitchen names its best pickleball paddles of 2026",
+   "summary": "A year-end video from The Kitchen runs through its picks for the paddles that stood out in 2026 across categories.",
+   "added": "2026-12-31"
+  },
+  {
+   "id": "na2361e0f2b",
+   "tag": "gear",
+   "date": "2026-12-30",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/selkirk-2026-year-in-review/",
+   "title": "Selkirk's 2026: outside investment, two acquisitions and a move into Asia",
+   "summary": "Selkirk president Doug Thielen tells The Dink the Boomstik paddle was only part of a year that also brought the company's first outside funding and a bigger coaching push.",
+   "added": "2026-12-31"
+  },
+  {
+   "id": "n97935a94fe",
+   "tag": "local",
+   "date": "2026-12-30",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/college-pickleball-tour-2026-year-in-review-champions-records-and-rankings/",
+   "title": "Utah Tech edges FAU 3-2 to repeat as college pickleball champion",
+   "summary": "The Dink's review of the 2026 College Pickleball Tour: 4,351 players from 198 schools, and a final comeback that DUPR calls the biggest in tour history.",
+   "added": "2026-12-31"
+  },
+  {
+   "id": "n48b9bb4f6d",
+   "tag": "tips",
+   "date": "2026-12-30",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/pickleball-lessons-from-golf-tennis-baseball/",
+   "title": "What tennis, baseball and golf taught PPA pro Eric Roddy about pickleball",
+   "summary": "Roddy shares one lesson from each sport he played: footwork and positioning from tennis, groundball mechanics from baseball and course management from golf.",
+   "added": "2026-12-31"
+  },
   {
    "id": "ne5dbb34c51",
    "tag": "tips",
@@ -361,46 +401,6 @@
    "title": "Boca Raton lands a Major League Pickleball stop for 2027",
    "summary": "MLP's 2027 schedule puts a regular season event at Boca Paddle on May 27 to 30. Houston and Seattle are also new stops, and the Finals return to New York's Central Park in late August.",
    "added": "2026-12-17"
-  },
-  {
-   "id": "n8a703a829d",
-   "tag": "tips",
-   "date": "2026-12-16",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/tips/pickleball-instruction-third-shot-drive-vs-drop/",
-   "title": "Why your third-shot drive should set up the point, not end it",
-   "summary": "Coach Caleb Garrard suggests driving at 50 to 70 percent with topspin so the ball dips, aiming low, then staying back to drop the fifth shot before moving in.",
-   "added": "2026-12-17"
-  },
-  {
-   "id": "n820676d1d3",
-   "tag": "tips",
-   "date": "2026-12-16",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/pickleball-coaching-lessons-eric-roddy/",
-   "title": "Three things coaching amateurs taught PPA pro Eric Roddy",
-   "summary": "Roddy writes that consistency matters more than textbook technique up to about 4.5, that there is no longer one right way to play, and that footwork and positioning stay crucial.",
-   "added": "2026-12-17"
-  },
-  {
-   "id": "nfdba3c21e3",
-   "tag": "pro",
-   "date": "2026-12-15",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/ben-johns-retirement-rumor-explained/",
-   "title": "Ben Johns retirement talk grows as a fellow pro calls it a coin flip",
-   "summary": "On The Dink's podcast, pro Greg Dow said players have told him the talk is real and that Johns may want to play padel. The Dink notes the rumor's origins are shaky.",
-   "added": "2026-12-16"
-  },
-  {
-   "id": "neaae707806",
-   "tag": "pro",
-   "date": "2026-12-15",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/pickleball-age-divisions-debate/",
-   "title": "Should amateur tournaments drop age brackets? Pros and insiders are split",
-   "summary": "A post on X arguing that amateur events should be divided by rating alone drew replies from a podcast host, a PPA pro and a DUPR founder, and they did not all agree.",
-   "added": "2026-12-16"
   }
  ]
 }
