@@ -1,7 +1,37 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-01",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "ne0aa0266a3",
+   "tag": "pro",
+   "date": "2026-12-31",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/pickleball-biggest-stories-2026-lessons-2027/",
+   "title": "The Dink: what 2026's biggest pickleball stories mean for 2027",
+   "summary": "A look back at Nike signing Anna Leigh Waters, The Picklr, Apollo's $225 million investment and JOOLA's patent fight, and what each could mean for the sport next year.",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "n82df7675a7",
+   "tag": "gear",
+   "date": "2026-12-31",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/2026-pickleball-paddle-of-the-year/",
+   "title": "Four paddle reviewers, four different picks for 2026 paddle of the year",
+   "summary": "The Dink asked four well-known reviewers for their top paddle of 2026 and got four answers, priced from $110 to $210. Only one winner is on both major approved lists.",
+   "added": "2027-01-01"
+  },
+  {
+   "id": "n4390303736",
+   "tag": "tips",
+   "date": "2026-12-31",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/backhand-fourth-shot-5-keys-to-a-powerful-slap/",
+   "title": "Five keys to hitting a hard backhand on the fourth shot",
+   "summary": "The Dink says most players lose power on the backhand fourth by locking the wrist or flicking without the arm, and walks through five fixes to hit it hard and keep it in.",
+   "added": "2027-01-01"
+  },
   {
    "id": "ndb13dc8157",
    "tag": "gear",
@@ -371,36 +401,6 @@
    "title": "PPA Tour and MLP report record ticket sales, attendance and viewership for 2026",
    "summary": "The two pro properties announced record-setting business and fan numbers for the year this week.",
    "added": "2026-12-18"
-  },
-  {
-   "id": "n583b085e97",
-   "tag": "gear",
-   "date": "2026-12-17",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/usa-pickleball-gpf-equipment-standards/",
-   "title": "USA Pickleball and the global federation aim for one paddle standard by 2029",
-   "summary": "A three-year plan running 2027 through 2029 would align how paddles are tested, certified and enforced worldwide, with ASTM International housing the test methods.",
-   "added": "2026-12-18"
-  },
-  {
-   "id": "n1113d97b40",
-   "tag": "pro",
-   "date": "2026-12-17",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/news/sean-omalley-pickleball-ufc-fighting-pickleballers-clips/",
-   "title": "UFC's Sean O'Malley says pickleball once crowded fighting out of his head",
-   "summary": "On the Pickleballers show, the former bantamweight champion said he got hooked on playing and on watching replays of pro matches.",
-   "added": "2026-12-18"
-  },
-  {
-   "id": "n9d092730b9",
-   "tag": "local",
-   "date": "2026-12-16",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/mlp-2027-schedule/",
-   "title": "Boca Raton lands a Major League Pickleball stop for 2027",
-   "summary": "MLP's 2027 schedule puts a regular season event at Boca Paddle on May 27 to 30. Houston and Seattle are also new stops, and the Finals return to New York's Central Park in late August.",
-   "added": "2026-12-17"
   }
  ]
 }
