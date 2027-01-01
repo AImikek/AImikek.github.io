@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meeting Alarm</title>
+<meta name="robots" content="noindex,nofollow,noarchive">
+<link rel="canonical" href="https://mikek.ai/alarm/">
+<meta name="theme-color" content="#102c34"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meeting Alarm">
+<meta name="referrer" content="no-referrer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8.3"/><path d="M12 8v5l3 1.5M2 5l4-3m12 0 4 3M7 20l-1 2m11-2 1 2"/></symbol>
+<symbol id="sync" viewBox="0 0 24 24"><path d="M3.5 11a8.6 8.6 0 0 1 15-5l2 2m0-5v5h-5M20.5 13a8.6 8.6 0 0 1-15 5l-2-2m0 5v-5h5"/></symbol>
+<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18m-12 5h6m-3-3v6"/></symbol>
+</defs></svg>
+<main>
+<header><div class="brand"><svg><use href="#clock"/></svg>Meeting Alarm</div><button class="quiet" id="help">Setup</button></header>
+<section class="hero">
+<div class="intro"><div class="eyebrow" id="today">MEETING ALARM</div><h1>5 minutes<br>early</h1>
+<p>Calendly bookings &amp; meetings you tag <strong>[alarm]</strong></p></div>
+<svg id="dial" viewBox="0 0 180 180" role="img" aria-label="Live clock with a five-minute interval highlighted">
+<circle cx="90" cy="90" r="84" fill="#183e45" stroke="#33535a"/>
+<path d="M51 22.45A78 78 0 0 1 90 12" stroke="#8df1ce" stroke-width="5" stroke-linecap="round" fill="none"/>
+<g id="ticks"></g><g stroke-linecap="round" stroke="#e1fff3"><path id="hour" d="M90 94V56" stroke-width="6"/><path id="minute" d="M90 96V35" stroke-width="4"/><path id="second" d="M90 102V30" stroke="#ffab75" stroke-width="2"/></g>
+<circle cx="90" cy="90" r="5" fill="#ffab75"/>
+</svg>
+</section>
+<section class="content">
+<div class="mode" role="group" aria-label="Alarm type">
+<button id="automatic" aria-pressed="true">Calendar</button><button id="manual" aria-pressed="false">One-time alarm</button></div>
+<div id="calendarPane">
+<h2>Google Calendar</h2>
+<p>Check the next 24 hours on your primary calendar. Google sends only matching alarm times.</p>
+<a class="main btn" id="syncNow" href="shortcuts://run-shortcut?name=Google%20Meeting%20Alarm"><svg><use href="#sync"/></svg>Sync with Clock</a>
+<button class="hint" id="getStarted">Install or update the Google shortcut</button>
+<div class="line"></div>
+<h3>When you schedule a meeting</h3>
+<p>Use your booking calendar and put <b>[alarm]</b> in the title or notes. Guests can see the tag. For a private alarm, use One-time alarm.</p>
+<div class="pair"><button id="copy">Copy [alarm]</button><a class="btn" href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=%5Balarm%5D%20" target="_blank" rel="noopener"><svg><use href="#cal"/></svg>New meeting</a></div>
+</div>
+<div id="manualPane" hidden>
+<h2>One-time alarm</h2>
+<p>Make a private Clock alarm without editing your calendar. Choose a meeting within the next 24 hours.</p>
+<label for="start">Meeting starts</label><input type="datetime-local" id="start" required>
+<div class="ring"><div><span>Alarm time</span><b id="ringTime"></b></div><svg><use href="#clock"/></svg></div>
+<p id="error" role="alert" hidden></p>
+<a class="main btn" id="quick">Create in Clock</a>
+<button class="hint" id="getQuick">Install Quick Meeting Alarm</button>
+<p class="sub">One-time alarms are independent of the meeting. Edit or remove them in Clock if plans change.</p>
+</div>
+<p class="notice" id="notice" role="status" hidden></p>
+</section>
+<footer><span id="zone"></span> · Times shown in your device’s time zone</footer>
+</main>
+<dialog id="guide" aria-labelledby="setupTitle">
+<div class="top"><h2 id="setupTitle">Set up on iPhone</h2><button id="done" class="quiet">Done</button></div>
+<div class="scroll">
+<p>Open this site in Safari. Use Share → Add to Home Screen, then open Meeting Alarm from the new icon.</p>
+<h3>Pair with Google Calendar</h3>
+<p>Open the private setup page, sign in and tap <b>Setup</b>. Follow the instructions to install <b>Google Meeting Alarm</b> and set up automatic checks. Return here to sync with Clock.</p>
+<a class="btn main" href="https://meeting-alarm-mk.pupsnchill.chatgpt.site/" target="_blank" rel="noopener noreferrer">Open private setup</a>
+<p class="sub">Already paired? Keep your shortcut. Sync again after a booking changes or you travel to another time zone. Check Clock for alarms labeled MK5.</p>
+<h3 id="privateSetup">One-time alarms</h3>
+<p>To set a private alarm without editing your calendar, install <b>Quick Meeting Alarm</b> from Setup on the private page.</p>
+<a class="btn secondary" href="https://meeting-alarm-mk.pupsnchill.chatgpt.site/" target="_blank" rel="noopener noreferrer">Open shortcut setup</a>
+<button class="hint" id="test">Try an alarm in about 2 minutes</button>
+<p class="sub">Confirm the time and sound in Clock. If the alarm doesn’t appear, check shortcut permissions. On a time-zone or daylight saving change, sync again and verify in Clock.</p>
+</div>
+</dialog>
+<script src="app.js"></script>
+</body></html>
