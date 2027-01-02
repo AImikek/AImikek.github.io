@@ -1,7 +1,37 @@
 {
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "note": "Headlines and summaries are written for PB Tourney. Each one links to the original story.",
  "items": [
+  {
+   "id": "n9ec398c19f",
+   "tag": "tips",
+   "date": "2027-01-01",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/pickleball-rule-changes-2027-usa-pickleball/",
+   "title": "USA Pickleball's 2027 rulebook is in effect, with 48 changes",
+   "summary": "The Kitchen goes through the new rulebook that took effect Jan. 1. Many of the 48 updates are wording fixes meant to make officiating more consistent.",
+   "added": "2027-01-02"
+  },
+  {
+   "id": "n8b6d28936b",
+   "tag": "tips",
+   "date": "2027-01-01",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/blowing-on-the-pickleball-rule/",
+   "title": "Blowing on a live ball near the net is now a fault under the 2027 rules",
+   "summary": "The Dink explains new Rule 10.C.6: trying to change a live ball's flight with breath, a paddle wave or a hat is a fault when you are in the kitchen, even if it fails.",
+   "added": "2027-01-02"
+  },
+  {
+   "id": "n06cbdfbaac",
+   "tag": "tips",
+   "date": "2027-01-01",
+   "source": "The Dink",
+   "url": "https://www.thedinkpickleball.com/6-ways-to-beat-bangers-in-pickleball-fast/",
+   "title": "Six fixes for handling hard hitters without popping the ball up",
+   "summary": "From a BK Pickleball lesson: treat a baseline drive as your chance to attack, hold the kitchen line, and stop pulling the paddle in tight to block.",
+   "added": "2027-01-02"
+  },
   {
    "id": "ne0aa0266a3",
    "tag": "pro",
@@ -31,6 +61,16 @@
    "title": "Five keys to hitting a hard backhand on the fourth shot",
    "summary": "The Dink says most players lose power on the backhand fourth by locking the wrist or flicking without the arm, and walks through five fixes to hit it hard and keep it in.",
    "added": "2027-01-01"
+  },
+  {
+   "id": "n07510c8545",
+   "tag": "pro",
+   "date": "2026-12-30",
+   "source": "The Kitchen",
+   "url": "https://thekitchenpickle.com/blogs/news/best-amateur-pickleball-highlights-2026-compilation/",
+   "title": "The Kitchen rounds up 15 of the best amateur points of 2026",
+   "summary": "Chris Cali of Sorry Not Sorry Pickleball breaks down 15 player-submitted highlights, including behind-the-back winners.",
+   "added": "2027-01-02"
   },
   {
    "id": "ndb13dc8157",
@@ -361,46 +401,6 @@
    "title": "Palm Beach Royals settle into a new Boca Raton home for their second season",
    "summary": "WPTV reports the team is now based at Boca Paddle by CityPickle, with a pro shop on site and a stadium of about 500 seats planned around its court for a May tournament.",
    "added": "2026-12-19"
-  },
-  {
-   "id": "n720948a720",
-   "tag": "gear",
-   "date": "2026-12-18",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/pickleball-paddle-reviewers-affiliate-money/",
-   "title": "Selling paddles online is harder than it looks, one pro says",
-   "summary": "After a reviewer claimed $20,000 a month from paddle sales, unsigned pro Greg Dow said on PicklePod that he tried the same thing and sold a single paddle.",
-   "added": "2026-12-19"
-  },
-  {
-   "id": "n56f3a29114",
-   "tag": "tips",
-   "date": "2026-12-18",
-   "source": "The Dink",
-   "url": "https://www.thedinkpickleball.com/third-shot-pickleball-drop-drive-or-drip-guide/",
-   "title": "Drop, drive or drip: how to pick your third shot",
-   "summary": "The Dink explains when each of the three third-shot options makes sense, based on the ball you want to get back, and how to hit each one.",
-   "added": "2026-12-19"
-  },
-  {
-   "id": "n2007756f91",
-   "tag": "gear",
-   "date": "2026-12-18",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/gear/joola-pro-v-vs-witness-rival-pickleball-paddle-comparison/",
-   "title": "Paddle test: JOOLA Pro V against the Witness Rival",
-   "summary": "The Kitchen runs both paddles through drives, drops, resets, volleys and hands battles and says which kinds of players may prefer each.",
-   "added": "2026-12-19"
-  },
-  {
-   "id": "nfa37c85ab5",
-   "tag": "pro",
-   "date": "2026-12-17",
-   "source": "The Kitchen",
-   "url": "https://thekitchenpickle.com/blogs/news/ppa-tour-major-league-pickleball-2026-record-attendance-ticket-sales-viewership/",
-   "title": "PPA Tour and MLP report record ticket sales, attendance and viewership for 2026",
-   "summary": "The two pro properties announced record-setting business and fan numbers for the year this week.",
-   "added": "2026-12-18"
   }
  ]
 }
